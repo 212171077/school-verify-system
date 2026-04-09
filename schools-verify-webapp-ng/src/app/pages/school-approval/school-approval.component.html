@@ -1,0 +1,55 @@
+<div class="card rounded-lg shadow-2">
+
+     <p-toast key="tst" [baseZIndex]="99999"></p-toast>
+
+    <p-dialog header="Reject Reason" [(visible)]="displayDialog" modal="modal" showEffect="fade"
+        [style]="{width: '40'}" [breakpoints]="{'960px': '75vw'}">
+        <div class="grid">
+            <div class="col-12">
+                <div class="card">
+                    <div class="p-fluid">
+                        <div class="p-formgrid grid">
+                            <div class="field col">
+                                <label>Select reject reason</label>
+                                <p-listbox [filter]="true" [options]="rejectReasonList"
+                                    [(ngModel)]="selectedRejectReasons" optionLabel="description"
+                                    [listStyle]="{ 'max-height': '250px' }" [style]="{ width: '100%' }"
+                                    [multiple]="true">
+                                    <ng-template let-rj pTemplate="item">
+
+                                        <div class="course-card" style="width: 100%;">
+                                            <h4 class="course-title">{{rj.description }}</h4>
+                                        </div>
+
+                                    </ng-template>
+                                </p-listbox>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <ng-template pTemplate="footer">
+
+            <button pButton icon="pi pi-check" (click)="rejectScool()" [loading]="rejectLoading" label="Submit"
+                class="p-button-success mr-2 mb-2"></button>
+            
+            <button style="margin-left: 25px;" pButton icon="pi pi-times" (click)="displayDialog=false" label="Close"
+                class="p-button-info mr-2 mb-2"></button>
+        </ng-template>
+    </p-dialog>
+
+    <app-school-details-view [schoolData]="schoolData" [title]="title"></app-school-details-view>
+    
+    <div class="col-12">
+        <span class="p-buttonset" style="margin: 10px;">
+            <button pButton label="Approve School" (click)="approveScool()" [loading]="approveLoading"
+                class="p-button-success mr-2 mb-2"></button>
+            <p-confirmPopup key="confirm2"></p-confirmPopup>
+
+            <button pButton label="Reject School" (click)="loadRejectReason()" [loading]="loadingRejectReasons"
+                class="p-button-danger mr-2 mb-2" style="margin-left: 50px;"></button>
+        </span>
+    </div>
+</div>

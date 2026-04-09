@@ -1,0 +1,62 @@
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    id "dev.flutter.flutter-gradle-plugin"
+}
+
+android {
+    namespace = "com.schools.verify.schools_verify"
+    compileSdk = flutter.compileSdkVersion
+    ndkVersion = flutter.ndkVersion
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    signingConfigs {
+        release {
+            storeFile file('keystore/schools-verify-app-key.jks')
+            storePassword 'SchoolsVerify'
+            keyAlias 'schools-verify-app'
+            keyPassword 'SchoolsVerify'
+        }
+    }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+
+    sourceSets {
+        main.java.srcDirs += 'src/main/kotlin'
+    }
+
+    defaultConfig {
+        applicationId "com.schools.verify.schools_verify"
+        minSdk = flutter.minSdkVersion
+        targetSdk = flutter.targetSdkVersion
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.release
+        }
+    }
+
+    println "👉 Flutter Build Config:"
+    println "   minSdkVersion = ${flutter.minSdkVersion}"
+    println "   targetSdkVersion = ${flutter.targetSdkVersion}"
+    println "   versionCode = ${flutter.versionCode}"
+    println "   versionName = ${flutter.versionName}"
+}
+
+flutter {
+    source '../..'
+}
+
+dependencies {
+    implementation 'com.google.errorprone:error_prone_annotations:2.18.0'
+    implementation 'javax.annotation:javax.annotation-api:1.3.2'
+}

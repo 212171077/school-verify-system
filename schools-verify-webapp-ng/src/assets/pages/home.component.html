@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <script>document.write('<base href="' + document.location + '" />');</script>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Schools Verify</title>
+    <link id="theme-css" rel="stylesheet" type="text/css" href="../theme/theme-blue.css">
+    <link id="layout-css" rel="stylesheet" type="text/css" href="../layout/css/layout-blue.css">
+    <link rel="stylesheet" type="text/css" href="primeng.min.css">
+</head>
+
+<body class="landing-body">
+    <p-toast key="tst" [baseZIndex]="99999"></p-toast>
+    <div class="landing-wrapper">
+        <div id="home" class="landing-header">
+            <div class="landing-topbar">
+               <img id="topbar-logo" src="assets/layout/images/logo-black.png" alt="roma-layout"
+            style="width: 150px; height: 50px; object-fit: contain;" />
+
+                <a href="#" id="landing-menu-button">
+                    <img src="../assets/layout/images/landing/icon-ellipsis-v.svg">
+                </a>
+
+                <ul id="landing-menu">
+                    <li><a (click)="scrollToDiv('home')">Home</a></li>
+                    <li><a (click)="scrollToDiv('searchSchool')">Search School</a></li>
+                    <li><a (click)="scrollToDiv('reportSchool')">Report School</a></li>
+                    <li><a (click)="scrollToDiv('checkStatus')">Check Status</a></li>
+                    <li><a (click)="scrollToDiv('dataPrivacy')">Data Privacy</a></li>
+                    <li><a (click)="scrollToDiv('aboutUs')">About Us</a></li>
+                    <li><a href="#/login">Login</a></li>
+                </ul>
+            </div>
+
+            <div class="landing-header-content">
+                <h1>Gauteng Department of Education</h1>
+                <p>Trust Begins with School Verify – Protecting Learners, Empowering Families.</p>
+                <button type="button" (click)="scrollToDiv('aboutUs')" class="p-button p-button-text-only"
+                
+                style="background-color: #007bff; color: white; border: none; border-radius: 5px; padding: 10px 20px; font-size: 20px; cursor: pointer; transition: background-color 0.3s;">
+                    <span class="p-button-text ">
+                        Learn More
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <div id="searchSchool" class="landing-features">
+
+            <div class="col-12">
+
+                <p-dialog header="School Information" [(visible)]="displaySchoolInfo" modal="modal" showEffect="fade"
+                    [style]="{width: '60%'}" [breakpoints]="{'960px': '75vw'}">
+                    <div class="school-info-container">
+                        <div class="school-info-item">
+                            <label>Status:</label>
+                            <span
+                                [class]="'customer-badge status-' + selectedInst?.instStatus.toLowerCase()">{{selectedInst?.instStatus}}</span>
+                        </div>
+                        <div class="school-info-item">
+                            <label>Official School Name:</label>
+                            <span>{{ selectedInst?.name }}</span>
+                        </div>
+                        <div class="school-info-item">
+                            <label>Province:</label>
+                            <span>{{ selectedInst?.province }}</span>
+                        </div>
+                        <div class="school-info-item">
+                            <label>Sector:</label>
+                            <span>{{ selectedInst?.sector }}</span>
+                        </div>
+
+                        <div class="school-info-item">
+                            <label>Type DoE:</label>
+                            <span>{{ selectedInst?.typeDoE }}</span>
+                        </div>
+                        <div class="school-info-item">
+                            <label>Phase PED:</label>
+                            <span>{{ selectedInst?.phasePED }}</span>
+                        </div>
+                        <div class="school-info-item">
+                            <label>Specialisation:</label>
+                            <span>{{ selectedInst?.specialisation }}</span>
+                        </div>
+                        <div class="school-info-item">
+                            <label>Exam Centre:</label>
+                            <span>{{ selectedInst?.examCentre }}</span>
+                        </div>
+                        <div class="school-info-item">
+                            <label>Exam Number:</label>
+                            <span>{{ selectedInst?.examNo }}</span>
+                        </div>
+                        <div class="school-info-item">
+                            <label>Department Municipality Name:</label>
+                            <span>{{ selectedInst?.deptMunName }}</span>
+                        </div>
+                        <div class="school-info-item">
+                            <label>Local Municipality Name:</label>
+                            <span>{{ selectedInst?.localMunName }}</span>
+                        </div>
+                        <div class="school-info-item">
+                            <label>Ward Number:</label>
+                            <span>{{ selectedInst?.ward }}</span>
+                        </div>
+                        <div class="school-info-item">
+                            <label>District:</label>
+                            <span>{{ selectedInst?.district }}</span>
+                        </div>
+                        <div class="school-info-item">
+                            <label>Township Village:</label>
+                            <span>{{ selectedInst?.townshipVillage }}</span>
+                        </div>
+                        <div class="school-info-item">
+                            <label>Town/City:</label>
+                            <span>{{ selectedInst?.townCity }}</span>
+                        </div>
+                        <div class="school-info-item">
+                            <label>Telephone Number:</label>
+                            <span>{{ selectedInst?.telNum }}</span>
+                        </div>
+                        <div class="school-info-item">
+                            <label>No Fee School:</label>
+                            <span>{{ selectedInst?.noFeeSchool }}</span>
+                        </div>
+                        <div class="school-info-item">
+                            <label>Urban/Rural:</label>
+                            <span>{{ selectedInst?.urbanRural }}</span>
+                        </div>
+                        <div class="school-info-item">
+                            <label>Address:</label>
+                            <span>{{ selectedInst?.address }}</span>
+                        </div>
+
+                    </div>
+                    <ng-template pTemplate="footer">
+                        <button pButton icon="pi pi-check" (click)="displaySchoolInfo=false" label="Ok"
+                            class="p-button-outlined"
+                            style="background-color: #007bff; color: white; border: none; border-radius: 5px; padding: 10px 20px; font-size: 14px; cursor: pointer; transition: background-color 0.3s;">
+                        </button>
+                    </ng-template>
+                </p-dialog>
+
+
+                <div class="card">
+                    <h3 class="text-center">Search Schools in Gauteng</h3>
+                    <p class="text-center">Search for schools in Gauteng by school name, province, phase PED or address
+                    </p>
+                    <p-table #dt1 [value]="institutions" dataKey="id" [rows]="50" [loading]="loading" [rowHover]="true"
+                        styleClass="p-datatable-gridlines" [paginator]="true"
+                        [globalFilterFields]="['name', 'province', 'phasePED', 'address']" responsiveLayout="scroll"
+                        scrollDirection="both" [scrollable]="true" scrollHeight="450px">
+                        <ng-template pTemplate="caption">
+                            <div class="flex justify-content-between flex-column sm:flex-row">
+
+                                <span class="p-input-icon-left mb-2">
+                                    <input pInputText type="text" #filter
+                                        (input)="dt1.filterGlobal($event.target.value, 'contains')"
+                                        placeholder="Search by Keyword" class="w-full p-inputtext-lg p-mb-2"
+                                        style="border-radius: 5px; padding: 10px; border: 1px solid #ced4da;" />
+                                </span>
+
+                            </div>
+                        </ng-template>
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th>
+                                    <div class="flex justify-content-between align-items-center">
+                                        Name
+                                        <p-columnFilter type="text" field="name" display="menu"
+                                            placeholder="Search by name"></p-columnFilter>
+                                    </div>
+                                </th>
+
+                                <th>
+                                    <div class="flex justify-content-between align-items-center">
+                                        Province
+                                        <p-columnFilter type="text" field="province" display="menu"
+                                            placeholder="Search by province"></p-columnFilter>
+                                    </div>
+                                </th>
+                                <th>
+                                    <div class="flex justify-content-between align-items-center">
+                                        Phase PED
+                                        <p-columnFilter type="text" field="phasePED" display="menu"
+                                            placeholder="Search by phase PED"></p-columnFilter>
+                                    </div>
+                                </th>
+
+                                <th>
+                                    <div class="flex justify-content-between align-items-center">
+                                        Address
+                                        <p-columnFilter type="text" field="address" display="menu"
+                                            placeholder="Search by address"></p-columnFilter>
+                                    </div>
+                                </th>
+
+                                <th>
+                                    <div class="flex justify-content-between align-items-center">
+                                        Telephone
+                                    </div>
+                                </th>
+                                <th></th>
+                            </tr>
+                        </ng-template>
+
+
+                        <ng-template pTemplate="body" let-institution>
+                            <tr>
+                                <td>{{ institution.name }}</td>
+                                <td>{{ institution.province }}</td>
+                                <td>{{ institution.phasePED }}</td>
+                                <td>{{ institution.address }}</td>
+                                <td>{{ institution.telNum }}</td>
+                                <td>
+                                    <button (click)="showSchoolInfoDialog(institution)" pButton
+                                        icon="pi pi-external-link" label="More Info"
+                                        style="width:auto; background-color: #007bff; color: white; border: none; border-radius: 5px; padding: 10px 20px; font-size: 14px; cursor: pointer; transition: background-color 0.3s;">
+                                    </button>
+                                </td>
+                            </tr>
+                        </ng-template>
+
+                        <ng-template pTemplate="emptymessage">
+                            <tr>
+                                <td colspan="7">No schools found.</td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="loadingbody">
+                            <tr>
+                                <td colspan="7">Loading schools data. Please wait.</td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+
+            </div>
+
+
+        </div>
+
+        <div id="reportSchool" class="landing-features">
+            <div class="col-12">
+                <div class="card">
+                    <h3 class="text-center">Report a School</h3>
+                    <p class="text-center">We deploy all efforts to protect the private nature of your personal
+                        information</p>
+
+                    <!-- register.component.html -->
+                    <div class="container">
+
+                        <div *ngIf="step === 1">
+                            <h4>Personal Details</h4>
+                            <form [formGroup]="personalDetailsForm" (ngSubmit)="nextStep()">
+                                <div class="form-group">
+                                    <label for="userName">First Name</label>
+                                    <input type="text" id="userName" formControlName="userName" class="form-control"
+                                        [ngClass]="{'is-invalid': submitted && getFormControls.userName.errors}" />
+                                    <div *ngIf="submitted && getFormControls.userName.errors" class="error">
+                                        <div *ngIf="getFormControls.userName.errors.required">Please enter your name
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="userSurname">Last Name</label>
+                                    <input type="text" id="userSurname" formControlName="userSurname"
+                                        class="form-control"
+                                        [ngClass]="{'is-invalid': submitted && getFormControls.userSurname.errors}" />
+                                    <div *ngIf="submitted && getFormControls.userSurname.errors" class="error">
+                                        <div *ngIf="getFormControls.userSurname.errors.required">Please enter your
+                                            surname</div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="userEmail">Email</label>
+                                    <input type="email" id="userEmail" formControlName="userEmail" class="form-control"
+                                        [ngClass]="{'is-invalid': submitted && getFormControls.userEmail.errors}" />
+                                    <div *ngIf="submitted && getFormControls.userEmail.errors" class="error">
+                                        <div *ngIf="getFormControls.userEmail.errors.required">Please enter your email
+                                            address</div>
+                                        <div *ngIf="getFormControls.userEmail.errors.email">Please enter a valid email
+                                            address</div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="userCellNumber">Cell Number</label>
+                                    <input type="text" id="userCellNumber" formControlName="userCellNumber"
+                                        class="form-control"
+                                        [ngClass]="{'is-invalid': submitted && getFormControls.userCellNumber.errors}" />
+                                    <div *ngIf="submitted && getFormControls.userCellNumber.errors" class="error">
+                                        <div *ngIf="getFormControls.userCellNumber.errors.required">Please enter your
+                                            phone number
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" style="margin-top: 15px; background-color: #007bff; color: white; border: none; border-radius: 5px; padding: 10px 20px; font-size: 14px; cursor: pointer; transition: background-color 0.3s;" class="btn btn-primary">Next</button>
+                            </form>
+                        </div>
+
+                        <div *ngIf="step === 2">
+                            <h4>Bogus School Details</h4>
+                            <form [formGroup]="instDetailsForm" (ngSubmit)="nextStep()">
+                                <div class="form-group">
+                                    <label for="instName">School Name</label>
+                                    <input type="text" id="instName" formControlName="instName" class="form-control"
+                                        [ngClass]="{'is-invalid': submitted && getFormControls.instName.errors}" />
+                                    <div *ngIf="submitted && getFormControls.instName.errors" class="error">
+                                        <div *ngIf="getFormControls.instName.errors.required">Please enter school name
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="instKnownAs">School Known as Name</label>
+                                    <input type="text" id="instKnownAs" formControlName="instKnownAs"
+                                        class="form-control"
+                                        [ngClass]="{'is-invalid': submitted && getFormControls.instKnownAs.errors}" />
+                                    <div *ngIf="submitted && getFormControls.instKnownAs.errors" class="error">
+                                        <div *ngIf="getFormControls.instKnownAs.errors.required">Please enter school
+                                            known as name</div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="additionalInfo">Additional Information</label>
+                                    <textarea id="additionalInfo" formControlName="additionalInfo" class="form-control"
+                                        [ngClass]="{'is-invalid': submitted && getFormControls.additionalInfo.errors}"></textarea>
+                                    <div *ngIf="submitted && getFormControls.additionalInfo.errors" class="error">
+                                        <div *ngIf="getFormControls.additionalInfo.errors.required">Please enter any
+                                            additional information</div>
+                                    </div>
+                                </div>
+
+                                <button type="button" (click)="previousStep()"
+                                    style="margin-top: 15px; margin-right: 25px; background-color: #007bff; color: white; border: none; border-radius: 5px; padding: 10px 20px; font-size: 14px; cursor: pointer; transition: background-color 0.3s;"
+                                    class="btn btn-secondary">Previous</button>
+
+                                <button type="Next" style="margin-top: 15px; background-color: #007bff; color: white; border: none; border-radius: 5px; padding: 10px 20px; font-size: 14px; cursor: pointer; transition: background-color 0.3s;" class="btn btn-primary">Next</button>
+                            </form>
+                        </div>
+
+                        <div *ngIf="step === 3">
+                            <h4>Bogus School Address</h4>
+                            <form [formGroup]="instAddressForm" (ngSubmit)="onSubmit()">
+                                <div class="form-group">
+                                    <label for="instAddressLine1">Address Line 1</label>
+                                    <input type="text" id="instAddressLine1" formControlName="instAddressLine1"
+                                        class="form-control"
+                                        [ngClass]="{'is-invalid': submitted && getFormControls.instAddressLine1.errors}" />
+                                    <div *ngIf="submitted && getFormControls.instAddressLine1.errors" class="error">
+                                        <div *ngIf="getFormControls.instAddressLine1.errors.required">Please enter
+                                            address line 1</div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="instAddressLine2">Address Line 2 (Optional)</label>
+                                    <input type="text" id="instAddressLine2" formControlName="instAddressLine2"
+                                        class="form-control" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="instAddressLine3">Address Line 3 (Optional)</label>
+                                    <input type="text" id="instAddressLine3" formControlName="instAddressLine3"
+                                        class="form-control" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="cityName">City</label>
+                                    <input type="text" id="cityName" formControlName="cityName" class="form-control"
+                                        [ngClass]="{'is-invalid': submitted && getFormControls.cityName.errors}" />
+                                    <div *ngIf="submitted && getFormControls.cityName.errors" class="error">
+                                        <div *ngIf="getFormControls.cityName.errors.required">Please enter city</div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="instSuburb">Suburb</label>
+                                    <input type="text" id="instSuburb" formControlName="instSuburb" class="form-control"
+                                        [ngClass]="{'is-invalid': submitted && getFormControls.instSuburb.errors}" />
+                                    <div *ngIf="submitted && getFormControls.instSuburb.errors" class="error">
+                                        <div *ngIf="getFormControls.instSuburb.errors.required">Please enter suburb
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="instPostalCode">Postal Code</label>
+                                    <input type="text" id="instPostalCode" formControlName="instPostalCode"
+                                        class="form-control"
+                                        [ngClass]="{'is-invalid': submitted && getFormControls.instPostalCode.errors}" />
+                                    <div *ngIf="submitted && getFormControls.instPostalCode.errors" class="error">
+                                        <div *ngIf="getFormControls.instPostalCode.errors.required">Please enter postal
+                                            code</div>
+                                    </div>
+                                </div>
+
+
+
+                                <button type="button" (click)="previousStep()"
+                                    style="margin-top: 15px; margin-right: 25px; background-color: #007bff; color: white; border: none; border-radius: 5px; padding: 10px 20px; font-size: 14px; cursor: pointer; transition: background-color 0.3s;"
+                                    class="btn btn-secondary">Previous</button>
+
+                                <button type="submit" style="margin-top: 15px; background-color: #007bff; color: white; border: none; border-radius: 5px; padding: 10px 20px; font-size: 14px; cursor: pointer; transition: background-color 0.3s;" class="btn btn-primary">Submit</button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div id="checkStatus" class="landing-features">
+            <div class="col-12">
+
+                <p-dialog header="Status Report" [(visible)]="displayStatusReport" modal="modal" showEffect="fade"
+                    [style]="{width: '60%'}" [breakpoints]="{'960px': '75vw'}">
+                    <div class="school-info-container">
+
+                        <div class="school-info-item">
+                            <label>Status:</label>
+                            <span>{{ reportedIns?.status }}</span>
+                        </div>
+
+                        <div class="school-info-item">
+                            <label>School Name:</label>
+                            <span>{{ reportedIns?.institutionName }} ({{ reportedIns?.knownAs }})</span>
+                        </div>
+
+                        <div class="school-info-item">
+                            <label>Reference number:</label>
+                            <span>{{ reportedIns?.refNumber }}</span>
+                        </div>
+
+                        <div class="info-message">
+                            <i class="pi pi-info-circle"></i>
+                            <span>We have sent an email containing detailed information regarding
+                                the status of the reported school. Please check your email.</span>
+                        </div>
+
+                    </div>
+                    <ng-template pTemplate="footer">
+                        <button pButton icon="pi pi-check" (click)="displayStatusReport=false" label="Ok"
+                            class="p-button-outlined" 
+                            style="background-color: #007bff; color: white; border: none; border-radius: 5px; padding: 10px 20px; font-size: 14px; cursor: pointer; transition: background-color 0.3s;"></button>
+                    </ng-template>
+                </p-dialog>
+
+                <div class="card">
+                    <h3 class="text-center">Check Reported School Status</h3>
+                    <p class="text-center">Enter your reference number to check the status of your report.</p>
+                    <form (ngSubmit)="findReportedInstitution()" #statusForm="ngForm" class="check-status-form">
+                        <div class="form-group">
+                            <label for="referenceNumber">Enter Reference Number</label>
+                            <div class="input-button-group" style="width: 80%;">
+                                <input type="text" id="referenceNumber" name="referenceNumber"
+                                    [(ngModel)]="referenceNumber" required class="form-control">
+                                <button type="submit" pButton label="Check Status" class="p-button-outlined"></button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="dataPrivacy" class="landing-features">
+            <div class="col-12">
+                <div class="card">
+                    <h3 class="text-center">Data Privacy</h3>
+                    <p class="text-center">Date: 31 May 2024</p>
+                    <div class="data-privacy-content">
+                        <h4>Introduction:</h4>
+                        <p>Mashita Technologies (Pty) Ltd treats the app/website users' confidential information with
+                            the utmost discretion. The Protection of Personal Information Act 4 of 2013 (POPIA), which
+                            operationalizes the constitutional right to privacy, further strengthens our resolve to
+                            protect our app/website users’ information. POPIA promotes the fair and transparent use of
+                            personal information and requires us to safeguard it appropriately. Personal information as
+                            defined by POPIA is any information that can be used to identify you as an individual.</p>
+
+                        <h4>Why we collect your information?</h4>
+                        <ul>
+                            <li>Mashita Technologies (Pty) Ltd collects your information so that the investigators may
+                                reach you for more information should the information logged not be enough.</li>
+                            <li>Mashita Technologies (Pty) Ltd collects your information in order to send you a unique
+                                reference number for your report.</li>
+                            <li>Mashita Technologies (Pty) Ltd collects your information to send you feedback on the
+                                report you previously logged.</li>
+                            <li>Mashita Technologies (Pty) Ltd collects your information so that when you send
+                                information on contact us, we know who is sending and if feedback needs to be sent back
+                                we are able to do so.</li>
+                        </ul>
+
+                        <h4>How do we protect your information?</h4>
+                        <p>Mashita Technologies (Pty) Ltd is committed to ensuring that your information is secure. To
+                            prevent unauthorised access or disclosure, we have put reasonable physical, electronic and
+                            managerial procedures in place to safeguard and secure the information we collect.</p>
+
+                        <h4>To whom will we disclose your information?</h4>
+                        <p>Mashita Technologies (Pty) Ltd is committed to ensuring that your information is secure. To
+                            prevent unauthorised access or disclosure, we have put reasonable physical, electronic and
+                            managerial procedures in place to safeguard and secure the information we collect.</p>
+                        <ul>
+                            <li>The government entity which uses the information that you have reported (i.e: Provincial
+                                Departments of Education, etc)</li>
+                            <li>South African Police Services, etc.</li>
+                        </ul>
+
+                        <h4>How long will we keep your information?</h4>
+                        <p>Mashita Technologies (Pty) Ltd will keep your information only for as long as we need it for
+                            a lawful business purpose.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="aboutUs" class="landing-features">
+            <div class="col-12">
+                <div class="card about-us-card">
+                    <h3 class="text-center">About Us</h3>
+                    <div class="about-us-content">
+                        <div class="about-us-item">
+                            <div class="icon-container">
+                                <i class="pi pi-book icon"></i>
+                            </div>
+                            <div class="text-container">
+                                <h4>OUR MANDATE</h4>
+                                <p>The Gauteng Department of Education is mandated to provide compulsory basic education
+                                    to all learners in the province progressively, including learners with special needs
+                                    and early childhood education. The Department therefore; seeks to provide access to
+                                    quality teaching, learning and assessment for all learners in the Gauteng Province.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="about-us-item">
+                            <div class="icon-container">
+                                <i class="pi pi-briefcase icon"></i>
+                            </div>
+                            <div class="text-container">
+                                <h4>OUR MISSION</h4>
+                                <p>We are committed to provide functional and modern schools that enable quality
+                                    teaching and learning that protect and promote the right of every learner to
+                                    quality, equitable and relevant education.</p>
+                            </div>
+                        </div>
+                        <div class="about-us-item">
+                            <div class="icon-container">
+                                <i class="pi pi-star icon"></i>
+                            </div>
+                            <div class="text-container">
+                                <h4>OUR VISION</h4>
+                                <p>Every learner feels valued and inspired in our innovative education system.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="landing-footer">
+            <div class="grid">
+                <div class="col-12 lg:col-6 footer-logo">
+                    <img src="../assets/layout/images/footer-logo.png" alt="Footer Logo"
+                        style="width: 230px; height: auto;" />
+                </div>
+                <div class="col-12 lg:col-6 footer-info">
+                    <p class="footer-copyright">Copyright &#64; {{currentYear}} Mashita Technologies (Pty) Ltd</p>
+                </div>
+            </div>
+        </div>
+        <style>
+            .landing-footer {
+                background-color: #f8f9fa;
+                padding: 20px 0;
+                border-top: 1px solid #e9ecef;
+            }
+
+            .footer-logo img {
+                max-width: 100%;
+                height: auto;
+                margin: 0 auto;
+                border-radius: 10px;
+            }
+
+            .footer-info {
+                text-align: right;
+            }
+
+            .footer-copyright {
+                margin: 0;
+                font-size: 14px;
+                color: #ffff;
+            }
+        </style>
+    </div>
+    <script type="text/javascript">
+
+
+        RomaLanding = {
+            addClass: function (element, className) {
+                if (element.classList)
+                    element.classList.add(className);
+                else
+                    element.className += ' ' + className;
+            },
+
+            removeClass: function (element, className) {
+                if (element.classList)
+                    element.classList.remove(className);
+                else
+                    element.className = element.className.replace(new RegExp('(^|\\b)' + className.split(' ').join('|') + '(\\b|$)', 'gi'), ' ');
+            },
+
+            hasClass: function (element, className) {
+                if (element.classList)
+                    return element.classList.contains(className);
+                else
+                    return new RegExp('(^| )' + className + '( |$)', 'gi').test(element.className);
+            },
+
+            hideMenu: function () {
+                var menu = document.getElementById('landing-menu');
+                this.removeClass(menu, 'fadeInDown');
+                this.addClass(menu, 'fadeOutUp');
+                var $this = this;
+
+                setTimeout(function () {
+                    $this.removeClass(menu, 'landing-menu-active');
+                    $this.removeClass(menu, 'fadeOutUp');
+                    $this.removeClass(document.body, 'landing-body-block-scroll');
+                }, 150);
+            },
+
+            showMenu: function () {
+                var menu = document.getElementById('landing-menu');
+                this.addClass(menu, 'landing-menu-active');
+                this.addClass(menu, 'fadeInDown');
+                this.addClass(document.body, 'landing-body-block-scroll');
+            }
+        }
+
+        document.getElementById('landing-menu-button').addEventListener('click', function (e) {
+            var menu = document.getElementById('landing-menu');
+
+            if (RomaLanding.hasClass(menu, 'landing-menu-active'))
+                RomaLanding.hideMenu();
+            else
+                RomaLanding.showMenu();
+
+            e.preventDefault();
+        });
+
+        var menuLinks = document.querySelectorAll('#landing-menu a');
+        for (i = 0; i < menuLinks.length; i++) {
+            menuLinks[i].addEventListener('click', function (e) {
+                RomaLanding.hideMenu();
+            });
+        }
+    </script>
+    <link id="prime-flex" rel="stylesheet" type="text/css" href="primeflex.css">
+</body>
+
+</html>

@@ -1,0 +1,574 @@
+<div class="col-12">
+        <h4>{{title}}</h4>
+        <br>
+        <p-fieldset legend="Basic School Details" toggleable="true" class="line-height-3 m-0">
+
+            <!-- First Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Official Institution Name: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.name }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">NAT EMIS: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.natEmis }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Second Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Data Year: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.dataYear }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Institution Status: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.instStatus}}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Third Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Sector: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.sector }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Type (DoE): </label>
+                            <label style="font-weight: bold;">{{ schoolData?.typeDoE }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fourth Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Phase (PED): </label>
+                            <label style="font-weight: bold;">{{ schoolData?.phasePED }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Specialisation: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.specialisation }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fifth Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Registration Date: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.registrationDate | date: 'dd MMMM yyyy'
+                                }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Optional: Leave right side empty -->
+                <div class="col-12 md:col-6">
+                </div>
+            </div>
+
+        </p-fieldset>
+
+
+        <br />
+        <p-fieldset legend="Ownership & Examination" toggleable="true" class="line-height-3 m-0">
+            <!-- First Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Paypoint Number: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.paypointNo }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Component Number: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.componentNo }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Second Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Exam Number: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.examNo }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Land Owner: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.ownerLand }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Third Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Building Owner: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.ownerBuilding }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Exam Department: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.exDept }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fourth Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Exam Centre: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.examCentre }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </p-fieldset>
+
+        <br />
+        <p-fieldset legend="Location Details" toggleable="true" class="line-height-3 m-0">
+            <!-- First Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Province: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.province }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Department Municipality: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.deptMunName }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Second Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Local Municipality: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.localMunName }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Ward: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.ward }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Third Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Sub-Place: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.subPlace }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Region: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.region }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fourth Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">District: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.district }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Circuit: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.circuit }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </p-fieldset>
+
+        <br />
+        <p-fieldset legend="Address Details" toggleable="true" class="line-height-3 m-0">
+            <!-- First Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Address Line 1: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.addressLine1 }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Address Line 2: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.addressLine2 }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Second Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Address Line 3: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.addressLine3 }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Address Line 4: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.addressLine4 }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Third Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Postal Code: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.postCode }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Address Initial: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.addrInit }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fourth Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Addressee: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.addressee }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Township / Village: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.townshipVillage }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fifth Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Town / City: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.townCity }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Postal Address: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.postAddress }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </p-fieldset>
+
+        <br />
+        <p-fieldset legend="Administrative Details" toggleable="true" class="line-height-3 m-0">
+            <!-- First Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Section: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.section }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">No Fee School: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.noFeeSchool }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Second Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Section Function: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.sectionFunction }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Quantile: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.quantile }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Third Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Nodal Area: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.nodalArea }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Allocation: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.allocation }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fourth Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Number of Learners: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.learners }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Number of Educators: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.educators }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fifth Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">demarcation From: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.demarcationFrom }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">demarcation To: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.demarcationTo }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sixth Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Old NAT EMIS: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.oldNatEmis }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">New NAT EMIS: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.newNatEmis }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seventh Row -->
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Urban / Rural: </label>
+                            <label style="font-weight: bold;">{{ schoolData?.urbanRural }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </p-fieldset>
+        <br />
+
+    
+    </div>

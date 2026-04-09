@@ -1,0 +1,288 @@
+
+import { CommonModule } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { FormsModule, NgForm, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { ConfirmationService, MessageService } from 'primeng/api';
+import { AutoCompleteModule } from 'primeng/autocomplete';
+import { ButtonModule } from 'primeng/button';
+import { CalendarModule } from 'primeng/calendar';
+import { ConfirmPopupModule } from 'primeng/confirmpopup';
+import { DialogModule } from 'primeng/dialog';
+import { DropdownModule } from 'primeng/dropdown';
+import { InputTextModule } from 'primeng/inputtext';
+import { InputTextareaModule } from 'primeng/inputtextarea';
+import { TableModule } from 'primeng/table';
+import { TagModule } from 'primeng/tag';
+import { ToastModule } from 'primeng/toast';
+import { SchoolsVerifyService } from 'src/app/services/schools-verify.service';
+@Component({
+  selector: 'app-add-school',
+  templateUrl: './add-school.component.html',
+  styleUrls: ['./add-school.component.scss'],
+  standalone: true,
+  imports: [
+    TableModule,
+    InputTextModule,
+    ButtonModule,
+    FormsModule,
+    CommonModule,
+    TagModule,
+    DialogModule,
+    ReactiveFormsModule,
+    ToastModule,
+    DropdownModule,
+    CalendarModule,
+    InputTextareaModule,
+    AutoCompleteModule,
+    ToastModule,
+    ConfirmPopupModule,
+  ],
+  providers: [MessageService, ConfirmationService],
+})
+
+export class AddSchoolComponent implements OnInit {
+
+
+  currentStep: number;
+  institution: any = {};
+  // Dropdown options start
+  dataYearOptions: any[] = [];
+  instStatusOptions: any[] = [];
+  provinceOptions: any[] = [];
+  sectorOptions: any[] = [];
+  urbanRuralOptions: any[] = [];
+  noFeeSchoolOptions: any[] = [];
+  typeDoEOptions: any[] = [];
+  specialisationOptions: any[] = [];
+  ownerLandOptions: any[] = [];
+  ownerBuildingOptions: any[] = [];
+  exDeptOptions: any[] = [];
+  examCentreOptions: any[] = [];
+  deptMunNameOptions: any[] = [];
+  localMunNameOptions: any[] = [];
+  wardOptions: any[] = [];
+  subPlaceOptions: any[] = [];
+  regionOptions: any[] = [];
+  districtOptions: any[] = [];
+  circuitOptions: any[] = [];
+  addrInitOptions: any[] = [];
+  addresseeOptions: any[] = [];
+  sectionOptions: any[] = [];
+  yesNoOptions: any[] = [];
+  phasePEDOptions: any[] = [];
+
+  filteredDataYearOptions: any[] = [];
+  filteredInstStatusOptions: any[] = [];
+  filteredSectorOptions: any[] = [];
+  filteredTypeDoEOptions: any[] = [];
+  filteredPhasePEDOptions: any[] = [];
+  filteredSpecialisationOptions: any[] = [];
+  filteredOwnerLandOptions: any[] = [];
+  filteredOwnerBuildingOptions: any[] = [];
+  filteredExDeptOptions: any[] = [];
+  filteredExamCentreOptions: any[] = [];
+  filteredProvinceOptions: any[] = [];
+  filteredDeptMunNameOptions: any[] = [];
+  filteredLocalMunNameOptions: any[] = [];
+  filteredWardOptions: any[] = [];
+  filteredSubPlaceOptions: any[] = [];
+  filteredRegionOptions: any[] = [];
+  filteredDistrictOptions: any[] = [];
+  filteredCircuitOptions: any[] = [];
+  filteredAddrInitOptions: any[] = [];
+  filteredAddresseeOptions: any[] = [];
+  filteredSectionOptions: any[] = [];
+  filteredYesNoOptions: any[] = [];
+  filteredProvinceOptionsFrom: any[] = [];
+  filteredProvinceOptionsTo: any[] = [];
+  filteredUrbanRuralOptions: any[] = [];
+  // Dropdown options end
+
+  formValidations = {
+    1: false, 
+    2: false, 
+    3: false, 
+    4: false, 
+    5: false, 
+  };
+  
+
+  constructor(
+    private schoolsVerifyService: SchoolsVerifyService, 
+    private route: ActivatedRoute,
+   private messageService: MessageService,
+      private confirmationService: ConfirmationService,) {
+
+  }
+
+  ngOnInit(): void {
+    this.currentStep = 1;
+    this.initDropdownOptionsData();
+
+    this.route.queryParams.subscribe(params => {
+      const id = params['id'];
+      const title = params['title'];
+      console.log('ID:', id, 'Title:', title);
+    });
+  }
+
+
+  nextStep() {
+    this.updateFormValidity(this.currentStep, true);
+    if (this.currentStep < 5) this.currentStep++;
+    
+  }
+
+  prevStep() {
+    if (this.currentStep > 1) this.currentStep--;
+  }
+
+  isStepValid(step: number): boolean {
+    return this.formValidations[step];
+  }
+
+  updateFormValidity(step: number, isValid: boolean): void {
+    this.formValidations[step] = isValid;
+  }
+
+  goToStep(step: number): void {
+    if (this.isStepValid(step)) {
+      this.currentStep = step;
+    } else {
+      alert('Please complete all required fields before proceeding.');
+    }
+  }
+
+  registerSchool() {
+    console.log('Registering school with data:', JSON.stringify(this.institution));
+  
+    this.confirmationService.confirm({
+      key: "confirm2",
+      target: event.target,
+      message: "Are you sure that all the information is correct?",
+      icon: "pi pi-exclamation-triangle",
+      accept: () => {
+        this.schoolsVerifyService.registerSchool(this.institution)
+          .subscribe(
+            (response) => {
+              this.messageService.add({
+                key: "tst",
+                severity: "success",
+                summary: "Saved",
+                detail: "Request recieved. The school will be registered once the information has been verified.",
+              });
+              this.clearData();
+            },
+            (error) => {
+              console.error("Error: ", error);
+              let errorMssg = error.error.message;
+              if (errorMssg == null || errorMssg == undefined) {
+                errorMssg =
+                  "Sorry, our service is currently unavailable. Our team is working to fix the issue. Please try again later.";
+              }
+              this.messageService.add({
+                key: "tst",
+                severity: "error",
+                summary: "Error",
+                detail: errorMssg,
+              });
+            }
+          );
+      },
+      reject: () => {
+        //Rejected
+      },
+    });
+  }
+
+  // Call this on form submission or when validating the form
+  validateForm(step: number, form: NgForm): void {
+    this.updateFormValidity(step, form.valid);
+  }
+
+  initDropdownOptionsData() {
+
+    this.instStatusOptions = [
+      { label: 'Open', value: 'OPEN' },
+      { label: 'Closed', value: 'CLOSED' }
+    ];
+    this.urbanRuralOptions = [
+      { label: 'Urban', value: 'URBAN' },
+      { label: 'Rural', value: 'RURAL' }
+    ];
+    this.noFeeSchoolOptions = [
+      { label: 'Yes', value: 'YES' },
+      { label: 'No', value: 'NO' }
+    ];
+    this.yesNoOptions = [
+      { label: 'Yes', value: 'YES' },
+      { label: 'No', value: 'NO' }
+    ];
+
+    this.sectionOptions = [
+      { label: '21', value: 'SECTION_21' },
+      { label: '22', value: 'SECTION_22' }
+    ];
+
+    this.generateYearOptions(15);
+    this.loadDropdown('Province', 'provinceOptions');
+    this.loadDropdown('Sector', 'sectorOptions');
+    this.loadDropdown('TypeDoE', 'typeDoEOptions');
+    this.loadDropdown('Specialisation', 'specialisationOptions');
+    this.loadDropdown('OwnerLand', 'ownerLandOptions');
+    this.loadDropdown('OwnerBuilding', 'ownerBuildingOptions');
+    this.loadDropdown('ExDept', 'exDeptOptions');
+    this.loadDropdown('ExamCentre', 'examCentreOptions');
+    this.loadDropdown('DeptMunName', 'deptMunNameOptions');
+    this.loadDropdown('LocalMunName', 'localMunNameOptions');
+    this.loadDropdown('Ward', 'wardOptions');
+    this.loadDropdown('SubPlace', 'subPlaceOptions');
+    this.loadDropdown('Region', 'regionOptions');
+    this.loadDropdown('District', 'districtOptions');
+    this.loadDropdown('Circuit', 'circuitOptions');
+    this.loadDropdown('AddrInit', 'addrInitOptions');
+    this.loadDropdown('Addreessee', 'addresseeOptions');
+    this.loadDropdown('PhasePED', 'phasePEDOptions');
+
+  }
+
+  generateYearOptions(count: number): void {
+    const currentYear = new Date().getFullYear();
+    this.dataYearOptions = [];
+
+    for (let i = 0; i < count; i++) {
+      const year = currentYear - i;
+      this.dataYearOptions.push({ label: year.toString(), value: year.toString() });
+    }
+  }
+
+  loadDropdown(description: string, targetProperty: string): void {
+    this.schoolsVerifyService.getDropDownOptions(description).subscribe(options => {
+      // Map DropDown[] to { label, value } format
+      const formatted = options.map(o => ({
+        label: o.option,
+        value: o.option
+      }));
+      (this as any)[targetProperty] = formatted;
+    });
+  }
+
+  filterOptions(event: any, optionsList: any[], targetProperty: string) {
+    this[targetProperty] = optionsList.filter(option =>
+      option.label.toLowerCase().includes(event.query.toLowerCase()));
+  }
+
+  clearData() {
+    this.currentStep = 1;
+    this.formValidations = {
+      1: false, 
+      2: false, 
+      3: false, 
+      4: false, 
+      5: false, 
+    };
+    this.institution= {};
+  }
+
+}

@@ -1,0 +1,113 @@
+import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { SchoolsVerifyService } from '../services/schools-verify.service';
+import { MessageService } from 'primeng/api';
+
+@Component({
+  selector: 'app-login',
+  templateUrl: './app.login.component.html',
+  providers: [MessageService]
+})
+export class AppLoginComponent {
+  displayForm: string = 'login';
+  username: string;
+  password: string;
+  idNumber: string;
+  email: string;
+  newPassword: string;
+  confirmPassword: string;
+  userId: string;
+
+  constructor(private authService: SchoolsVerifyService, private router: Router, private messageService: MessageService) { }
+
+  authenticateUser() {
+    const credentials = {
+      username: this.username,
+      password: this.password
+    };
+
+    this.authService.authenticateUser(credentials).subscribe(
+      (response: any) => {
+        sessionStorage.setItem('user', JSON.stringify(response));
+        sessionStorage.setItem('authToken', response.token);
+        sessionStorage.setItem('userId', response.id);
+        sessionStorage.setItem('userMenus', JSON.stringify(response.menuOptions.userMenus));
+         sessionStorage.setItem('lookupMenus', JSON.stringify(response.menuOptions.lookupMenus));
+        this.userId = response.id;
+        if (response.changePassword) {
+          this.showInfoViaToast("Login successfully, however you are required to change your password.");
+          this.displayForm = 'changePassword';
+        } else {
+          this.showSuccessViaToast("You have successfully logged in.");
+          this.router.navigate(['/dashboard']); // Navigate to the home page or another page
+        }
+
+      },
+      error => {
+        console.error('Authentication failed:', error);
+        // Handle authentication failure (e.g., show an error message)
+        this.showErrorViaToast("Sorry, we could not log you in. Please check your username and password and try again.");
+      }
+    );
+  }
+
+  changePassword() {
+    const credentials = {
+      userId: this.userId,
+      newPassword: this.newPassword,
+      confirmPassword: this.confirmPassword,
+    };
+   
+    this.authService.changePassword(credentials).subscribe(
+      (response: any) => {
+        sessionStorage.setItem('user', JSON.stringify(response));
+        console.log('Changed pass successful:', JSON.stringify(response));
+        this.showSuccessViaToast("You have successfully logged in.");
+        this.router.navigate(['/']);
+      },
+      error => {
+        console.error('Changed pass failed:', error);
+        // Handle authentication failure (e.g., show an error message)
+        this.showErrorViaToast("Sorry, we could not change your password. Please check your new password and try again.");
+      }
+    );
+  }
+
+  forgotPassword() {
+    const credentials = {
+      idNumber: this.idNumber,
+      email: this.email
+    };
+
+    this.authService.forgotPassword(credentials).subscribe(
+      response => {
+        console.log('Password has been successfully reseted:', response);
+        this.displayForm = 'login';
+        this.showSuccessViaToast("Your password has been reset. Please check your email for the new login details.");
+      },
+      error => {
+        console.error('We are unable to reset your password:', error);
+        this.showErrorViaToast("Sorry, we could not reset your password. Please check your ID number and email and try again.");
+      }
+    );
+  }
+
+  switchForm(form: string) {
+    this.displayForm = form;
+  }
+
+
+
+  showErrorViaToast(msg: any) {
+    this.messageService.add({ key: 'tst', severity: 'error', summary: 'Error Message', detail: msg });
+  }
+
+  showSuccessViaToast(msg: any) {
+    this.messageService.add({ key: 'tst', severity: 'success', summary: 'Success Message', detail: msg });
+  }
+
+
+  showInfoViaToast(msg: any) {
+    this.messageService.add({ key: 'tst', severity: 'info', summary: 'Info Message', detail: msg });
+  }
+}

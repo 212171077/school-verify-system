@@ -1,0 +1,55 @@
+.error {
+    color: #e74c3c;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.error-message {
+    color: #ff7b00;
+    background-color: #fff8e1;
+    font-size: 14px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    margin-top: 8px;
+    font-weight: 500;
+}
+
+.error-message i {
+    margin-right: 8px;
+    font-size: 16px;
+}
+
+.required {
+    color: red;
+    font-weight: bold;
+}
+
+.optional {
+    color: #666;
+    font-style: italic;
+    margin-left: 4px;
+}
+
+.field {
+    margin-bottom: 0rem;
+}
+
+.role-chip {
+    display: inline-block;
+    background: #e3f2fd;
+    color: #1976d2;
+    border-radius: 16px;
+    padding: 0.25em 1em;
+    margin-right: 0.5em;
+    margin-bottom: 0.25em;
+    font-size: 0.95em;
+    font-weight: 500;
+    border: 1.5px solid #90caf9;
+    vertical-align: middle;
+}
+.text-muted {
+    color: #888;
+    font-style: italic;
+}

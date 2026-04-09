@@ -1,0 +1,83 @@
+.course-card {
+    border: 1px solid #e0e0e0;
+    padding: 10px;
+    border-radius: 4px;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+    background-color: #ffffff;
+    text-align: left;
+    margin: 0 auto;
+}
+
+.course-title {
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.reason-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.reason-item {
+    background-color: #84c4d8;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0px 2px 4px rgba(230, 3, 3, 0.1);
+}
+
+.reason-item h3 {
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+}
+
+.reason-item p {
+    font-size: 1rem;
+}
+
+.no-reasons {
+    font-size: 1.2rem;
+    color: #999;
+    text-align: center;
+    margin-top: 20px;
+}
+
+.custom-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5em 1.5em;
+  border-radius: 20px;
+  font-weight: 600;
+  border: 2px solid #bdbdbd;
+  background: #eee;
+  color: #333;
+  min-width: 120px;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.chip-submitted {
+  background: #e3f2fd !important;
+  color: #1976d2 !important;
+  border-color: #90caf9 !important;
+}
+
+.chip-under-investigation {
+  background: #fffde7 !important;
+  color: #6e5208 !important;
+  border-color: #ffe082 !important;
+}
+
+.chip-investigation-pending {
+  background: #f3e5f5 !important;
+  color: #8e24aa !important;
+  border-color: #ce93d8 !important;
+}
+
+.chip-closed {
+  background: #e8f5e9 !important;
+  color: #388e3c !important;
+  border-color: #a5d6a7 !important;
+}

@@ -1,0 +1,68 @@
+version: '3.8'
+
+# ============================================================================
+# Docker Compose Configuration - School Verify Application Stack
+# ============================================================================
+# This file orchestrates the entire application stack including:
+# - Combined application container (Spring Boot + Angular + Nginx)
+# - MySQL database
+# - Optional volume for persistent data
+
+services:
+  # ==========================================================================
+  # School Verify Application (Combined Backend + Frontend)
+  # ==========================================================================
+  school-verify:
+    build:
+      context: .
+      dockerfile: Dockerfile.combined
+    container_name: school-verify-app
+    ports:
+      # Spring Boot Backend (optional - for direct access)
+      - "8084:8084"
+      # Angular Frontend + Nginx
+      - "8085:8085"
+    environment:
+      # Java Configuration (Production Database is hardcoded in supervisord.conf)
+      JAVA_OPTS: ${JAVA_OPTS:--Xmx1g -Xms512m}
+
+      # Backend Configuration
+      BACKEND_HOST: localhost
+      BACKEND_PORT: 8084
+      BACKEND_SCHEME: http
+
+
+    # Network
+    networks:
+      - school-verify-network
+
+    # Restart policy
+    restart: unless-stopped
+
+    # Resource limits (adjust based on your needs)
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8085/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+
+
+# ============================================================================
+# Networks - Custom Bridge Network
+# ============================================================================
+networks:
+  school-verify-network:
+    driver: bridge
+

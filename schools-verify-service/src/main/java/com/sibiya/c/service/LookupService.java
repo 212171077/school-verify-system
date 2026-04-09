@@ -1,0 +1,209 @@
+package com.sibiya.c.service;
+
+import com.sibiya.c.model.common.IDataEntity;
+import com.sibiya.c.model.dto.DropDown;
+import com.sibiya.c.model.dto.LookupDataResponse;
+import com.sibiya.c.model.dto.MessageResponse;
+import com.sibiya.c.model.dto.SaveLookupDataRequest;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.persistence.TypedQuery;
+import javax.transaction.Transactional;
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+
+@Slf4j
+@Service
+@AllArgsConstructor
+public class LookupService {
+
+  @PersistenceContext private EntityManager entityManager;
+
+  public List<DropDown> getDropDownByEntityName(String entityName, String selectedValue) {
+    try {
+      // Fully-qualified class name
+      String basePackage = "com.sibiya.c.model.lookups.";
+      Class<?> entityClass = Class.forName(basePackage + entityName);
+
+      // Check if it implements IDataEntity
+      if (!IDataEntity.class.isAssignableFrom(entityClass)) {
+        throw new IllegalArgumentException("Entity does not implement IDataEntity");
+      }
+
+      String queryStr = "SELECT e FROM " + entityName + " e";
+      TypedQuery<?> query = entityManager.createQuery(queryStr, entityClass);
+      List<?> resultList = query.getResultList();
+
+      List<DropDown> dropdowns = new ArrayList<>();
+
+      for (Object obj : resultList) {
+        Method getId = entityClass.getMethod("getId");
+        Method getDesc = entityClass.getMethod("getDescription");
+
+        Long id = (Long) getId.invoke(obj);
+        String desc = (String) getDesc.invoke(obj);
+
+        dropdowns.add(new DropDown(id, desc, desc.equals(selectedValue)));
+      }
+
+      return dropdowns;
+
+    } catch (ClassNotFoundException e) {
+      throw new RuntimeException("Entity class not found: " + entityName, e);
+    } catch (Exception e) {
+      throw new RuntimeException("Failed to create dropdowns from entity: " + entityName, e);
+    }
+  }
+
+  public List<LookupDataResponse> getLookupData(String entityName) {
+    try {
+      // Fully-qualified class name
+      String basePackage = "com.sibiya.c.model.lookups.";
+      Class<?> entityClass = Class.forName(basePackage + entityName);
+
+      // Check if it implements IDataEntity
+      if (!IDataEntity.class.isAssignableFrom(entityClass)) {
+        throw new IllegalArgumentException("Entity does not implement IDataEntity");
+      }
+
+      String queryStr = "SELECT e FROM " + entityName + " e";
+      TypedQuery<?> query = entityManager.createQuery(queryStr, entityClass);
+      List<?> resultList = query.getResultList();
+
+      List<LookupDataResponse> list = new ArrayList<>();
+
+      for (Object obj : resultList) {
+        Method getId = entityClass.getMethod("getId");
+        Method getDesc = entityClass.getMethod("getDescription");
+        Method getCode = entityClass.getMethod("getCode");
+        Method getCreateDate = entityClass.getMethod("getCreateDate");
+        Method getCastUpdateDate = entityClass.getMethod("getLastUpdateDate");
+
+        Long id = (Long) getId.invoke(obj);
+        String desc = (String) getDesc.invoke(obj);
+        String code = (String) getCode.invoke(obj);
+        Date createDate = (Date) getCreateDate.invoke(obj);
+        Date lastUpdateDate = (Date) getCastUpdateDate.invoke(obj);
+
+        LookupDataResponse dataResponse =
+            LookupDataResponse.builder()
+                .id(id)
+                .description(desc)
+                .code(code)
+                .createDate(createDate)
+                .lastUpdateDate(lastUpdateDate)
+                .build();
+
+        list.add(dataResponse);
+      }
+
+      return list;
+
+    } catch (ClassNotFoundException e) {
+      throw new RuntimeException("Entity class not found: " + entityName, e);
+    } catch (Exception e) {
+      throw new RuntimeException("Failed to create lookups from entity: " + entityName, e);
+    }
+  }
+
+  @Transactional
+  public ResponseEntity<?> deleteLookupData(String entityName, Long id) {
+    try {
+      // Fully-qualified class name
+      String basePackage = "com.sibiya.c.model.lookups.";
+      Class<?> entityClass = Class.forName(basePackage + entityName);
+
+      // Check if it implements IDataEntity
+      if (!IDataEntity.class.isAssignableFrom(entityClass)) {
+        throw new IllegalArgumentException("Entity does not implement IDataEntity");
+      }
+
+      // Find the entity by ID
+      Object entity = entityManager.find(entityClass, id);
+      if (entity == null) {
+        return ResponseEntity.status(404).body("Entity not found with ID: " + id);
+      }
+
+      // TODO update the entity to mark it as deleted instead of removing it
+      // Remove the entity
+      entityManager.remove(entity);
+      return ResponseEntity.ok(
+          MessageResponse.builder().success(true).message("Entity deleted successfully").build());
+
+    } catch (Exception e) {
+      return ResponseEntity.badRequest()
+          .body(
+              MessageResponse.builder()
+                  .success(false)
+                  .message("Failed to delete entity: " + entityName + ", " + e.getMessage())
+                  .build());
+    }
+  }
+
+  @Transactional
+  public ResponseEntity<?> saveLookupData(SaveLookupDataRequest request) {
+    try {
+      // TODO check if the lookup data already exists
+
+      // Fully-qualified class name
+      String basePackage = "com.sibiya.c.model.lookups.";
+      Class<?> entityClass = Class.forName(basePackage + request.getEntityName());
+
+      // Check if it implements IDataEntity
+      if (!IDataEntity.class.isAssignableFrom(entityClass)) {
+        throw new IllegalArgumentException("Entity does not implement IDataEntity");
+      }
+
+      Object entity;
+      if (request.getData().getId() != null) {
+        // Find the entity by ID
+        entity = entityManager.find(entityClass, request.getData().getId());
+        if (entity == null) {
+          return ResponseEntity.status(404)
+              .body("Entity not found with ID: " + request.getData().getId());
+        }
+      } else {
+        // Create a new instance of the entity
+        entity = entityClass.getDeclaredConstructor().newInstance();
+      }
+
+      // Set the fields using reflection
+      Method setDescription = entityClass.getMethod("setDescription", String.class);
+      Method setCode = entityClass.getMethod("setCode", String.class);
+
+      Method setLastUpdateDate = entityClass.getMethod("setLastUpdateDate", Date.class);
+
+      setDescription.invoke(entity, request.getData().getDescription());
+      setCode.invoke(entity, request.getData().getCode());
+
+      if (request.getData().getId() == null) {
+        Method setCreateDate = entityClass.getMethod("setCreateDate", Date.class);
+        setCreateDate.invoke(entity, new Date());
+        setLastUpdateDate.invoke(entity, new Date());
+        entityManager.persist(entity); // Save new entity
+      } else {
+        setLastUpdateDate.invoke(entity, new Date());
+        entityManager.merge(entity); // Update existing entity
+      }
+
+      return ResponseEntity.ok(
+          MessageResponse.builder().success(true).message("Entity saved successfully").build());
+
+    } catch (Exception e) {
+      log.error("Error saving entity: {}", e.getMessage(), e);
+      return ResponseEntity.badRequest()
+          .body(
+              MessageResponse.builder()
+                  .success(false)
+                  .message(
+                      "Failed to save entity: " + request.getEntityName() + ", " + e.getMessage())
+                  .build());
+    }
+  }
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/schools-verify-service/com-schools-verify.iml" filepath="$PROJECT_DIR$/schools-verify-service/com-schools-verify.iml" />
+      <module fileurl="file://$PROJECT_DIR$/schools-verify-app/schools-verify-app.iml" filepath="$PROJECT_DIR$/schools-verify-app/schools-verify-app.iml" />
+      <module fileurl="file://$PROJECT_DIR$/schools-verify-webapp-ng/schools-verify-webapp-ng.iml" filepath="$PROJECT_DIR$/schools-verify-webapp-ng/schools-verify-webapp-ng.iml" />
+    </modules>
+  </component>
+</project>

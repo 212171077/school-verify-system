@@ -1,0 +1,4 @@
+AppConfig --> Rename value to description
+Gander --> Rename ganderName to description
+DISPLAY_DEFAULT_IMAGES
+DEFAULT_TASK_IMAGE

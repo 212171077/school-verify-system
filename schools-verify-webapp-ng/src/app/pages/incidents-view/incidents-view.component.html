@@ -1,0 +1,427 @@
+<p-toast key="tst" [baseZIndex]="99999"></p-toast>
+
+<p-dialog header="Incident Details" [(visible)]="displayIncidenttDetails" modal="modal" showEffect="fade"
+    [style]="{width: '50vw'}" [breakpoints]="{'960px': '75vw'}">
+    <div class="grid">
+        <div class="col-12">
+
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Incident Type: </label>
+                            <label style="font-weight: bold;">{{ selectedIncident?.type }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">location: </label>
+                            <label style="font-weight: bold;">{{ selectedIncident?.location }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Incident description: </label>
+                            <label style="font-weight: bold;">{{ selectedIncident?.description }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Reference Number: </label>
+                            <label style="font-weight: bold;">{{ selectedIncident?.refNumber }}</label>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Status: </label>
+                            <label style="font-weight: bold;">{{ selectedIncident?.status }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Date: </label>
+                            <label style="font-weight: bold;">{{ selectedIncident?.date | date: 'MM/dd/yyyy'}}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Time: </label>
+                            <label style="font-weight: bold;">{{ selectedIncident?.time}}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Create Date: </label>
+                            <label style="font-weight: bold;">{{ selectedIncident?.createDate | date:
+                                'MM/dd/yyyy'}}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Last Update Date: </label>
+                            <label style="font-weight: bold;">{{ selectedIncident?.lastUpdateDate | date:
+                                'MM/dd/yyyy'}}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+    </div>
+    <ng-template pTemplate="footer">
+        <button pButton icon="pi pi-check" (click)="displayIncidenttDetails=false" label="Ok"
+            class="p-button-outlined"></button>
+    </ng-template>
+</p-dialog>
+
+<p-dialog header="Reporter's Details" [(visible)]="displayReporterDetails" modal="modal" showEffect="fade"
+    [style]="{width: '50vw'}" [breakpoints]="{'960px': '75vw'}">
+    <div class="grid">
+        <div class="col-12">
+
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Reporter's Name: </label>
+                            <label style="font-weight: bold;">{{ selectedIncident?.reporterName }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Reporter's Surname: </label>
+                            <label style="font-weight: bold;">{{ selectedIncident?.reporterSurname }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Reporter's Email: </label>
+                            <label style="font-weight: bold;">{{ selectedIncident?.reporterEmail }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Reporter's Cell Number: </label>
+                            <label style="font-weight: bold;">{{ selectedIncident?.reporterCellNumber }}</label>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </div>
+    <ng-template pTemplate="footer">
+        <button pButton icon="pi pi-check" (click)="displayReporterDetails=false" label="Ok"
+            class="p-button-outlined"></button>
+    </ng-template>
+</p-dialog>
+
+<p-dialog header="Investigator's Details" [(visible)]="displayInvestigatorDetails" modal="modal" showEffect="fade"
+    [style]="{width: '50vw'}" [breakpoints]="{'960px': '75vw'}">
+    <div class="grid">
+        <div class="col-12">
+
+            <div class="grid p-fluid">
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Investigator's Name: </label>
+                            <label style="font-weight: bold;">{{ selectedIncident?.investigatorName }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Investigator's Surname: </label>
+                            <label style="font-weight: bold;">{{ selectedIncident?.investigatorSurname }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Investigator's Email: </label>
+                            <label style="font-weight: bold;">{{ selectedIncident?.investigatorEmail }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 md:col-6">
+                    <div class="grid">
+                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
+                            style="margin-top: 5px;">
+                            <label style="font-weight: lighter;">Investigator's Cell Number: </label>
+                            <label style="font-weight: bold;">{{ selectedIncident?.investigatorCell }}</label>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </div>
+    <ng-template pTemplate="footer">
+        <button pButton icon="pi pi-check" (click)="displayInvestigatorDetails=false" label="Ok"
+            class="p-button-outlined"></button>
+    </ng-template>
+</p-dialog>
+
+<p-dialog header="Investigator Feedback" [(visible)]="displayFeedbackDetails" modal="modal" showEffect="fade"
+    [style]="{width: '50vw'}" [breakpoints]="{'960px': '75vw'}">
+    <div class="grid">
+
+        <div class="col-12">
+            <div class="card">
+                <div class="p-fluid">
+                    <div class="p-formgrid grid">
+                        <div class="field col">
+                            <label>Select status</label>
+                            <p-dropdown [options]="statusList" [(ngModel)]="selectedStatus" placeholder="Select a City"
+                                [showClear]="true"></p-dropdown>
+                        </div>
+
+                    </div>
+
+                    <div class="p-formgrid grid">
+                        <div class="field col">
+                            <label>Investigation Feedback</label>
+                            <textarea [(ngModel)]="feedbackDetails" rows="8" pInputTextarea
+                                placeholder="Enter your feedback"></textarea>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <ng-template pTemplate="footer">
+        <button pButton icon="pi pi-save" (click)="submitFeedback()" label="Submit" class="p-button-outlined"></button>
+
+        <button pButton icon="pi pi-times" (click)="displayFeedbackDetails=false" label="Close"
+            class="p-button-outlined"></button>
+    </ng-template>
+</p-dialog>
+
+<p-dialog header="Investigator Feedback History" [(visible)]="displayInvestigationHistory" modal="modal"
+    showEffect="fade" [style]="{width: '50vw'}" [breakpoints]="{'960px': '75vw'}">
+
+    <div class="reason-list"
+        *ngIf="selectedIncident?.investigationList && selectedIncident?.investigationList.length > 0;">
+        <div *ngFor="let feedback of selectedIncident?.investigationList" class="reason-item">
+            <p>{{ feedback.feedbackDetails}}</p>
+            <p-chip label="{{feedback.createDate}}" icon="pi pi-calendar" styleClass="m-1"></p-chip>
+        </div>
+    </div>
+
+    <div *ngIf="selectedIncident?.investigationList ==null || selectedIncident?.investigationList.length <= 0;">
+        <p class="no-reasons">No feedback available</p>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <button pButton icon="pi pi-check" (click)="displayInvestigationHistory=false" label="Ok"
+            class="p-button-outlined"></button>
+    </ng-template>
+</p-dialog>
+
+
+
+<div class="grid">
+    <div class="col-12">
+        <div class="card">
+            <h4>{{configs.tableTitle}}</h4>
+            <p-table #dt1 [value]="dataList" dataKey="id" [rows]="5" [loading]="loading" [rowHover]="true"
+                styleClass="p-datatable-gridlines" [paginator]="true"
+                [globalFilterFields]="['type','refNumber', 'location']" responsiveLayout="scroll">
+                <ng-template pTemplate="caption">
+                    <div class="flex justify-content-between flex-column sm:flex-row">
+                        <button pButton label="Clear" class="p-button-outlined mb-2" icon="pi pi-filter-slash"
+                            (click)="clear(dt1)"></button>
+                        <span class="p-input-icon-left mb-2">
+                            <i class="pi pi-search"></i>
+                            <input pInputText type="text" #filter
+                                (input)="dt1.filterGlobal($event.target.value, 'contains')" placeholder="Search Keyword"
+                                class="w-full" />
+                        </span>
+                    </div>
+                </ng-template>
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th pSortableColumn="type">Incident Type <p-sortIcon field="type">
+                            </p-sortIcon>
+                            <p-columnFilter type="text" field="type" display="menu"
+                                placeholder="Search by incident type"></p-columnFilter>
+                        </th>
+
+                        <th pSortableColumn="refNumber">Reference Number <p-sortIcon field="refNumber">
+                            </p-sortIcon>
+                            <p-columnFilter type="text" field="refNumber" display="menu"
+                                placeholder="Search by refNumber"></p-columnFilter>
+                        </th>
+                        <th pSortableColumn="location">Location<p-sortIcon field="location">
+                            </p-sortIcon>
+                            <p-columnFilter type="text" field="location" display="menu"
+                                placeholder="Search by location"></p-columnFilter>
+                        </th>
+                        <th>
+                            <div class="flex justify-content-between align-items-center">
+                                Description
+                            </div>
+                        </th>
+
+                        <th>
+                            <div class="flex justify-content-between align-items-center">
+                                Created date
+                            </div>
+                        </th>
+                        <th>
+                            <div class="flex justify-content-between align-items-center">
+                                Status
+                            </div>
+                        </th>
+
+                        <th style="width: 8rem">
+                            <div class="flex justify-content-between align-items-center">
+
+                            </div>
+                        </th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-data>
+                    <tr>
+                        <td style="min-width: 12rem;">
+                            {{data.type}}
+                        </td>
+                        <td style="min-width: 12rem;">
+                            {{data.refNumber || 'N/A'}}
+                        </td>
+                        <td style="min-width: 12rem;">
+                            {{data.location || 'N/A'}}
+                        </td>
+                        <td style="min-width: 12rem;">
+                            {{data.description || 'N/A'}}
+                        </td>
+                        <td style="min-width: 10rem;">
+                            {{data.createDate | date: 'MM/dd/yyyy'}}
+                        </td>
+                        <td style="min-width: 10rem; text-align: center;">
+                           <span class="custom-chip m-2" [ngClass]="{
+                                'chip-submitted': data.status === 'Submitted',
+                                'chip-under-investigation': data.status === 'Under Investigation',
+                                'chip-investigation-pending': data.status === 'Investigation Pending',
+                                'chip-closed': data.status === 'Closed'
+                            }">
+                                <i class="pi" [ngClass]="{
+                                    'pi-send': data.status === 'Submitted',
+                                    'pi-search': data.status === 'Under Investigation',
+                                    'pi-clock': data.status === 'Investigation Pending',
+                                    'pi-check-circle': data.status === 'Closed',
+                                    'pi-question-circle': data.status !== 'Submitted' && data.status !== 'Under Investigation' && data.status !== 'Investigation Pending' && data.status !== 'Closed'
+                                }" style="margin-right: 0.5em;"></i>
+                                {{
+                                    data.status === 'Under Investigation' ? 'Investigating' :
+                                    data.status === 'Investigation Pending' ? 'Pending' :
+                                    data.status
+                                }}
+                            </span>
+                        </td>
+
+                        <td class="text-center" [style.min-width.rem]="configs.buttonColumnSize">
+
+                            <button *ngIf="configs.updateEnabled" pTooltip="Provide investigation feedback"
+                                type="button" pButton pRipple icon="pi pi-database" (click)="showFeedbackDialog(data)"
+                                style="margin-inline-end: 0.30rem;" class="p-button-success mr-2 mb-2"></button>
+
+                            <button pTooltip="View incident details" type="button" pButton pRipple icon="pi pi-eye"
+                                (click)="showIncidentDetailsDialog(data)" style="margin-inline-end: 0.30rem;"
+                                class="p-button-info mr-2 mb-2"></button>
+
+                            <button *ngIf="configs.viewInvestigator" pTooltip="View investigator" type="button" pButton
+                                pRipple icon="pi pi-user" (click)="showInvestigatorDialog(data)"
+                                style="margin-inline-start: 0.30rem;" class="p-button-info mr-2 mb-2"></button>
+
+                            <button *ngIf="configs.viewReporter" pTooltip="View reporter's details" type="button"
+                                pButton pRipple icon="pi pi-id-card" (click)="showReporterDialog(data)"
+                                style="margin-inline-start: 0.30rem;" class="p-button-info mr-2 mb-2"
+                                [disabled]="data.anonymous"></button>
+
+                            <button pTooltip="View investigation history" type="button" pButton pRipple
+                                icon="pi pi-verified" (click)="showInvestigationFeedback(data)"
+                                style="margin-inline-start: 0.30rem;" class="p-button-info mr-2 mb-2"></button>
+
+                        </td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="7">No data found.</td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="loadingbody">
+                    <tr>
+                        <td colspan="7">Loading data. Please wait.</td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>

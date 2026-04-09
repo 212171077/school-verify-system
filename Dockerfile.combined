@@ -1,0 +1,87 @@
+# ============================================================================
+# Stage 1: Build the Angular Frontend
+# ============================================================================
+FROM node:20-alpine AS angular-builder
+
+WORKDIR /app/frontend
+
+# Copy Angular application files
+COPY schools-verify-webapp-ng/ .
+
+# Install dependencies and build the Angular app
+RUN npm install --force && \
+    npm run build
+
+# ============================================================================
+# Stage 2: Runtime Stage - Combine both applications
+# ============================================================================
+FROM eclipse-temurin:8-jre-alpine
+
+# Install required packages: supervisord, nginx, curl (for health checks)
+RUN apk add --no-cache \
+    supervisor \
+    nginx \
+    curl \
+    && rm -rf /var/cache/apk/*
+
+WORKDIR /app
+
+# ============================================================================
+# 1. Copy pre-built Spring Boot JAR from local target directory
+# ============================================================================
+COPY schools-verify-service/target/com-schools-verify-*.jar /app/backend.jar
+
+# ============================================================================
+# 2. Copy Angular build output
+# ============================================================================
+COPY --from=angular-builder /app/frontend/dist/school-verify-webapp /usr/share/nginx/html
+
+# ============================================================================
+# 3. Nginx Configuration
+# ============================================================================
+# Remove default Nginx configuration (if it exists)
+RUN rm -f /etc/nginx/conf.d/default.conf /etc/nginx/http.d/default.conf
+
+# Copy custom Nginx configuration with API proxy support
+COPY nginx.conf /etc/nginx/http.d/default.conf
+
+# ============================================================================
+# 4. Supervisor Configuration
+# ============================================================================
+# Create supervisord directory
+RUN mkdir -p /var/log/supervisor
+
+# Copy supervisor configuration
+COPY supervisord.conf /etc/supervisord.conf
+
+# ============================================================================
+# 5. Startup Script
+# ============================================================================
+# Copy and make executable the startup script
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+# ============================================================================
+# 6. Health Check Configuration
+# ============================================================================
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD curl -f http://localhost:8085/index.html || exit 1
+
+# ============================================================================
+# 7. Expose Ports
+# ============================================================================
+EXPOSE 8084 8085
+
+# ============================================================================
+# 8. Set Environment Variables (can be overridden at runtime)
+# ============================================================================
+ENV BACKEND_HOST=localhost \
+    BACKEND_PORT=8084 \
+    BACKEND_SCHEME=http \
+    JAVA_OPTS="-Xmx512m -Xms256m"
+
+# ============================================================================
+# 9. Start Services
+# ============================================================================
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+

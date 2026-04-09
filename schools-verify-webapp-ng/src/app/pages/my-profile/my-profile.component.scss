@@ -1,0 +1,70 @@
+
+.role-chip {
+    display: inline-block;
+    background: #e8f5e9;
+    color: #388e3c;
+    border-radius: 16px;
+    padding: 0.2em 1em;
+    margin-right: 0.5em;
+    margin-bottom: 0.25em;
+    font-size: 0.95em;
+    font-weight: 500;
+    border: 1.5px solid #a5d6a7;
+    vertical-align: middle;
+}
+
+.profile-header-img {
+    box-shadow: 0 2px 8px rgba(25, 118, 210, 0.08);
+    background: #f5f5f5;
+}
+
+.upload-btn .pi-camera {
+    box-shadow: 0 2px 8px rgba(25, 118, 210, 0.15);
+    transition: background 0.2s;
+}
+.upload-btn:hover .pi-camera {
+    background: #1565c0;
+}
+
+.image-upload-spinner {
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(25, 118, 210, 0.08);
+}
+
+.error {
+    color: #e74c3c;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.error-message {
+    color: #ff7b00;
+    background-color: #fff8e1;
+    font-size: 14px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    margin-top: 8px;
+    font-weight: 500;
+}
+
+.error-message i {
+    margin-right: 8px;
+    font-size: 16px;
+}
+
+.required {
+    color: red;
+    font-weight: bold;
+}
+
+.optional {
+    color: #666;
+    font-style: italic;
+    margin-left: 4px;
+}
+
+.field {
+    margin-bottom: 0rem;
+}

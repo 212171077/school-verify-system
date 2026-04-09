@@ -1,0 +1,125 @@
+{
+  "officialInstitutionName": "Official Institution Name",
+  "natEmis": "Nat Emis",
+  "telNum": "0726266569",
+  "dataYear": {
+    "label": "2025",
+    "value": "2025"
+  },
+  "instStatus": {
+    "label": "Open",
+    "value": "OPEN"
+  },
+  "sector": {
+    "label": "PUBLIC",
+    "value": "PUBLIC"
+  },
+  "typeDoE": {
+    "label": "ORDINARY SCHOOL",
+    "value": "ORDINARY SCHOOL"
+  },
+  "phasePED": {
+    "label": "SECONDARY SCHOOL",
+    "value": "SECONDARY SCHOOL"
+  },
+  "specialisation": {
+    "label": "ORDINARY & TECHNICAL",
+    "value": "ORDINARY & TECHNICAL"
+  },
+  "registrationDate": "2025-05-28T22:00:00.000Z",
+  "paypointNo": "sasa",
+  "componentNo": "102030405060",
+  "examNo": "1514161312",
+  "ownerLand": {
+    "label": "PUBLIC",
+    "value": "PUBLIC"
+  },
+  "ownerBuilding": {
+    "label": "PUBLIC",
+    "value": "PUBLIC"
+  },
+  "exDept": {
+    "label": "HOUSE OF REPRESENTATIVES(HOR)",
+    "value": "HOUSE OF REPRESENTATIVES(HOR)"
+  },
+  "examCentre": {
+    "label": "ENNERDALE SECONDARY SCHOOL",
+    "value": "ENNERDALE SECONDARY SCHOOL"
+  },
+  "province": {
+    "label": "Mpumalanga",
+    "value": "Mpumalanga"
+  },
+  "deptMunName": {
+    "label": "CITY OF JOHANNESBURG METROPOLITAN MUNICIPALITY",
+    "value": "CITY OF JOHANNESBURG METROPOLITAN MUNICIPALITY"
+  },
+  "localMunName": {
+    "label": "MIDVAAL LOCAL MUNICIPALITY",
+    "value": "MIDVAAL LOCAL MUNICIPALITY"
+  },
+  "ward": {
+    "label": "79800007",
+    "value": "79800007"
+  },
+  "subPlace": {
+    "label": "ENNERDALE EXT 2",
+    "value": "ENNERDALE EXT 2"
+  },
+  "region": {
+    "label": "JOHANNESBURG",
+    "value": "JOHANNESBURG"
+  },
+  "district": {
+    "label": "JOHANNESBURG CENTRAL",
+    "value": "JOHANNESBURG CENTRAL"
+  },
+  "circuit": {
+    "label": "NOT APPLICABLE",
+    "value": "NOT APPLICABLE"
+  },
+  "addressLine1": "Belfast",
+  "addressLine2": "Trust",
+  "postCode": "1246",
+  "addressLine3": "Address Line 3",
+  "addressLine4": "Address Line 4",
+  "addrInit": {
+    "label": "B",
+    "value": "B"
+  },
+  "addressee": {
+    "label": "BUTHELEZI",
+    "value": "BUTHELEZI"
+  },
+  "townshipVillage": "Hazyview",
+  "townCity": "Hazyview",
+  "postAddress": "Belfast\nTrust",
+  "section": {
+    "label": "21",
+    "value": "SECTION_21"
+  },
+  "noFeeSchool": {
+    "label": "Yes",
+    "value": "YES"
+  },
+  "sectionFunction": "Section Function",
+  "quantile": "Quantile ",
+  "nodalArea": "Nodal Area",
+  "allocation": "Allocation",
+  "learners": 50,
+  "educators": 50,
+  "demarcationFrom": {
+    "label": "KwaZulu-Natal",
+    "value": "KwaZulu-Natal"
+  },
+  "demarcationTo": {
+    "label": "KwaZulu-Natal",
+    "value": "KwaZulu-Natal"
+  },
+  "oldNatEmis": "Old NAT EMIS ",
+  "newNatEmis": "New NAT EMIS",
+  "urbanRuralEnum": {
+    "label": "Urban",
+    "value": "URBAN"
+  }
+}

@@ -1,0 +1,660 @@
+package com.sibiya.c.service;
+
+import static org.apache.commons.lang3.StringUtils.EMPTY;
+
+import com.sibiya.c.constants.AppConstants;
+import com.sibiya.c.exeption.ShoolsVerifyException;
+import com.sibiya.c.model.dto.*;
+import com.sibiya.c.model.entities.*;
+import com.sibiya.c.model.enums.ApprovalStatusEnum;
+import com.sibiya.c.model.enums.ReportedInstitutionsStatus;
+import com.sibiya.c.model.lookups.*;
+import com.sibiya.c.service.lookup.RejectReasonService;
+import com.sibiya.c.utils.CommonUtil;
+import java.text.SimpleDateFormat;
+import java.util.*;
+import java.util.stream.Collectors;
+import javax.validation.Valid;
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+
+@Slf4j
+@Service
+@AllArgsConstructor
+public class SchoolVerifyService {
+  private final InstitutionService institutionService;
+  private final ReportedInstitutionsService reportedInstitutionsService;
+  private final AsyncService asyncService;
+  private AppConfigService appConfigService;
+  private UserService userService;
+  private RejectReasonService rejectReasonService;
+  private InstitutionRejectReasonService institutionRejectReasonService;
+  private TaskService taskService;
+  private ReportedIncidentsService reportedIncidentsService;
+
+  public static String convertDateToString(Date date) {
+    if (date == null) {
+      return EMPTY;
+    }
+    SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
+    return dateFormat.format(date);
+  }
+
+  public ResponseEntity<Object> saveStatistic(StatisticRequest statistic) {
+    asyncService.saveStatistic(statistic);
+    return ResponseEntity.ok(
+        com.sibiya.c.payload.common.MessageResponse.builder()
+            .success(true)
+            .message("Stats submitted")
+            .build());
+  }
+
+  public ResponseEntity<com.sibiya.c.payload.common.MessageResponse> reportBogusInst(
+      ReportInstitutionRequest request) {
+    log.info(
+        "Report Institution Request. Institution Name: {}, Institution Known As: {}, Institution Address line 1: {}"
+            + ", Institution Address line 2: {}, Institution Address line 3: {}, Institution Address line 4: {}, Postal Code: {},TownCIty ID: {},, Additional Info: {}",
+        request.getInstName(),
+        request.getInstKnownAs(),
+        request.getInstAddressLine1(),
+        request.getInstAddressLine2(),
+        request.getInstAddressLine3(),
+        request.getInstSuburb(),
+        request.getInstPostalCode(),
+        request.getCityName(),
+        request.getAdditionalInfo());
+
+    asyncService.reportBogusInstitution(request);
+
+    return ResponseEntity.ok(
+        com.sibiya.c.payload.common.MessageResponse.builder()
+            .success(true)
+            .message("Bogus institution reported")
+            .build());
+  }
+
+  public InstitutionDetails findInstitutionDetailsByUUId(String uuid) {
+    log.info("Find School Details By UUID: {}", uuid);
+    List<Institution> list = institutionService.findAllInstitutions();
+    if (!list.isEmpty()) {
+      return buildInstitutionDetails(
+          Objects.requireNonNull(
+              list.stream()
+                  .filter(institution -> uuid.equals(institution.getUuid()))
+                  .findAny()
+                  .orElse(null)));
+    } else {
+      return null;
+    }
+  }
+
+  public ResponseEntity<com.sibiya.c.payload.common.MessageResponse> sendContactUsMessage(
+      ContactUsRequest request) {
+    log.info(
+        "Contact Us Request. FullName: {}, Message: {}",
+        request.getFullName(),
+        request.getMessage());
+    asyncService.contactUs(request);
+    return ResponseEntity.ok(
+        com.sibiya.c.payload.common.MessageResponse.builder()
+            .success(true)
+            .message("Contact us submitted")
+            .build());
+  }
+
+  public ResponseEntity<Object> findAllInstitutions() {
+    List<Institution> allInstitution = institutionService.findAllInstitutions();
+    if (allInstitution != null && !allInstitution.isEmpty()) {
+      List<InstitutionDetails> institutionList = buildInstitutionList(allInstitution);
+      return ResponseEntity.ok(institutionList);
+    } else {
+      return ResponseEntity.ok(
+          MessageResponse.builder().success(false).message("No institutions available").build());
+    }
+  }
+
+  public ResponseEntity<Object> findPendingInstitutions(String userId) {
+    List<Institution> allInstitution = institutionService.findAllInstitutions();
+    if (allInstitution != null && !allInstitution.isEmpty()) {
+      allInstitution =
+          allInstitution.stream()
+              .filter(
+                  institution ->
+                      institution.getApprovalStatus() == ApprovalStatusEnum.REGISTRATION_IN_PROGRESS
+                          && institution.getCreatorUser().getId().equals(Long.parseLong(userId)))
+              .collect(Collectors.toList());
+      List<InstitutionDetails> institutionList = buildInstitutionList(allInstitution);
+      return ResponseEntity.ok(institutionList);
+    } else {
+      return ResponseEntity.ok(
+          MessageResponse.builder().success(false).message("No institutions available").build());
+    }
+  }
+
+  private List<InstitutionDetails> buildInstitutionList(List<Institution> allInstitution) {
+    List<InstitutionDetails> institutionList = new ArrayList<>();
+    allInstitution.forEach(
+        institution -> {
+          try {
+            InstitutionDetails inst = buildInstitutionDetails(institution);
+
+            institutionList.add(inst);
+          } catch (Exception e) {
+            log.error("Failed to build Institution, ID: {}", institution.getId(), e);
+          }
+        });
+
+    return institutionList;
+  }
+
+  private InstitutionDetails buildInstitutionDetails(Institution institution) {
+    InstitutionDetails inst = new InstitutionDetails();
+    inst.setId(institution.getId());
+    inst.setName(CommonUtil.convertToTitleCase(institution.getOfficialInstitutionName()));
+    inst.setDataYear(Optional.ofNullable(institution.getDataYear()).orElse(EMPTY));
+    inst.setNatEmis(Optional.ofNullable(institution.getNatEmis()).orElse(EMPTY));
+    inst.setInstStatus(
+        CommonUtil.convertToTitleCase(institution.getInstStatusEnum().getDisplayName()));
+    inst.setStatusDescription(institution.getInstStatusEnum().getStatusDescription());
+    inst.setImage(
+        institution.getImage() == null || institution.getImage().isEmpty()
+            ? "assets/images/institution.png"
+            : institution.getImage());
+    inst.setProvince(
+        CommonUtil.mapNullable(institution.getProvinceLookup(), Province::getDescription));
+    inst.setLearnersAndEducators(
+        institution.getLearnersAndEducators() == null
+            ? "0"
+            : institution.getLearnersAndEducators().getLearners()
+                + " Learners and "
+                + institution.getLearnersAndEducators().getEducators()
+                + " Educators");
+    inst.setLearners(
+        institution.getLearnersAndEducators() == null
+            ? "0"
+            : String.valueOf(institution.getLearnersAndEducators().getLearners()));
+    inst.setEducators(
+        institution.getLearnersAndEducators() == null
+            ? "0"
+            : String.valueOf(institution.getLearnersAndEducators().getEducators()));
+    inst.setSector(
+        CommonUtil.convertToTitleCase(
+            CommonUtil.mapNullable(institution.getSectorLookup(), Sector::getDescription)));
+    inst.setTypeDoE(
+        CommonUtil.convertToTitleCase(
+            CommonUtil.mapNullable(institution.getTypeDoELookup(), TypeDoE::getDescription)));
+    inst.setPhasePED(
+        CommonUtil.convertToTitleCase(
+            CommonUtil.mapNullable(institution.getPhasePEDLookup(), PhasePED::getDescription)));
+    inst.setSpecialisation(
+        CommonUtil.convertToTitleCase(
+            CommonUtil.mapNullable(
+                institution.getSpecialisationLookup(), Specialisation::getDescription)));
+    inst.setOwnerLand(
+        CommonUtil.convertToTitleCase(
+            CommonUtil.mapNullable(institution.getOwnerLandLookup(), OwnerLand::getDescription)));
+    inst.setOwnerBuilding(
+        CommonUtil.convertToTitleCase(
+            CommonUtil.mapNullable(
+                institution.getOwnerBuildingLookup(), OwnerBuilding::getDescription)));
+    inst.setExDept(
+        CommonUtil.convertToTitleCase(
+            CommonUtil.mapNullable(institution.getExDeptLookup(), ExDept::getDescription)));
+    inst.setPaypointNo(Optional.ofNullable(institution.getPaypointNo()).orElse(EMPTY));
+    inst.setComponentNo(Optional.ofNullable(institution.getComponetNo()).orElse(EMPTY));
+    inst.setExamNo(Optional.ofNullable(institution.getExamNo()).orElse(EMPTY));
+    inst.setExamCentre(
+        CommonUtil.convertToTitleCase(
+            CommonUtil.mapNullable(institution.getExamCentreLookup(), ExamCentre::getDescription)));
+    inst.setAddress(CommonUtil.convertToTitleCase(buildAddressString(institution.getAddress())));
+    inst.setPostAddress(
+        CommonUtil.convertToTitleCase(
+            Optional.ofNullable(institution.getAddress())
+                .map(Address::getPostAddress)
+                .orElse(EMPTY)));
+    inst.setGisLatitude(
+        Optional.ofNullable(institution.getAddress()).map(Address::getGisLatitude).orElse(EMPTY));
+    inst.setGisLongitude(
+        Optional.ofNullable(institution.getAddress()).map(Address::getGisLongitude).orElse(EMPTY));
+    inst.setDeptMunName(
+        CommonUtil.convertToTitleCase(
+            CommonUtil.mapNullable(
+                institution.getDeptMunNameLookup(), DeptMunName::getDescription)));
+    inst.setLocalMunName(
+        CommonUtil.convertToTitleCase(
+            CommonUtil.mapNullable(
+                institution.getLocalMunNameLookup(), LocalMunName::getDescription)));
+    inst.setWard(CommonUtil.mapNullable(institution.getWardLookup(), Ward::getDescription));
+    inst.setSubPlace(
+        CommonUtil.convertToTitleCase(
+            CommonUtil.mapNullable(institution.getSubPlaceLookup(), SubPlace::getDescription)));
+    inst.setRegion(
+        CommonUtil.convertToTitleCase(
+            CommonUtil.mapNullable(institution.getRegionLookup(), Region::getDescription)));
+    inst.setDistrict(
+        CommonUtil.convertToTitleCase(
+            CommonUtil.mapNullable(institution.getDistrictLookup(), District::getDescription)));
+    inst.setCircuit(
+        CommonUtil.convertToTitleCase(
+            CommonUtil.mapNullable(institution.getCircuitLookup(), Circuit::getDescription)));
+    inst.setAddrInit(
+        CommonUtil.convertToTitleCase(
+            CommonUtil.mapNullable(institution.getAddrInitLookup(), AddrInit::getDescription)));
+    inst.setAddreessee(
+        CommonUtil.convertToTitleCase(
+            CommonUtil.mapNullable(institution.getAddreesseeLookup(), Addreessee::getDescription)));
+    inst.setTownshipVillage(
+        CommonUtil.convertToTitleCase(
+            CommonUtil.mapNullable(
+                institution.getTownshipVillageLookup(), TownshipVillage::getDescription)));
+    inst.setTownCity(
+        CommonUtil.convertToTitleCase(
+            CommonUtil.mapNullable(institution.getTownCityLookup(), TownCity::getDescription)));
+    inst.setTelNum(Optional.ofNullable(institution.getTelNum()).orElse(EMPTY));
+    inst.setSection(
+        CommonUtil.convertToTitleCase(
+            Optional.ofNullable(institution.getSection().getFriendlyName()).orElse(EMPTY)));
+    inst.setSectionFunction(Optional.ofNullable(institution.getSection21Funct()).orElse(EMPTY));
+    inst.setQuantile(Optional.ofNullable(institution.getQuantile()).orElse(EMPTY));
+    inst.setNodalArea(Optional.ofNullable(institution.getNodalArea()).orElse(EMPTY));
+    inst.setRegistrationDate(convertDateToString(institution.getRegistrationDate()));
+    inst.setNoFeeSchool(
+        Optional.ofNullable(institution.getNoFeeSchoolEnum().getFriendlyName()).orElse(EMPTY));
+    inst.setAllocation(Optional.ofNullable(institution.getAllocation()).orElse(EMPTY));
+    inst.setDemorcationFrom(
+        CommonUtil.mapNullable(institution.getFemorcationFrom(), Province::getDescription));
+    inst.setDemorcationTo(
+        CommonUtil.mapNullable(institution.getFemorcationTo(), Province::getDescription));
+    inst.setOldNatEmis(Optional.ofNullable(institution.getOldNATEMIS()).orElse(EMPTY));
+    inst.setNewNatEmis(Optional.ofNullable(institution.getNewNATEMIS()).orElse(EMPTY));
+    inst.setUrbanRural(
+        Optional.ofNullable(institution.getUrbanRuralEnum().getFriendlyName()).orElse(EMPTY));
+
+    inst.setAddressLine1(
+        Optional.ofNullable(institution.getAddress().getAddressLine1()).orElse(EMPTY));
+    inst.setAddressLine2(
+        Optional.ofNullable(institution.getAddress().getAddressLine2()).orElse(EMPTY));
+    inst.setAddressLine3(
+        Optional.ofNullable(institution.getAddress().getAddressLine3()).orElse(EMPTY));
+    inst.setAddressLine4(
+        Optional.ofNullable(institution.getAddress().getAddressLine4()).orElse(EMPTY));
+    inst.setPostCode(Optional.ofNullable(institution.getAddress().getPostCode()).orElse(EMPTY));
+    inst.setCreateDate(institution.getCreateDate());
+    return inst;
+  }
+
+  public String buildAddressString(Address address) {
+    StringBuilder addressStringBuilder = new StringBuilder();
+    appendIfNotNull(addressStringBuilder, address.getAddressLine1());
+    appendIfNotNull(addressStringBuilder, address.getAddressLine2());
+    appendIfNotNull(addressStringBuilder, address.getAddressLine3());
+    appendIfNotNull(addressStringBuilder, address.getAddressLine4());
+    appendIfNotNull(addressStringBuilder, address.getPostCode());
+    String addr = addressStringBuilder.toString().trim();
+    if (addr.endsWith(",")) {
+      addr = addr.substring(0, addr.length() - 1);
+    }
+    return addr;
+  }
+
+  private void appendIfNotNull(StringBuilder stringBuilder, String field) {
+    if (field != null && !field.isEmpty()) {
+      stringBuilder.append(field).append(", ");
+    }
+  }
+
+  public ReportedInstitution findReportedInst(String refNumber) {
+    ReportedInstitutions institution = reportedInstitutionsService.findByRefNumber(refNumber);
+    ReportedInstitution institutionDTO = new ReportedInstitution();
+
+    if (institution != null) {
+      institutionDTO.setId(institution.getId());
+      institutionDTO.setCreateDate(AppConstants.SDF.format(institution.getCreateDate()));
+      institutionDTO.setLastUpdateDate(
+          institution.getLastUpdateDate() == null
+              ? "N/A"
+              : AppConstants.SDF.format(institution.getLastUpdateDate()));
+      institutionDTO.setInstitutionName(institution.getInstitutionName());
+      institutionDTO.setKnownAs(institution.getKnownAs());
+      institutionDTO.setRefNumber(institution.getRefNumber());
+      institutionDTO.setInvestigatorFeedback(institution.getInvestigatorFeedback());
+      institutionDTO.setStatus(institution.getStatus().getFriendlyName());
+      institutionDTO.setAdditionalInfo(institution.getAdditionalInfo());
+      institutionDTO.setSuccess(true);
+
+      if (institution.getInvestigatorFeedback() == null
+          || institution.getInvestigatorFeedback().isEmpty()) {
+        institutionDTO.setInvestigatorFeedback(
+            "No specific feedback or comments provided at this time.");
+      }
+
+      asyncService.saveReportedInstitutionEmail(institution);
+
+    } else {
+      log.info("Invalid reference number: {}", refNumber);
+      return ReportedInstitution.builder()
+          .success(false)
+          .errorMessage("Invalid reference number")
+          .build();
+    }
+
+    return institutionDTO;
+  }
+
+  public List<AppConfig> findAppConfigsByCode(String code) {
+    List<AppConfig> list = appConfigService.findAllAppConfig();
+    if (list != null && !list.isEmpty()) {
+      return list.stream().filter(ac -> ac.getCode().equals(code)).collect(Collectors.toList());
+    } else {
+      return Collections.emptyList();
+    }
+  }
+
+  public WelcomeDataResponse getWelcomeData() {
+    List<AppConfig> appConfigsByCode = findAppConfigsByCode("DATA_PRIVACY_URL");
+    if (appConfigsByCode != null && !appConfigsByCode.isEmpty()) {
+      return WelcomeDataResponse.builder()
+          .success(true)
+          .dataPrivacyUrl(appConfigsByCode.get(0).getDescription())
+          .build();
+    }
+    return WelcomeDataResponse.builder()
+        .success(false)
+        .errorMessage("Welcome data not found")
+        .build();
+  }
+
+  public ResponseEntity<com.sibiya.c.payload.common.MessageResponse> reportIncident(
+      ReportIncidentRequest request) {
+    log.info(
+        "Report Incident Request. Reporter Name: {}, Reporter Surname: {}, Reporter Cell Number: {}"
+            + ", Reporter Email: {}, Date: {}, Time: {}, Type: {}, Location: {}, Description: {},isAnonymous: {}, Image: {}",
+        request.getReporterName(),
+        request.getReporterSurname(),
+        request.getReporterCellNumber(),
+        request.getReporterEmail(),
+        request.getDate(),
+        request.getTime(),
+        request.getType(),
+        request.getLocation(),
+        request.getDescription(),
+        request.isAnonymous(),
+        request.getImage());
+
+    asyncService.reportIncident(request);
+
+    return ResponseEntity.ok(
+        com.sibiya.c.payload.common.MessageResponse.builder()
+            .success(true)
+            .message("Incident reported")
+            .build());
+  }
+
+  public ResponseEntity<com.sibiya.c.payload.common.MessageResponse> registerSchool(
+      RegisterInstitutionRequest request) {
+    log.info("Register Institution Request: {}", request);
+
+    asyncService.registerSchool(request);
+
+    return ResponseEntity.ok(
+        com.sibiya.c.payload.common.MessageResponse.builder()
+            .success(true)
+            .message("School registered")
+            .build());
+  }
+
+  public ResponseEntity<?> approveInstitution(@Valid ApproveInstitutionRequest request) {
+    try {
+      Institution institution = institutionService.findById(request.getInstitutionId());
+      if (institution == null) {
+        log.error("Invalid institution ID :{} ", request.getInstitutionId());
+        return ResponseEntity.badRequest()
+            .body(new MessageResponse(false, "Invalid institution ID", null));
+      }
+
+      User user = userService.findByIdAndDeleted(request.getUserId(), false);
+      if (user == null) {
+        log.error("Invalid user ID :{} ", request.getInstitutionId());
+        return ResponseEntity.badRequest()
+            .body(new MessageResponse(false, "Invalid user ID", null));
+      }
+
+      institution.setApprovedBy(user);
+      institution.setApprovalStatus(ApprovalStatusEnum.APPROVED);
+
+      asyncService.sendApprovedInstitutionEmail(
+          institution.getCreatorUser(), institution.getOfficialInstitutionName().trim());
+      institutionService.saveInstitution(institution);
+
+      taskService.completeTask(request.getTaskId());
+
+      return ResponseEntity.ok().body(new MessageResponse(false, "Institution approved", null));
+
+    } catch (Exception e) {
+      log.error("Error", e);
+      return ResponseEntity.badRequest()
+          .body(new MessageResponse(false, "Internal server error", null));
+    }
+  }
+
+  // @Cacheable("institutionsCache")
+  public ResponseEntity<?> rejectInstitution(@Valid RejectInstitutionRequest request) {
+    try {
+      Institution institution = institutionService.findById(request.getInstitutionId());
+      if (institution == null) {
+        log.error("Invalid institution ID :{} ", request.getInstitutionId());
+        return ResponseEntity.badRequest()
+            .body(new MessageResponse(false, "Invalid institution ID", null));
+      }
+
+      User user = userService.findByIdAndDeleted(request.getUserId(), false);
+      if (user == null) {
+        log.error("Invalid user ID :{} ", request.getInstitutionId());
+        return ResponseEntity.badRequest()
+            .body(new MessageResponse(false, "Invalid user ID", null));
+      }
+
+      institution.setApprovalStatus(ApprovalStatusEnum.REJECTED);
+      institutionService.saveInstitution(institution);
+
+      List<RejectReason> rejectReasonList =
+          request.getRejectReasonIdList().stream()
+              .map(id -> rejectReasonService.findById(id))
+              .collect(Collectors.toList());
+
+      if (rejectReasonList.isEmpty()) {
+        log.error("Invalid reject reason IDs :{} ", request.getRejectReasonIdList());
+        return ResponseEntity.badRequest()
+            .body(new MessageResponse(false, "Invalid reject reason IDs", null));
+      }
+
+      for (RejectReason rejectReason : rejectReasonList) {
+        InstitutionRejectReason institutionRejectReason = new InstitutionRejectReason();
+        institutionRejectReason.setInstitution(institution);
+        institutionRejectReason.setRejectReason(rejectReason);
+        institutionRejectReasonService.saveInstitutionRejectReason(institutionRejectReason);
+      }
+
+      asyncService.sendRejectedInstitutionEmail(
+          institution.getCreatorUser(),
+          institution.getOfficialInstitutionName().trim(),
+          rejectReasonList);
+
+      taskService.completeTask(request.getTaskId());
+      return ResponseEntity.ok().body(new MessageResponse(false, "Institution rejected", null));
+
+    } catch (Exception e) {
+      log.error("Error", e);
+      return ResponseEntity.badRequest()
+          .body(new MessageResponse(false, "Internal server error", null));
+    }
+  }
+
+  public List<ReportedInstitutionDetails> findAllReportedInstitutionDetails() {
+    List<ReportedInstitutions> institutionsList =
+        reportedInstitutionsService.findAllReportedInstitutions();
+    if (!institutionsList.isEmpty()) {
+      return institutionsList.stream()
+          .map(this::buildReportedInstitutionDetails)
+          .collect(Collectors.toList());
+    } else {
+      return new ArrayList<>();
+    }
+  }
+
+  public List<ReportedInstitutionDetails> findByInvestigatorOpenInstitution(Long id) {
+    List<ReportedInstitutions> institutionsList =
+        reportedInstitutionsService.findByInvestigatorAndStatusNot(
+            userService.findByIdAndDeleted(id, false), ReportedInstitutionsStatus.CLOSED);
+    List<ReportedInstitutionDetails> responseList = new ArrayList<>();
+    if (institutionsList != null) {
+      responseList =
+          institutionsList.stream()
+              .map(this::buildReportedInstitutionDetails)
+              .collect(Collectors.toList());
+    }
+    return responseList;
+  }
+
+  private ReportedInstitutionDetails buildReportedInstitutionDetails(ReportedInstitutions inst) {
+    ReportedInstitutionDetails institutionDetails = new ReportedInstitutionDetails();
+    institutionDetails.setId(inst.getId());
+    institutionDetails.setCreateDate(inst.getCreateDate());
+    institutionDetails.setLastUpdateDate(inst.getLastUpdateDate());
+    institutionDetails.setInstitutionName(inst.getInstitutionName().trim());
+    institutionDetails.setKnownAs(inst.getKnownAs() != null ? inst.getKnownAs() : "N/A");
+    institutionDetails.setRefNumber(inst.getRefNumber());
+    institutionDetails.setInvestigationList(buildInvestigationList(inst.getInvestigationList()));
+    institutionDetails.setStatus(inst.getStatus().getFriendlyName());
+    institutionDetails.setAdditionalInfo(
+        inst.getAdditionalInfo() != null ? inst.getAdditionalInfo() : "N/A");
+    institutionDetails.setReporterName(
+        inst.getReporterName() != null ? inst.getReporterName() : "N/A");
+    institutionDetails.setReporterSurname(
+        inst.getReporterSurname() != null ? inst.getReporterSurname() : "N/A");
+    institutionDetails.setReporterEmail(
+        inst.getReporterEmail() != null ? inst.getReporterEmail() : "N/A");
+    institutionDetails.setReporterCell(
+        inst.getReporterCell() != null ? inst.getReporterCell() : "N/A");
+    institutionDetails.setInvestigatorName(
+        Optional.ofNullable(inst.getInvestigator()).map(User::getName).orElse("N/A"));
+    institutionDetails.setInvestigatorSurname(
+        Optional.ofNullable(inst.getInvestigator()).map(User::getSurname).orElse("N/A"));
+    institutionDetails.setInvestigatorEmail(
+        Optional.ofNullable(inst.getInvestigator()).map(User::getEmail).orElse("N/A"));
+    institutionDetails.setInvestigatorCell(
+        Optional.ofNullable(inst.getInvestigator()).map(User::getCellNumber).orElse("N/A"));
+    institutionDetails.setAddressLine1(inst.getAddressLine1());
+    institutionDetails.setAddressLine2(inst.getAddressLine2());
+    institutionDetails.setAddressLine3(inst.getAddressLine3());
+    institutionDetails.setAddressLine4(inst.getAddressLine4());
+    institutionDetails.setPostCode(inst.getPostCode());
+    institutionDetails.setTownCity(
+        Optional.ofNullable(inst.getTownCityLookup()).map(TownCity::getDescription).orElse("N/A"));
+    return institutionDetails;
+  }
+
+  private List<InvestigationResponse> buildInvestigationList(
+      List<Investigation> investigationList) {
+    List<InvestigationResponse> list = new ArrayList<>();
+    if (investigationList != null && !investigationList.isEmpty()) {
+      list =
+          investigationList.stream()
+              .map(
+                  inv ->
+                      InvestigationResponse.builder()
+                          .feedbackDetails(inv.getDescription())
+                          .createDate(CommonUtil.SDF.format(inv.getCreateDate()))
+                          .build())
+              .collect(Collectors.toList());
+    }
+    return list;
+  }
+
+  public List<ReportedIncidentsResponse> findMyOpenReportedIncidents(Long id) {
+    List<ReportedIncidents> incidentsList =
+        reportedIncidentsService.findAllReportedIncidents().stream()
+            .filter(
+                incident ->
+                    incident.getInvestigator().getId().equals(id)
+                        && !incident.getStatus().equals(ReportedInstitutionsStatus.CLOSED))
+            .collect(Collectors.toList());
+
+    if (!incidentsList.isEmpty()) {
+      return incidentsList.stream()
+          .map(this::buildReportedIncidentResponse)
+          .collect(Collectors.toList());
+    } else {
+      return Collections.emptyList();
+    }
+  }
+
+  public List<ReportedIncidentsResponse> findAllIncidents() {
+    List<ReportedIncidents> incidentsList = reportedIncidentsService.findAllReportedIncidents();
+    if (incidentsList != null && !incidentsList.isEmpty()) {
+      return incidentsList.stream()
+          .map(this::buildReportedIncidentResponse)
+          .collect(Collectors.toList());
+    } else {
+      return Collections.emptyList();
+    }
+  }
+
+  private ReportedIncidentsResponse buildReportedIncidentResponse(ReportedIncidents incidents) {
+
+    ReportedIncidentsResponse response = new ReportedIncidentsResponse();
+    response.setId(incidents.getId());
+    response.setCreateDate(incidents.getCreateDate());
+    response.setLastUpdateDate(incidents.getLastUpdateDate());
+    response.setReporterName(
+        incidents.getReporterName() != null ? incidents.getReporterName() : "N/A");
+    response.setReporterSurname(
+        incidents.getReporterSurname() != null ? incidents.getReporterSurname() : "N/A");
+    response.setReporterEmail(
+        incidents.getReporterEmail() != null ? incidents.getReporterEmail() : "N/A");
+    response.setReporterCellNumber(
+        incidents.getReporterCellNumber() != null ? incidents.getReporterCellNumber() : "N/A");
+    response.setType(incidents.getType());
+    response.setDate(incidents.getDate());
+    response.setTime(incidents.getTime());
+    response.setLocation(incidents.getLocation());
+    response.setDescription(incidents.getDescription());
+    response.setImage(incidents.getImage());
+    response.setRefNumber(incidents.getRefNumber());
+    response.setInvestigationList(buildInvestigationList(incidents.getInvestigationList()));
+    response.setStatus(
+        Optional.ofNullable(incidents.getStatus())
+            .map(status -> status.getFriendlyName())
+            .orElse("Unknown") // or "" if you want empty string instead of null
+        );
+
+    response.setInvestigatorName(
+        Optional.ofNullable(incidents.getInvestigator()).map(User::getName).orElse("Unknown"));
+
+    response.setInvestigatorSurname(
+        Optional.ofNullable(incidents.getInvestigator()).map(User::getSurname).orElse("Unknown"));
+
+    response.setInvestigatorEmail(
+        Optional.ofNullable(incidents.getInvestigator()).map(User::getEmail).orElse("Unknown"));
+
+    response.setInvestigatorCell(
+        Optional.ofNullable(incidents.getInvestigator())
+            .map(User::getCellNumber)
+            .orElse("Unknown"));
+
+    response.setAnonymous(incidents.isAnonymous());
+
+    return response;
+  }
+
+  public ResponseEntity<?> deleteInstitutionById(Long id) {
+    try {
+      institutionService.deleteInstitution(id);
+      return ResponseEntity.ok().body(new MessageResponse(true, "School deleted successful", null));
+    } catch (ShoolsVerifyException e) {
+      return ResponseEntity.badRequest().body(new MessageResponse(false, e.getMessage(), null));
+    }
+  }
+}

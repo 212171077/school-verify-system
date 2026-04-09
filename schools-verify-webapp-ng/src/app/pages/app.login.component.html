@@ -1,0 +1,138 @@
+
+<p-toast key="tst" [baseZIndex]="99999"></p-toast>
+<div class="login-body" *ngIf="displayForm == 'login'">
+    <div class="card login-panel p-fluid">
+        <div class="login-panel-content">
+            <div class="grid" style="border: 5px solid #ccc; padding: 20px; border-radius: 30px;">
+
+                <div class="col-12 sm:col-12 md:col-12 logo-container" style="margin-bottom: 5px; text-align: center;">
+                    <img src="assets/layout/images/login-logo.png" style="max-width: 100%; height: auto; display: block; margin: 0 auto;" />
+                </div>
+                <div class="col-12 username-container" style="margin-bottom: 5px;">
+                    <label for="username"
+                        style="font-weight: bold; display: block; margin-bottom: 5px;">Username</label>
+                    <div class="login-input">
+                        <input id="username" type="text" pInputText [(ngModel)]="username"
+                            style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
+                    </div>
+                </div>
+                <div class="col-12 password-container" style="margin-bottom: 5px;">
+                    <label for="password"
+                        style="font-weight: bold; display: block; margin-bottom: 5px;">Password</label>
+                    <div class="login-input">
+                        <input id="password" pPassword type="password" [(ngModel)]="password"
+                            style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
+                    </div>
+                </div>
+                <div class="col-12 sm:col-12 md:col-12" style="margin-bottom: 5px;">
+                    <button (click)="authenticateUser()" pButton type="button" icon="pi pi-check" label="Log In"
+                        style="width: 100%; padding: 10px; border-radius: 5px; background-color: #007bff; color: white; border: none;"></button>
+                </div>
+                <div class="col-12 sm:col-6 md:col-6 forgetpassword-container"
+                    style="text-align: center; margin-top: 3px;">
+                    <a (click)="switchForm('forgotPassword')" class="forget-password p-button p-component p-button-outlined" style="color: #007bff; text-decoration: none; display: block; text-align: center;">Forgot
+                        Password?</a>
+                </div>
+                <div class="col-12 sm:col-6 md:col-6 forgetpassword-container"
+                    style="text-align: center; margin-top: 3px;">
+                    <a href="/" class="forget-password p-button p-component p-button-outlined" style="color: #007bff; text-decoration: none; display: block; text-align: center;">Return Home</a>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="login-body" *ngIf="displayForm == 'forgotPassword'">
+    <div class="card login-panel p-fluid">
+        <div class="login-panel-content">
+            <div class="grid" style="border: 5px solid #ccc; padding: 20px; border-radius: 30px;">
+
+                <div class="col-12 sm:col-12 md:col-12 logo-container" style="margin-bottom: 5px; text-align: center;">
+                    <img src="assets/layout/images/login-logo.png" style="max-width: 100%; height: auto; display: block; margin: 0 auto;" />
+                </div>
+
+                <div class="col-12 username-container" style="margin-bottom: 5px;">
+                    <label for="idNumber"
+                        style="font-weight: bold; display: block; margin-bottom: 5px;">Id Number</label>
+                    <div class="login-input">
+                        <input id="idNumber" type="text" pInputText [(ngModel)]="idNumber"
+                            style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
+                    </div>
+                </div>
+
+                <div class="col-12 username-container" style="margin-bottom: 5px;">
+                    <label for="email"
+                        style="font-weight: bold; display: block; margin-bottom: 5px;">Emil Address</label>
+                    <div class="login-input">
+                        <input id="email" type="text" pInputText [(ngModel)]="email"
+                            style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
+                    </div>
+                </div>
+                
+                <div class="col-12 sm:col-12 md:col-12" style="margin-bottom: 5px;">
+                    <button (click)="forgotPassword()" pButton type="button" icon="pi pi-check" label="Submit"
+                        style="width: 100%; padding: 10px; border-radius: 5px; background-color: #007bff; color: white; border: none;"></button>
+                </div>
+
+                <div class="col-12 sm:col-6 md:col-6 forgetpassword-container"
+                    style="text-align: center; margin-top: 3px;">
+                    <a (click)="switchForm('login')" class="forget-password p-button p-component p-button-outlined" style="color: #007bff; text-decoration: none; display: block; text-align: center;">Login</a>
+                </div>
+                <div class="col-12 sm:col-6 md:col-6 forgetpassword-container"
+                    style="text-align: center; margin-top: 3px;">
+                    <a href="/" class="forget-password p-button p-component p-button-outlined" style="color: #007bff; text-decoration: none; display: block; text-align: center;">Return Home</a>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="login-body" *ngIf="displayForm == 'changePassword'">
+    <div class="card login-panel p-fluid">
+        <div class="login-panel-content">
+            <div class="grid" style="border: 5px solid #ccc; padding: 20px; border-radius: 30px;">
+
+                <div class="col-12 sm:col-12 md:col-12 logo-container" style="margin-bottom: 5px; text-align: center;">
+                    <img src="assets/layout/images/login-logo.png" style="max-width: 100%; height: auto; display: block; margin: 0 auto;" />
+                </div>
+              
+                <div class="col-12 password-container" style="margin-bottom: 5px;">
+                    <label for="password"
+                        style="font-weight: bold; display: block; margin-bottom: 5px;">New Password</label>
+                    <div class="login-input">
+                        <input id="password" pPassword type="password" [(ngModel)]="newPassword"
+                            style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
+                    </div>
+                </div>
+
+                <div class="col-12 password-container" style="margin-bottom: 5px;">
+                    <label for="confirmPassword"
+                        style="font-weight: bold; display: block; margin-bottom: 5px;">Confirm Password</label>
+                    <div class="login-input">
+                        <input id="confirmPassword" pPassword type="password" [(ngModel)]="confirmPassword"
+                            style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
+                    </div>
+                </div>
+
+                <div class="col-12 sm:col-12 md:col-12" style="margin-bottom: 5px;">
+                    <button (click)="changePassword()" pButton type="button" icon="pi pi-check" label="Change Password"
+                        style="width: 100%; padding: 10px; border-radius: 5px; background-color: #007bff; color: white; border: none;"></button>
+                </div>
+                <div class="col-12 sm:col-6 md:col-6 forgetpassword-container"
+                    style="text-align: center; margin-top: 3px;">
+                    <a (click)="switchForm('login')" class="forget-password p-button p-component p-button-outlined" style="color: #007bff; text-decoration: none; display: block; text-align: center;">Login</a>
+                </div>
+                <div class="col-12 sm:col-6 md:col-6 forgetpassword-container"
+                    style="text-align: center; margin-top: 3px;">
+                    <a href="/" class="forget-password p-button p-component p-button-outlined" style="color: #007bff; text-decoration: none; display: block; text-align: center;">Return Home</a>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
