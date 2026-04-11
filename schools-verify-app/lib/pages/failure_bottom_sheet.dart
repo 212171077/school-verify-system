@@ -1,118 +1,109 @@
 import 'package:flutter/material.dart';
-import 'package:schools_verify/pages/common.dart';
+import 'package:provider/provider.dart';
+import 'package:schools_verify/service/session_provider.dart';
+import 'package:schools_verify/service/schools_verify_service.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
 
-class FailureBottomSheet extends StatefulWidget {
+class FailureBottomSheet extends StatelessWidget {
   final String title;
   final String message;
   final String navTo;
   final String eventDesc;
   final String eventTitle;
+
   const FailureBottomSheet({
     super.key,
     required this.title,
     required this.message,
     required this.navTo,
     required this.eventDesc,
-     required this.eventTitle,
+    required this.eventTitle,
   });
 
   @override
-  _FailureBottomSheetState createState() => _FailureBottomSheetState();
-}
-
-class _FailureBottomSheetState extends State<FailureBottomSheet>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<Offset> _animation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 500),
-    );
-    _animation = Tween<Offset>(
-      begin: const Offset(0, 1),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOut,
-    ));
-    _controller.forward();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    double messageHeight = widget.message.length * 3.5;
-    if (messageHeight < 200) {
-      messageHeight = 200;
-    }
-    return SlideTransition(
-      position: _animation,
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(2, 2, 2, 2),
-        height: messageHeight,
-        decoration: BoxDecoration(
-          color: Colors.deepOrange.withOpacity(0.1),
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(25),
-            topRight: Radius.circular(25),
-          ),
-          border: Border.all(color: Colors.red),
+    final sp    = Provider.of<SessionProvider>(context, listen: false);
+    final theme = Theme.of(context);
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg,
         ),
-        child: Stack(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                ),
+            Container(
+              width:  72,
+              height: 72,
+              decoration: const BoxDecoration(
+                color:  AppColors.errorContainer,
+                shape:  BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.error_rounded,
+                size:  40,
+                color: AppColors.error,
               ),
             ),
-            Column(
-              mainAxisSize: MainAxisSize.min,
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              title,
+              style: theme.textTheme.titleLarge!.copyWith(
+                color: AppColors.error,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              message,
+              style: theme.textTheme.bodyMedium!.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            Row(
               children: [
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Text(
-                    widget.title,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontFamily: "DefaultFont",
+                // Dismiss
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: theme.colorScheme.outline),
+                      minimumSize: const Size(0, 48),
                     ),
+                    child: const Text('DISMISS'),
                   ),
                 ),
-                ListView(
-                  shrinkWrap: true,
-                  children: [
-                    ListTile(
-                      leading:
-                          const Icon(Icons.error_outline, color: Colors.red),
-                      title: Text(
-                        widget.message,
-                        style: const TextStyle(
-                          fontFamily: "DefaultFont",
-                        ),
+                const SizedBox(width: AppSpacing.md),
+                // Go home
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.error,
+                      foregroundColor: Colors.white,
+                      minimumSize:     const Size(0, 48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                       ),
                     ),
-                  ],
+                    onPressed: () {
+                      SchoolsVerifyService.saveStatistic(
+                        title:       eventTitle,
+                        description: eventDesc,
+                        sessionId:   sp.sessionId,
+                      );
+                      if (navTo.isEmpty) {
+                        Navigator.pop(context);
+                      } else {
+                        Navigator.pushNamed(context, navTo);
+                      }
+                    },
+                    child: const Text('GO HOME'),
+                  ),
                 ),
-                const SizedBox(
-                  height: 10,
-                ),
-                Common.buildCloseOutlinedButton(context, widget.navTo,widget.eventTitle,widget.eventDesc),
               ],
             ),
           ],

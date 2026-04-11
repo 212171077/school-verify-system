@@ -29,5 +29,6 @@ public class ReportedIncidentsResponse {
   private String investigatorSurname;
   private String investigatorEmail;
   private String investigatorCell;
+  private String investigatorFeedback;
   private boolean isAnonymous;
 }

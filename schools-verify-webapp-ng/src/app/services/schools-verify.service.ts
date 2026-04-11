@@ -6,6 +6,7 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 import { InstitutionDetails } from '../model/institution-details';
 import { ReportedInstitution } from '../model/reported-institution';
 import { WelcomeData } from '../model/welcome-data';
+import { DashboardStatistics } from '../model';
 
 export interface DropDown {
   id: number;
@@ -26,10 +27,15 @@ export class SchoolsVerifyService {
   private authHostName = 'http://localhost:8084/api/auth';
   private userHostName = 'http://localhost:8084/api/user';*/
 
-
-  private hostName = 'https://tertiaryverify.dedicated.co.za:8084/api/schools-verify';
+  /*  private hostName = 'https://tertiaryverify.dedicated.co.za:8084/api/schools-verify';
   private authHostName = 'https://tertiaryverify.dedicated.co.za:8084/api/auth';
   private userHostName = 'https://tertiaryverify.dedicated.co.za:8084/api/user';
+  */
+
+  // API calls use relative URLs — Nginx proxies /api/* to Spring Boot inside the same container
+  private hostName = '/api/schools-verify';
+  private authHostName = '/api/auth';
+  private userHostName = '/api/user';
 
   private tasksPollInterval = 5000; //5 Seconds
 
@@ -468,6 +474,35 @@ export class SchoolsVerifyService {
     sessionStorage.removeItem('authToken');
     sessionStorage.removeItem('userId');
     sessionStorage.removeItem('user');
+  }
+
+  getDashboardStatistics(): Observable<DashboardStatistics> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer ' + this.getToken(),
+    });
+    return this.http.get<DashboardStatistics>(`${this.hostName}/get_dashboard_statistics`, { headers })
+      .pipe(
+        map((data: any) => this.mapDashboardStatistics(data)),
+        catchError(this.handleError)
+      );
+  }
+
+  private mapDashboardStatistics(data: any): DashboardStatistics {
+    return {
+      totalSchools: data.totalSchools ?? 0,
+      totalLearners: data.totalLearners ?? 0,
+      totalEducators: data.totalEducators ?? 0,
+      totalOpenSchools: data.totalOpenSchools ?? 0,
+      totalReportedIncidents: data.totalReportedIncidents ?? 0,
+      totalReportedSchools: data.totalReportedSchools ?? 0,
+      totalOpenTasks: data.totalOpenTasks ?? 0,
+      incidentsChartData: data.incidentsChartData,
+      schoolsChartData: data.schoolsChartData,
+      tasksChartData: data.tasksChartData,
+      success: data.success ?? false,
+      errorMessage: data.errorMessage ?? ''
+    };
   }
 }
 

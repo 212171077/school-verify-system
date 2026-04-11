@@ -165,4 +165,10 @@ public class SchoolsVerifyController {
   public ResponseEntity<?> deleteInstitutionById(@PathVariable("id") Long id) {
     return schoolVerifyService.deleteInstitutionById(id);
   }
+
+  @GetMapping("/get_dashboard_statistics")
+  @PreAuthorize("hasRole('ADMIN') or hasRole('INV') or hasRole('SPVS')")
+  public DashboardStatisticsResponse getDashboardStatistics() {
+    return schoolVerifyService.getDashboardStatistics();
+  }
 }

@@ -9,9 +9,8 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface ReportedInstitutionsRepository
-    extends JpaRepository<ReportedInstitutions, Integer> {
+    extends JpaRepository<ReportedInstitutions, Long> {
 
-  ReportedInstitutions findById(Long parseLong);
 
   long countByInvestigator(User investigator);
 

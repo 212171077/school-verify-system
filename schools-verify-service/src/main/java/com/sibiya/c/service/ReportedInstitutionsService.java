@@ -44,8 +44,8 @@ public class ReportedInstitutionsService {
     this.townCityRepository = townCityRepository;
   }
 
-  public ReportedInstitutions findById(Long parseLong) {
-    return repository.findById(parseLong);
+  public ReportedInstitutions findById(Long id) {
+    return repository.findById(id).orElse(null);
   }
 
   public ReportedInstitutions findByRefNumber(String refNum) {

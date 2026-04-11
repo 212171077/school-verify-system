@@ -80,7 +80,7 @@ export class SchoolsViewComponent implements OnInit {
         },
         (error) => {
           this.loading = false;
-          if (error.status === 402) {
+          if (error.status === 403) {
             this.router.navigate(["/access"]);
           } else {
             this.router.navigate(["/error"]);

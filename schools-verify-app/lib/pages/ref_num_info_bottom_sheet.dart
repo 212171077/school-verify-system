@@ -1,111 +1,66 @@
 import 'package:flutter/material.dart';
-import 'package:schools_verify/pages/common.dart';
+import '../theme/app_spacing.dart';
 
-class RefNumInfoBottomSheet extends StatefulWidget {
+class RefNumInfoBottomSheet extends StatelessWidget {
   const RefNumInfoBottomSheet({super.key});
 
   @override
-  _RefNumInfoBottomSheetState createState() => _RefNumInfoBottomSheetState();
-}
-
-class _RefNumInfoBottomSheetState extends State<RefNumInfoBottomSheet>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<Offset> _animation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 500),
-    );
-    _animation = Tween<Offset>(
-      begin: const Offset(0, 1),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOut,
-    ));
-    _controller.forward();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return SlideTransition(
-      position: _animation,
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(2, 2, 0, 2),
-        height: 250,
-        decoration: BoxDecoration(
-          color: Common.primaryColor.withOpacity(0.1),
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(25),
-            topRight: Radius.circular(25),
-          ),
-          border: Border.all(color: Common.primaryColor),
+    final theme = Theme.of(context);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg,
         ),
-        child: Stack(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                ),
+            Container(
+              width:  64,
+              height: 64,
+              decoration: BoxDecoration(
+                color:  theme.colorScheme.primaryContainer,
+                shape:  BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.confirmation_number_outlined,
+                size:  32,
+                color: theme.colorScheme.primary,
               ),
             ),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.all(16.0),
-                  child: Text(
-                    'What is a reference number?',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontFamily: "DefaultFont",
-                    ),
-                  ),
-                ),
-                ListView(
-                  shrinkWrap: true,
-                  children: const [
-                    ListTile(
-                      title: Text(
-                        'A reference number is a unique '
-                        'identifier assigned to any bogus '
-                        'school or bogus course reported by individual.',
-                        style: TextStyle(
-                          color: Colors.blue,
-                          fontFamily: "DefaultFont",
-                        ),
-                      ),
-                    ),
-                    ListTile(
-                      title: Text(
-                        'Reference number is provided to you '
-                        'after you have completed bogus school or bogus course '
-                        'report form. This number is unique to your bogus report.',
-                        style: TextStyle(
-                          color: Colors.blue,
-                          fontFamily: "DefaultFont",
-                        ),
-                      ),
-                    )
-                  ],
-                ),
-              ],
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'What is a Reference Number?',
+              style: theme.textTheme.titleMedium!.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'A reference number is a unique identifier assigned to any '
+              'bogus school or bogus course reported by an individual.',
+              style: theme.textTheme.bodyMedium!.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              'It is provided to you after completing the report form '
+              'and is unique to your submission.',
+              style: theme.textTheme.bodyMedium!.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('GOT IT'),
+              ),
             ),
           ],
         ),

@@ -1,19 +1,44 @@
 # ============================================================================
-# Stage 1: Build the Angular Frontend
+# Stage 1: Build the Spring Boot Backend
+# ============================================================================
+FROM maven:3.9-eclipse-temurin-8 AS backend-builder
+
+WORKDIR /app/backend
+
+# Copy pom.xml first for dependency caching
+COPY schools-verify-service/pom.xml .
+
+# Download dependencies (cached unless pom.xml changes)
+RUN mvn dependency:go-offline -B
+
+# Copy source code
+COPY schools-verify-service/src ./src
+
+# Build the JAR (skip tests for faster Docker builds)
+RUN mvn package -DskipTests -B && \
+    mv target/com-schools-verify-*.jar target/backend.jar
+
+# ============================================================================
+# Stage 2: Build the Angular Frontend
 # ============================================================================
 FROM node:20-alpine AS angular-builder
 
 WORKDIR /app/frontend
 
-# Copy Angular application files
+# Copy package files first for dependency caching
+COPY schools-verify-webapp-ng/package.json schools-verify-webapp-ng/package-lock.json ./
+
+# Install dependencies using lockfile for reproducible builds
+RUN npm ci --force
+
+# Copy the rest of the Angular source code
 COPY schools-verify-webapp-ng/ .
 
-# Install dependencies and build the Angular app
-RUN npm install --force && \
-    npm run build
+# Build the Angular app (production configuration)
+RUN npm run build
 
 # ============================================================================
-# Stage 2: Runtime Stage - Combine both applications
+# Stage 3: Runtime Stage - Combine both applications
 # ============================================================================
 FROM eclipse-temurin:8-jre-alpine
 
@@ -27,17 +52,26 @@ RUN apk add --no-cache \
 WORKDIR /app
 
 # ============================================================================
-# 1. Copy pre-built Spring Boot JAR from local target directory
+# 1. Copy Spring Boot JAR from backend build stage
 # ============================================================================
-COPY schools-verify-service/target/com-schools-verify-*.jar /app/backend.jar
+COPY --from=backend-builder /app/backend/target/backend.jar /app/backend.jar
 
 # ============================================================================
-# 2. Copy Angular build output
+# 2. Copy Angular build output from frontend build stage
 # ============================================================================
 COPY --from=angular-builder /app/frontend/dist/school-verify-webapp /usr/share/nginx/html
 
 # ============================================================================
-# 3. Nginx Configuration
+# 3. SSL Certificates for Nginx (HTTPS on ports 8084 and 8085)
+# ============================================================================
+RUN mkdir -p /etc/letsencrypt/live/schoolverify.dedicated.co.za
+COPY schools-verify-webapp-ng/config/fullchain.pem /etc/letsencrypt/live/schoolverify.dedicated.co.za/
+COPY schools-verify-webapp-ng/config/chain.pem /etc/letsencrypt/live/schoolverify.dedicated.co.za/
+COPY schools-verify-webapp-ng/config/cert.pem /etc/letsencrypt/live/schoolverify.dedicated.co.za/
+COPY schools-verify-webapp-ng/config/privkey.pem /etc/letsencrypt/live/schoolverify.dedicated.co.za/
+
+# ============================================================================
+# 4. Nginx Configuration
 # ============================================================================
 # Remove default Nginx configuration (if it exists)
 RUN rm -f /etc/nginx/conf.d/default.conf /etc/nginx/http.d/default.conf
@@ -46,10 +80,10 @@ RUN rm -f /etc/nginx/conf.d/default.conf /etc/nginx/http.d/default.conf
 COPY nginx.conf /etc/nginx/http.d/default.conf
 
 # ============================================================================
-# 4. Supervisor Configuration
+# 5. Supervisor Configuration
 # ============================================================================
-# Create supervisord directory
-RUN mkdir -p /var/log/supervisor
+# Create required directories
+RUN mkdir -p /var/log/supervisor /run/nginx
 
 # Copy supervisor configuration
 COPY supervisord.conf /etc/supervisord.conf
@@ -64,8 +98,8 @@ RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 # ============================================================================
 # 6. Health Check Configuration
 # ============================================================================
-HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-    CMD curl -f http://localhost:8085/index.html || exit 1
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -fk https://localhost:8085/health || exit 1
 
 # ============================================================================
 # 7. Expose Ports
@@ -76,8 +110,13 @@ EXPOSE 8084 8085
 # 8. Set Environment Variables (can be overridden at runtime)
 # ============================================================================
 ENV BACKEND_HOST=localhost \
-    BACKEND_PORT=8084 \
+    BACKEND_PORT=8080 \
     BACKEND_SCHEME=http \
+    DB_HOST=localhost \
+    DB_PORT=3306 \
+    DB_NAME=schools_verify \
+    DB_USER=root \
+    DB_PASSWORD=Venus@18 \
     JAVA_OPTS="-Xmx512m -Xms256m"
 
 # ============================================================================

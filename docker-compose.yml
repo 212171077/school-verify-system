@@ -1,4 +1,3 @@
-version: '3.8'
 
 # ============================================================================
 # Docker Compose Configuration - School Verify Application Stack
@@ -17,24 +16,24 @@ services:
       context: .
       dockerfile: Dockerfile.combined
     container_name: school-verify-app
-    ports:
-      # Spring Boot Backend (optional - for direct access)
-      - "8084:8084"
-      # Angular Frontend + Nginx
-      - "8085:8085"
+    network_mode: host
     environment:
-      # Java Configuration (Production Database is hardcoded in supervisord.conf)
+      # Java Configuration
       JAVA_OPTS: ${JAVA_OPTS:--Xmx1g -Xms512m}
 
-      # Backend Configuration
+      # Backend Configuration (Spring Boot internal port)
       BACKEND_HOST: localhost
-      BACKEND_PORT: 8084
+      BACKEND_PORT: 8080
       BACKEND_SCHEME: http
 
+      # Database Configuration (override via .env file or CLI)
+      DB_HOST: ${DB_HOST:-154.0.166.216}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_NAME: ${DB_NAME:-schools_verify}
+      DB_USER: ${DB_USER:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-Venus@18}
 
-    # Network
-    networks:
-      - school-verify-network
+
 
     # Restart policy
     restart: unless-stopped
@@ -51,18 +50,10 @@ services:
 
     # Health check
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8085/health"]
+      test: ["CMD", "curl", "-fk", "https://localhost:8085/health"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 40s
+      start_period: 60s
 
-
-
-# ============================================================================
-# Networks - Custom Bridge Network
-# ============================================================================
-networks:
-  school-verify-network:
-    driver: bridge
 

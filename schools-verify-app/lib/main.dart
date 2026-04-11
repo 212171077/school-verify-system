@@ -1,6 +1,5 @@
-import 'dart:io'; // 👈 add this import
+import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:schools_verify/pages/common.dart';
 import 'package:schools_verify/pages/institution_details_page.dart';
 import 'package:schools_verify/pages/check_status_page.dart';
 import 'package:schools_verify/pages/contact_page.dart';
@@ -11,6 +10,7 @@ import 'package:schools_verify/pages/search_institution.dart';
 import 'package:schools_verify/pages/welcome.dart';
 import 'package:provider/provider.dart';
 import 'service/session_provider.dart';
+import 'theme/app_theme.dart';
 
 class MyHttpOverrides extends HttpOverrides {
   @override
@@ -22,7 +22,6 @@ class MyHttpOverrides extends HttpOverrides {
 }
 
 void main() {
-
   HttpOverrides.global = MyHttpOverrides();
 
   runApp(
@@ -39,25 +38,22 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      initialRoute: "/",
+      title:        'Schools Verify',
+      debugShowCheckedModeBanner: false,
+      initialRoute: '/',
+      theme:        AppTheme.light,
+      darkTheme:    AppTheme.dark,
+      themeMode:    ThemeMode.system,
       routes: {
-        "/": (context) => Welcome(),
-        "search_institution": (context) => const SearchInstitution(),
-        "institution_details": (context) => const InstitutionDetailsPage(),
-        "home": (context) => const HomePage(),
-        "contact_us": (context) => const ContactPage(),
-        "check_status": (context) => const CheckStatusPage(),
-        "report_institution": (context) => const ReportInstitutionPage(),
-        "report_incident": (context) => const ReportIncidentPage(),
+        '/':                   (context) => const Welcome(),
+        'search_institution':  (context) => const SearchInstitution(),
+        'institution_details': (context) => const InstitutionDetailsPage(),
+        'home':                (context) => const HomePage(),
+        'contact_us':          (context) => const ContactPage(),
+        'check_status':        (context) => const CheckStatusPage(),
+        'report_institution':  (context) => const ReportInstitutionPage(),
+        'report_incident':     (context) => const ReportIncidentPage(),
       },
-      color: Colors.white,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSwatch(
-          primarySwatch: Colors.blue,
-        ).copyWith(
-          primary: Common.primaryColor,
-        ),
-      ),
     );
   }
 }

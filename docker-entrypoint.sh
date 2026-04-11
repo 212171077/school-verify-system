@@ -13,8 +13,9 @@ set -e
 echo "=========================================="
 echo "Starting School Verify Application"
 echo "=========================================="
-echo "Backend: Spring Boot on port 8084"
-echo "Frontend: Angular + Nginx on port 8085"
+echo "Backend:  Spring Boot on internal port 8080"
+echo "Web App:  Angular + Nginx HTTPS on port 8085"
+echo "Mobile API: Nginx HTTPS proxy on port 8084"
 echo "=========================================="
 
 # ============================================================================
@@ -23,13 +24,13 @@ echo "=========================================="
 # Database Configuration (with defaults)
 export DB_HOST=${DB_HOST:-localhost}
 export DB_PORT=${DB_PORT:-3306}
-export DB_NAME=${DB_NAME:-schools_verify_dev}
+export DB_NAME=${DB_NAME:-schools_verify}
 export DB_USER=${DB_USER:-root}
 export DB_PASSWORD=${DB_PASSWORD:-Venus@18}
 
 # Backend Configuration
 export BACKEND_HOST=${BACKEND_HOST:-localhost}
-export BACKEND_PORT=${BACKEND_PORT:-8084}
+export BACKEND_PORT=${BACKEND_PORT:-8080}
 export BACKEND_SCHEME=${BACKEND_SCHEME:-http}
 
 # Java Options
@@ -57,7 +58,7 @@ wait_for_backend() {
     attempt=1
 
     while [ $attempt -le $max_attempts ]; do
-        if nc -z localhost 8084 2>/dev/null; then
+        if nc -z localhost 8080 2>/dev/null; then
             echo "✓ Backend service is ready!"
             return 0
         fi
@@ -79,6 +80,7 @@ wait_for_backend() {
 mkdir -p /var/log/supervisor
 mkdir -p /var/log/nginx
 mkdir -p /var/cache/nginx
+mkdir -p /run/nginx
 
 # ============================================================================
 # 6. Change Ownership of Log Files

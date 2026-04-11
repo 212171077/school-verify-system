@@ -125,7 +125,7 @@ docker network rm school-verify-network
 
 ```bash
 # Docker Compose
-docker-compose logs school-verify
+docker compose logs school-verify
 
 # Docker CLI
 docker logs -f school-verify-app
@@ -138,7 +138,7 @@ docker logs -f --tail 100 school-verify-app
 
 ```bash
 # Docker Compose
-docker-compose ps
+docker compose ps
 
 # Docker CLI
 docker ps | grep school-verify
@@ -148,7 +148,7 @@ docker ps | grep school-verify
 
 ```bash
 # Docker Compose
-docker-compose exec school-verify /bin/sh
+docker compose exec school-verify /bin/sh
 
 # Docker CLI
 docker exec -it school-verify-app /bin/sh
@@ -158,7 +158,7 @@ docker exec -it school-verify-app /bin/sh
 
 ```bash
 # Docker Compose
-docker-compose exec school-verify supervisorctl status
+docker compose exec school-verify supervisorctl status
 
 # Docker CLI
 docker exec school-verify-app supervisorctl status
@@ -168,10 +168,10 @@ docker exec school-verify-app supervisorctl status
 
 ```bash
 # Docker Compose - restart all
-docker-compose restart
+docker compose restart
 
 # Docker Compose - restart specific service
-docker-compose restart school-verify
+docker compose restart school-verify
 
 # Docker CLI
 docker restart school-verify-app
@@ -240,7 +240,7 @@ Override these when starting the container:
 
 ```bash
 # Docker Compose
-DB_PASSWORD=MySecurePassword docker-compose up -d
+DB_PASSWORD=MySecurePassword docker compose up -d
 
 # Docker CLI
 docker run -d \
@@ -370,28 +370,25 @@ Already enabled in the provided nginx.conf configuration.
 
 ```bash
 # Build
-docker build -f Dockerfile.combined -t school-verify:latest .
+docker compose build
 
-# Run (with Compose)
-docker-compose up -d
-
-# Run (without Compose)
-docker run -p 8085:8085 school-verify:latest
+# Run
+docker compose up -d
 
 # Logs
-docker-compose logs -f school-verify
+docker compose logs -f school-verify
 
 # Status
-docker-compose ps
+docker compose ps
 
 # Stop
-docker-compose down
+docker compose down
 
 # Shell access
-docker-compose exec school-verify /bin/sh
+docker compose exec school-verify /bin/sh
 
 # Restart services
-docker-compose restart school-verify
+docker compose restart school-verify
 ```
 
 ---
@@ -401,11 +398,30 @@ docker-compose restart school-verify
 For detailed information, see `DOCKER_SETUP.md` in the project root.
 
 For issues:
-1. Check logs: `docker-compose logs school-verify`
-2. Verify services: `docker-compose ps`
-3. Test connectivity: `docker-compose exec school-verify /bin/sh`
+1. Check logs: `docker compose logs school-verify`
+2. Verify services: `docker compose ps`
+3. Test connectivity: `docker compose exec school-verify /bin/sh`
 
 ---
+
+# Stop running containers
+sudo docker compose down
+
+# Remove the old image
+sudo docker rmi school-verify:latest
+
+# Rebuild WITHOUT cache (forces fresh build)
+sudo docker build --no-cache -f Dockerfile.combined -t school-verify:latest .
+
+# Start containers
+sudo docker compose up -d
+
+sudo docker compose up -d --build
+
+
+# View logs to verify startup
+sudo docker compose logs -f
+
 
 **Last Updated**: April 9, 2026
 

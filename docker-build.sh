@@ -163,6 +163,9 @@ run_container() {
         -e DB_NAME="${DB_NAME:-schools_verify_dev}" \
         -e DB_USER="${DB_USER:-root}" \
         -e DB_PASSWORD="${DB_PASSWORD:-Venus@18}" \
+        -e BACKEND_HOST=localhost \
+        -e BACKEND_PORT=8084 \
+        -e BACKEND_SCHEME=http \
         -e JAVA_OPTS="${JAVA_OPTS:--Xmx1g -Xms512m}" \
         "${IMAGE_NAME}"
 

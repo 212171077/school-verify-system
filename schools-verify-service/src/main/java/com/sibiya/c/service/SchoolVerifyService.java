@@ -7,6 +7,7 @@ import com.sibiya.c.exeption.ShoolsVerifyException;
 import com.sibiya.c.model.dto.*;
 import com.sibiya.c.model.entities.*;
 import com.sibiya.c.model.enums.ApprovalStatusEnum;
+import com.sibiya.c.model.enums.InstStatusEnum;
 import com.sibiya.c.model.enums.ReportedInstitutionsStatus;
 import com.sibiya.c.model.lookups.*;
 import com.sibiya.c.service.lookup.RejectReasonService;
@@ -566,7 +567,10 @@ public class SchoolVerifyService {
                   inv ->
                       InvestigationResponse.builder()
                           .feedbackDetails(inv.getDescription())
-                          .createDate(CommonUtil.SDF.format(inv.getCreateDate()))
+                          .createDate(
+                              inv.getCreateDate() != null
+                                  ? convertDateToString(inv.getCreateDate())
+                                  : "N/A")
                           .build())
               .collect(Collectors.toList());
     }
@@ -578,7 +582,10 @@ public class SchoolVerifyService {
         reportedIncidentsService.findAllReportedIncidents().stream()
             .filter(
                 incident ->
-                    incident.getInvestigator().getId().equals(id)
+                    // Bug fix #3: getInvestigator() returns null when no INV-role user exists.
+                    // The previous code threw NullPointerException, crashing the entire endpoint.
+                    incident.getInvestigator() != null
+                        && incident.getInvestigator().getId().equals(id)
                         && !incident.getStatus().equals(ReportedInstitutionsStatus.CLOSED))
             .collect(Collectors.toList());
 
@@ -592,13 +599,18 @@ public class SchoolVerifyService {
   }
 
   public List<ReportedIncidentsResponse> findAllIncidents() {
-    List<ReportedIncidents> incidentsList = reportedIncidentsService.findAllReportedIncidents();
-    if (incidentsList != null && !incidentsList.isEmpty()) {
-      return incidentsList.stream()
-          .map(this::buildReportedIncidentResponse)
-          .collect(Collectors.toList());
-    } else {
-      return Collections.emptyList();
+    try{
+      List<ReportedIncidents> incidentsList = reportedIncidentsService.findAllReportedIncidents();
+      if (incidentsList != null && !incidentsList.isEmpty()) {
+        return incidentsList.stream()
+            .map(this::buildReportedIncidentResponse)
+            .collect(Collectors.toList());
+      } else {
+        return Collections.emptyList();
+      }
+    } catch (Exception e) {
+      log.error("Error fetching all incidents", e);
+      throw new RuntimeException(e);
     }
   }
 
@@ -626,7 +638,7 @@ public class SchoolVerifyService {
     response.setInvestigationList(buildInvestigationList(incidents.getInvestigationList()));
     response.setStatus(
         Optional.ofNullable(incidents.getStatus())
-            .map(status -> status.getFriendlyName())
+            .map(ReportedInstitutionsStatus::getFriendlyName)
             .orElse("Unknown") // or "" if you want empty string instead of null
         );
 
@@ -646,6 +658,12 @@ public class SchoolVerifyService {
 
     response.setAnonymous(incidents.isAnonymous());
 
+    String feedback = incidents.getInvestigatorFeedback();
+    response.setInvestigatorFeedback(
+        (feedback == null || feedback.isEmpty())
+            ? "No specific feedback or comments provided at this time."
+            : feedback);
+
     return response;
   }
 
@@ -655,6 +673,97 @@ public class SchoolVerifyService {
       return ResponseEntity.ok().body(new MessageResponse(true, "School deleted successful", null));
     } catch (ShoolsVerifyException e) {
       return ResponseEntity.badRequest().body(new MessageResponse(false, e.getMessage(), null));
+    }
+  }
+
+  public DashboardStatisticsResponse getDashboardStatistics() {
+    try {
+      log.info("Fetching dashboard statistics");
+
+      // Get counts from repositories
+      List<Institution> allInstitutions = institutionService.findAllInstitutions();
+      long totalSchools = allInstitutions.size();
+
+      long totalLearners = allInstitutions.stream()
+          .mapToLong(inst -> inst.getLearnersAndEducators() != null ? inst.getLearnersAndEducators().getLearners() : 0)
+          .sum();
+
+      long totalEducators = allInstitutions.stream()
+          .mapToLong(inst -> inst.getLearnersAndEducators() != null ? inst.getLearnersAndEducators().getEducators() : 0)
+          .sum();
+
+      long totalOpenSchools = allInstitutions.stream()
+          .filter(inst -> inst.getInstStatusEnum() == InstStatusEnum.OPEN)
+          .count();
+
+      List<ReportedInstitutions> reportedInstitutions = reportedInstitutionsService.findAllReportedInstitutions();
+      long totalReportedSchools = reportedInstitutions.size();
+
+      long totalReportedIncidents = reportedIncidentsService.findAllReportedIncidents().size();
+
+      long totalOpenTasks = taskService.findAllTask().stream()
+          .filter(task -> !task.isCompleted())
+          .count();
+
+      // Build chart data for Reported Incidents
+      long closedIncidents = reportedIncidentsService.findAllReportedIncidents().stream()
+          .filter(incident -> incident.getStatus() == ReportedInstitutionsStatus.CLOSED)
+          .count();
+      long openIncidents = totalReportedIncidents - closedIncidents;
+
+      DashboardChartData incidentsChartData = DashboardChartData.builder()
+          .labels(Arrays.asList("Open", "Closed"))
+          .data(Arrays.asList(openIncidents, closedIncidents))
+          .backgroundColor(Arrays.asList("#f5b7b1", "#d7bde2"))
+          .hoverBackgroundColor(Arrays.asList("#fadbd8", "#ebdef0"))
+          .build();
+
+      // Build chart data for Reported Schools
+      long closedSchools = reportedInstitutions.stream()
+          .filter(school -> school.getStatus() == ReportedInstitutionsStatus.CLOSED)
+          .count();
+      long openSchools = totalReportedSchools - closedSchools;
+
+      DashboardChartData schoolsChartData = DashboardChartData.builder()
+          .labels(Arrays.asList("Open", "Closed"))
+          .data(Arrays.asList(openSchools, closedSchools))
+          .backgroundColor(Arrays.asList("#f5b7b1", "#d7bde2"))
+          .hoverBackgroundColor(Arrays.asList("#fadbd8", "#ebdef0"))
+          .build();
+
+      // Build chart data for Tasks
+      long completedTasks = taskService.findAllTask().stream()
+          .filter(Task::isCompleted)
+          .count();
+
+      DashboardChartData tasksChartData = DashboardChartData.builder()
+          .labels(Arrays.asList("Open", "Completed"))
+          .data(Arrays.asList(totalOpenTasks, completedTasks))
+          .backgroundColor(Arrays.asList("#0b5345", "#f5b7b1"))
+          .hoverBackgroundColor(Arrays.asList("#d5f5e3", "#fadbd8"))
+          .build();
+
+      return DashboardStatisticsResponse.builder()
+          .totalSchools(totalSchools)
+          .totalLearners(totalLearners)
+          .totalEducators(totalEducators)
+          .totalOpenSchools(totalOpenSchools)
+          .totalReportedIncidents(totalReportedIncidents)
+          .totalReportedSchools(totalReportedSchools)
+          .totalOpenTasks(totalOpenTasks)
+          .incidentsChartData(incidentsChartData)
+          .schoolsChartData(schoolsChartData)
+          .tasksChartData(tasksChartData)
+          .success(true)
+          .errorMessage("")
+          .build();
+
+    } catch (Exception e) {
+      log.error("Error fetching dashboard statistics", e);
+      return DashboardStatisticsResponse.builder()
+          .success(false)
+          .errorMessage("Failed to fetch dashboard statistics: " + e.getMessage())
+          .build();
     }
   }
 }

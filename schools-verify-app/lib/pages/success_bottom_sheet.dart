@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:schools_verify/pages/common.dart';
+import 'package:provider/provider.dart';
+import 'package:schools_verify/service/session_provider.dart';
+import 'package:schools_verify/service/schools_verify_service.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
 
-class SuccessBottomSheet extends StatefulWidget {
+class SuccessBottomSheet extends StatelessWidget {
   final String title;
   final String message;
   final String navTo;
@@ -18,106 +22,80 @@ class SuccessBottomSheet extends StatefulWidget {
   });
 
   @override
-  _SuccessBottomSheetState createState() => _SuccessBottomSheetState();
-}
-
-class _SuccessBottomSheetState extends State<SuccessBottomSheet>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<Offset> _animation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 500),
-    );
-    _animation = Tween<Offset>(
-      begin: const Offset(0, 1),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOut,
-    ));
-    _controller.forward();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    double messageHeight = widget.message.length * 3.5;
-    if (messageHeight < 200) {
-      messageHeight = 200;
-    }
-    return SlideTransition(
-      position: _animation,
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(2, 2, 2, 2),
-        height: messageHeight,
-        decoration: BoxDecoration(
-          color: Common.primaryColor.withOpacity(0.1),
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(25),
-            topRight: Radius.circular(25),
-          ),
-          border: Border.all(color: Common.primaryColor),
+    final sp    = Provider.of<SessionProvider>(context, listen: false);
+    final theme = Theme.of(context);
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg,
         ),
-        child: Stack(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () {
-                    Navigator.pushNamed(context, widget.navTo);
-                  },
-                ),
+            // ── Success icon ──────────────────────────────────────────
+            Container(
+              width:  72,
+              height: 72,
+              decoration: const BoxDecoration(
+                color:  AppColors.successContainer,
+                shape:  BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.check_circle_rounded,
+                size:  40,
+                color: AppColors.success,
               ),
             ),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Text(
-                    widget.title,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontFamily: "DefaultFont",
-                    ),
+            const SizedBox(height: AppSpacing.md),
+
+            // ── Title ─────────────────────────────────────────────────
+            Text(
+              title,
+              style: theme.textTheme.titleLarge!.copyWith(
+                color: AppColors.success,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+
+            // ── Message ───────────────────────────────────────────────
+            Text(
+              message,
+              style: theme.textTheme.bodyMedium!.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.xl),
+
+            // ── CTA ───────────────────────────────────────────────────
+            SizedBox(
+              width:  double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.success,
+                  foregroundColor: Colors.white,
+                  minimumSize:     const Size(double.infinity, 48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                   ),
                 ),
-                ListView(
-                  shrinkWrap: true,
-                  children: [
-                    ListTile(
-                      leading: const Icon(
-                        Icons.thumb_up_alt_outlined,
-                        color: Common.primaryColor,
-                      ),
-                      title: Text(
-                        widget.message,
-                        style: const TextStyle(
-                          fontFamily: "DefaultFont",
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                Common.buildCloseOutlinedButton(
-                    context, widget.navTo, widget.eventTitle, widget.eventDesc),
-              ],
+                onPressed: () {
+                  SchoolsVerifyService.saveStatistic(
+                    title:       eventTitle,
+                    description: eventDesc,
+                    sessionId:   sp.sessionId,
+                  );
+                  if (navTo.isEmpty) {
+                    Navigator.pop(context);
+                  } else {
+                    Navigator.pushNamed(context, navTo);
+                  }
+                },
+                child: const Text('DONE'),
+              ),
             ),
           ],
         ),

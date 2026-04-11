@@ -1,12 +1,7 @@
 import { ChangeDetectorRef, Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
-import { MenuItem } from 'primeng/api';
-import { EventService } from '../service/eventservice';
-import { ProductService } from '../service/productservice';
-// @fullcalendar plugins
-import dayGridPlugin from '@fullcalendar/daygrid';
-import interactionPlugin from '@fullcalendar/interaction';
-import timeGridPlugin from '@fullcalendar/timegrid';
 import { isPlatformBrowser } from '@angular/common';
+import { SchoolsVerifyService } from 'src/app/services/schools-verify.service';
+import type { DashboardStatistics } from 'src/app/model';
 
 @Component({
     templateUrl: './dashboard.component.html',
@@ -33,33 +28,88 @@ import { isPlatformBrowser } from '@angular/common';
 export class DashboardDemoComponent implements OnInit {
 
     data: any;
-
+    incidentsChartData: any;
+    schoolsChartData: any;
+    tasksChartData: any;
     options: any;
     platformId = inject(PLATFORM_ID);
 
-    constructor(private cd: ChangeDetectorRef) { }
+    dashboardStats: DashboardStatistics = {};
+    isLoading: boolean = true;
+    errorMessage: string = '';
+
+    constructor(
+        private cd: ChangeDetectorRef,
+        private schoolsVerifyService: SchoolsVerifyService
+    ) { }
 
 
     ngOnInit() {
-
-        this.initChart();
-
+        this.loadDashboardStatistics();
     }
 
-    initChart() {
+    loadDashboardStatistics(): void {
+        this.schoolsVerifyService.getDashboardStatistics().subscribe(
+            (stats: DashboardStatistics) => {
+                this.dashboardStats = stats;
+                this.initCharts();
+                this.isLoading = false;
+                this.cd.markForCheck();
+            },
+            (error: any) => {
+                console.error('Failed to load dashboard statistics:', error);
+                this.errorMessage = 'Failed to load dashboard data. Please try again.';
+                this.isLoading = false;
+                this.cd.markForCheck();
+            }
+        );
+    }
+
+    initCharts() {
         if (isPlatformBrowser(this.platformId)) {
             const textColor = "#85929e";
 
-            this.data = {
-                labels: ['A', 'B', 'C'],
-                datasets: [
-                    {
-                        data: [300, 50, 100],
-                        backgroundColor: ["#d7bde2", "#f5b7b1", "#0b5345"],
-                        hoverBackgroundColor: ["#ebdef0", "#fadbd8", "#d5f5e3"]
-                    }
-                ]
-            };
+            // Initialize incidents chart with data from backend
+            if (this.dashboardStats.incidentsChartData) {
+                this.incidentsChartData = {
+                    labels: this.dashboardStats.incidentsChartData.labels || [],
+                    datasets: [
+                        {
+                            data: this.dashboardStats.incidentsChartData.data || [],
+                            backgroundColor: this.dashboardStats.incidentsChartData.backgroundColor || ["#d7bde2", "#f5b7b1", "#0b5345"],
+                            hoverBackgroundColor: this.dashboardStats.incidentsChartData.hoverBackgroundColor || ["#ebdef0", "#fadbd8", "#d5f5e3"]
+                        }
+                    ]
+                };
+            }
+
+            // Initialize schools chart with data from backend
+            if (this.dashboardStats.schoolsChartData) {
+                this.schoolsChartData = {
+                    labels: this.dashboardStats.schoolsChartData.labels || [],
+                    datasets: [
+                        {
+                            data: this.dashboardStats.schoolsChartData.data || [],
+                            backgroundColor: this.dashboardStats.schoolsChartData.backgroundColor || ["#d7bde2", "#f5b7b1", "#0b5345"],
+                            hoverBackgroundColor: this.dashboardStats.schoolsChartData.hoverBackgroundColor || ["#ebdef0", "#fadbd8", "#d5f5e3"]
+                        }
+                    ]
+                };
+            }
+
+            // Initialize tasks chart with data from backend
+            if (this.dashboardStats.tasksChartData) {
+                this.tasksChartData = {
+                    labels: this.dashboardStats.tasksChartData.labels || [],
+                    datasets: [
+                        {
+                            data: this.dashboardStats.tasksChartData.data || [],
+                            backgroundColor: this.dashboardStats.tasksChartData.backgroundColor || ["#d7bde2", "#f5b7b1", "#0b5345"],
+                            hoverBackgroundColor: this.dashboardStats.tasksChartData.hoverBackgroundColor || ["#ebdef0", "#fadbd8", "#d5f5e3"]
+                        }
+                    ]
+                };
+            }
 
             this.options = {
                 cutout: '60%',

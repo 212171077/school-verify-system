@@ -1,61 +1,77 @@
 <div class="grid layout-dashboard">
-    <div class="col-12 md:col-6 lg:col-3">
+    <!-- Error Message Display -->
+    <div class="col-12" *ngIf="errorMessage">
+        <p-toast></p-toast>
+        <div class="card" style="background-color: #fadbd8; border: 1px solid #f5b7b1; padding: 1rem; border-radius: 4px;">
+            <p style="color: #a93226;">{{ errorMessage }}</p>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="col-12" *ngIf="isLoading">
+        <div class="card">
+            <p-skeleton height="4rem" class="mb-2"></p-skeleton>
+            <p-skeleton height="3rem"></p-skeleton>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="col-12 md:col-6 lg:col-3" *ngIf="!isLoading">
         <div class="overview-box card">
-            <div class="overview-box-value" style="color: #1b4f72;">90</div>
+            <div class="overview-box-value" style="color: #1b4f72;">{{ dashboardStats.totalSchools || 0 }}</div>
             <div class="overview-box-title" style="color: #1b4f72;">NUMBER OF SCHOOLS</div>
             <img src="assets/layout/images/dashboard/graph-tasks.svg" alt="">
-
         </div>
     </div>
-    <div class="col-12 md:col-6 lg:col-3">
+    <div class="col-12 md:col-6 lg:col-3" *ngIf="!isLoading">
         <div class="overview-box card">
-            <div class="overview-box-value" style="color: #196f3d;">1259</div>
+            <div class="overview-box-value" style="color: #196f3d;">{{ dashboardStats.totalLearners || 0 }}</div>
             <div class="overview-box-title" style="color: #196f3d;">NUMBER OF LEARNERS</div>
             <img src="assets/layout/images/dashboard/graph-purchases.svg" alt="">
-
         </div>
     </div>
-    <div class="col-12 md:col-6 lg:col-3">
+    <div class="col-12 md:col-6 lg:col-3" *ngIf="!isLoading">
         <div class="overview-box card">
-            <div class="overview-box-value" style="color: #4a235a;">21</div>
+            <div class="overview-box-value" style="color: #4a235a;">{{ dashboardStats.totalEducators || 0 }}</div>
             <div class="overview-box-title" style="color: #4a235a;">NUMBER OF EDUCATORS</div>
             <img src="assets/layout/images/dashboard/graph-issues.svg" alt="">
         </div>
     </div>
-    <div class="col-12 md:col-6 lg:col-3">
+    <div class="col-12 md:col-6 lg:col-3" *ngIf="!isLoading">
         <div class="overview-box card">
-            <div class="overview-box-value" style="color: #6e2c00;">42</div>
+            <div class="overview-box-value" style="color: #6e2c00;">{{ dashboardStats.totalOpenSchools || 0 }}</div>
             <div class="overview-box-title" style="color: #6e2c00;">NUMBER OF OPEN SCHOOLS</div>
             <img src="assets/layout/images/dashboard/graph-messages.svg" alt="">
         </div>
     </div>
 
-    <div class="col-12 xl:col-4">
+    <!-- Chart Cards -->
+    <div class="col-12 xl:col-4" *ngIf="!isLoading">
         <div class="card">
             <h5 class="card" style="text-align: center;">Reported Incidents</h5>
             <div class="flex justify-center">
-                <p-chart type="doughnut" [data]="data" [options]="options" class="w-full md:w-[30rem]" />
+                <p-chart type="doughnut" [data]="incidentsChartData" [options]="options" class="w-full md:w-[30rem]" />
             </div>
-            <h6 style="color: #566573;text-align: center;">Total number of incidents: 80</h6>
+            <h6 style="color: #566573;text-align: center;">Total number of incidents: {{ dashboardStats.totalReportedIncidents || 0 }}</h6>
         </div>
     </div>
-    <div class="col-12 xl:col-4">
+    <div class="col-12 xl:col-4" *ngIf="!isLoading">
         <div class="card">
-            <h5 class="card" style="text-align: center;">Reported School</h5>
+            <h5 class="card" style="text-align: center;">Reported Schools</h5>
             <div class="flex justify-center">
-                <p-chart type="doughnut" [data]="data" [options]="options" class="w-full md:w-[30rem]" />
+                <p-chart type="doughnut" [data]="schoolsChartData" [options]="options" class="w-full md:w-[30rem]" />
             </div>
-             <h6 style="color: #566573;text-align: center;">Total number of schools: 800</h6>
+            <h6 style="color: #566573;text-align: center;">Total number of schools: {{ dashboardStats.totalReportedSchools || 0 }}</h6>
         </div>
     </div>
 
-    <div class="col-12 xl:col-4">
+    <div class="col-12 xl:col-4" *ngIf="!isLoading">
         <div class="card">
             <h5 class="card" style="text-align: center;">Tasks</h5>
             <div class="flex justify-center">
-                <p-chart type="pie" [data]="data" [options]="options" class="w-full md:w-[30rem]" /> 
+                <p-chart type="pie" [data]="tasksChartData" [options]="options" class="w-full md:w-[30rem]" />
             </div>
-             <h6 style="color: #566573;text-align: center;">Total number of tasks: 50</h6>
+            <h6 style="color: #566573;text-align: center;">Total number of tasks: {{ dashboardStats.totalOpenTasks || 0 }}</h6>
         </div>
     </div>
 

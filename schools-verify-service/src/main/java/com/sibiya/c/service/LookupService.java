@@ -9,6 +9,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.TypedQuery;
@@ -49,7 +50,10 @@ public class LookupService {
         Long id = (Long) getId.invoke(obj);
         String desc = (String) getDesc.invoke(obj);
 
-        dropdowns.add(new DropDown(id, desc, desc.equals(selectedValue)));
+        // Guard: description can be null in DB; use empty string for display
+        // and Objects.equals for null-safe selected-value comparison
+        String safeDesc = desc != null ? desc : "";
+        dropdowns.add(new DropDown(id, safeDesc, Objects.equals(safeDesc, selectedValue)));
       }
 
       return dropdowns;
@@ -94,8 +98,8 @@ public class LookupService {
         LookupDataResponse dataResponse =
             LookupDataResponse.builder()
                 .id(id)
-                .description(desc)
-                .code(code)
+                .description(desc != null ? desc : "")
+                .code(code != null ? code : "")
                 .createDate(createDate)
                 .lastUpdateDate(lastUpdateDate)
                 .build();

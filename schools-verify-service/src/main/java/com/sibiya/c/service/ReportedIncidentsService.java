@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Service
@@ -36,18 +37,25 @@ public class ReportedIncidentsService {
         this.userRoleService = userRoleService;
     }
 
-    public ReportedIncidents findById(Long parseLong) {
-        return repository.findById(parseLong);
+    public ReportedIncidents findById(Long id) {
+        return repository.findById(id).orElse(null);
     }
 
+    // Bug fix #1: Added @CacheEvict so that any direct call to saveReportedIncidents
+    // (e.g. from InvestigationService) also invalidates the cached incident list.
+    @CacheEvict(value = "reported_incidents", allEntries = true)
     public void saveReportedIncidents(ReportedIncidents incidents) {
-         repository.save(incidents);
+        incidents.setLastUpdateDate(new Date());
+        repository.save(incidents);
     }
 
     public ReportedIncidents findByRefNumber(String refNum) {
         return repository.findByRefNumber(refNum);
     }
 
+    // Bug fix #4: @Transactional ensures both repository.save() calls are atomic.
+    // Without it, a failure after the first save leaves a record with no ref number.
+    @Transactional
     @CacheEvict(value = "reported_incidents", allEntries = true)
     public void submitReportedIncident(ReportIncidentRequest request) {
 

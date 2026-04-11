@@ -7,9 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface ReportedIncidentsRepository extends JpaRepository<ReportedIncidents, Integer> {
+public interface ReportedIncidentsRepository extends JpaRepository<ReportedIncidents, Long> {
 
-  ReportedIncidents findById(Long parseLong);
 
   long countByInvestigator(User investigator);
 

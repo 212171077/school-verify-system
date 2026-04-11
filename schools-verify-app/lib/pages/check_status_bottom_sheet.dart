@@ -1,168 +1,185 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:schools_verify/model/reported_institution.dart';
-import 'package:schools_verify/pages/common.dart';
 import 'package:schools_verify/service/session_provider.dart';
 import 'package:schools_verify/service/schools_verify_service.dart';
+import '../theme/app_spacing.dart';
+import '../widgets/status_badge.dart';
 
-class CheckStatusBottomSheet extends StatefulWidget {
+class CheckStatusBottomSheet extends StatelessWidget {
   final ReportedInstitution reportedInstitution;
 
   const CheckStatusBottomSheet({super.key, required this.reportedInstitution});
 
   @override
-  _CheckStatusBottomSheetState createState() => _CheckStatusBottomSheetState();
-}
-
-class _CheckStatusBottomSheetState extends State<CheckStatusBottomSheet>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<Offset> _animation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 500),
-    );
-    _animation = Tween<Offset>(
-      begin: const Offset(0, 1),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOut,
-    ));
-    _controller.forward();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final sessionProvider = Provider.of<SessionProvider>(context);
-    return SlideTransition(
-      position: _animation,
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(2, 2, 2, 2),
-        height: 600,
-        decoration: BoxDecoration(
-          color: Common.primaryColor.withOpacity(0.1),
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(25),
-            topRight: Radius.circular(25),
-          ),
-          border: Border.all(color: Common.primaryColor),
+    final sp    = Provider.of<SessionProvider>(context, listen: false);
+    final ri    = reportedInstitution;
+    final theme = Theme.of(context);
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg,
         ),
-        child: Stack(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () {
-                    SchoolsVerifyService.saveStatistic(
-                      title: 'Check status',
-                        description:
-                            'Check status bottom sheet, Close Icon Clicked',
-                        sessionId: sessionProvider.sessionId);
-                    Navigator.pop(context);
-                  },
-                ),
-              ),
-            ),
-            Column(
-              mainAxisSize: MainAxisSize.min,
+            // ── Heading ──────────────────────────────────────────────
+            Row(
               children: [
-                const Padding(
-                  padding: EdgeInsets.all(10.0),
-                  child: Text(
-                    'Status details',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontFamily: "DefaultFont",
-                    ),
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    color:        theme.colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                  ),
+                  child: Icon(
+                    Icons.track_changes_rounded,
+                    size:  22,
+                    color: theme.colorScheme.primary,
                   ),
                 ),
-                ListView(
-                  shrinkWrap: true,
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  'Report Status',
+                  style: theme.textTheme.titleLarge!.copyWith(
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+
+            // ── Details card ─────────────────────────────────────────
+            Card(
+              elevation: 0,
+              color:     theme.colorScheme.surfaceContainerHighest,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
                   children: [
-                    ListTile(
-                      leading: const Icon(Icons.check_box_outlined),
-                      title: const Text(
-                        'Status',
-                        style: TextStyle(
-                          fontFamily: "DefaultFont",
-                        ),
-                      ),
-                      subtitle: Text(
-                        widget.reportedInstitution.status,
-                        style: const TextStyle(
-                          fontFamily: "DefaultFont",
-                        ),
-                      ),
+                    _StatusRow(
+                      icon:  Icons.verified_user_rounded,
+                      label: 'Status',
+                      child: StatusBadge(status: ri.status),
                     ),
-                    ListTile(
-                      leading: const Icon(Icons.house_outlined),
-                      title: const Text(
-                        'School name',
-                        style: TextStyle(
-                          fontFamily: "DefaultFont",
-                        ),
-                      ),
-                      subtitle: Text(
-                        "${widget.reportedInstitution.institutionName}${widget.reportedInstitution.knownAs.isNotEmpty ? '(${widget.reportedInstitution.knownAs})' : ''}",
-                        style: const TextStyle(
-                          fontFamily: "DefaultFont",
-                        ),
-                      ),
+                    const Divider(height: AppSpacing.lg),
+                    _StatusRow(
+                      icon:  Icons.account_balance_rounded,
+                      label: 'School Name',
+                      value: ri.knownAs.isNotEmpty
+                          ? '${ri.institutionName} (${ri.knownAs})'
+                          : ri.institutionName,
                     ),
-                    ListTile(
-                      leading: const Icon(Icons.numbers_outlined),
-                      title: const Text(
-                        'Reference number',
-                        style: TextStyle(
-                          fontFamily: "DefaultFont",
-                        ),
-                      ),
-                      subtitle: Text(
-                        widget.reportedInstitution.refNumber,
-                        style: const TextStyle(
-                          fontFamily: "DefaultFont",
-                        ),
-                      ),
-                    ),
-                    const ListTile(
-                      leading: Icon(
-                        Icons.info_outline,
-                        color: Colors.blue,
-                      ),
-                      subtitle: Text(
-                        "We have sent an email containing detailed information regarding the "
-                        "status of the reported school. Please check your email.",
-                        style: TextStyle(
-                          fontFamily: "DefaultFont",
-                          color: Colors.blue,
-                        ),
-                      ),
+                    const Divider(height: AppSpacing.lg),
+                    _StatusRow(
+                      icon:  Icons.confirmation_number_rounded,
+                      label: 'Reference #',
+                      value: ri.refNumber,
                     ),
                   ],
                 ),
-                const SizedBox(
-                  height: 10,
-                ),
-                Common.buildCloseOutlinedButton(context, "home","Check Status Bottom Sheet", "Check Status Bottom Sheet, Close Button Clicked"),
-              ],
+              ),
+            ),
+
+            const SizedBox(height: AppSpacing.md),
+
+            // ── Info note ─────────────────────────────────────────────
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color:        theme.colorScheme.primaryContainer,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.email_outlined,
+                    size:  16,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      'A detailed email with status information has been sent to you. '
+                      'Please check your inbox.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color:    theme.colorScheme.onPrimaryContainer,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: AppSpacing.md),
+
+            // ── CTA ───────────────────────────────────────────────────
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  SchoolsVerifyService.saveStatistic(
+                    title:       'Check Status Bottom Sheet',
+                    description: 'Close Button Clicked',
+                    sessionId:   sp.sessionId,
+                  );
+                  Navigator.pushNamed(context, 'home');
+                },
+                child: const Text('BACK TO HOME'),
+              ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _StatusRow extends StatelessWidget {
+  final IconData icon;
+  final String   label;
+  final String?  value;
+  final Widget?  child;
+
+  const _StatusRow({
+    required this.icon,
+    required this.label,
+    this.value,
+    this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Icon(icon, size: 16, color: theme.colorScheme.onSurfaceVariant),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Text(
+            label,
+            style: theme.textTheme.bodySmall!.copyWith(
+              color:      theme.colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        child ?? Text(
+          value ?? '—',
+          style: theme.textTheme.bodyMedium!.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
     );
   }
 }
