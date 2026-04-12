@@ -5,6 +5,7 @@ import 'package:schools_verify/service/schools_verify_service.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/app_footer.dart';
 import 'common.dart';
+import '../widgets/page_header.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -142,67 +143,16 @@ class _HomePageState extends State<HomePage> {
 class _HeroBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Stack(
-      children: [
-        ClipRRect(
-          borderRadius: const BorderRadius.vertical(
-            bottom: Radius.circular(AppSpacing.radiusXl),
-          ),
-          child: Container(
-            height: 160,
-            width:  double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin:  Alignment.topLeft,
-                end:    Alignment.bottomRight,
-                colors: [theme.colorScheme.primary, theme.colorScheme.primaryContainer],
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment:  MainAxisAlignment.center,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(AppSpacing.sm),
-                        decoration: BoxDecoration(
-                          color:        theme.colorScheme.onPrimary.withAlpha(26),
-                          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-                        ),
-                        child: Icon(
-                          Icons.verified_rounded,
-                          color: theme.colorScheme.onPrimary,
-                          size:  22,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Text(
-                        'Home',
-                        style: theme.textTheme.headlineSmall!.copyWith(
-                          color: theme.colorScheme.onPrimary,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    'Empowering communities through\ntransparency and accountability.',
-                    style: theme.textTheme.bodyMedium!.copyWith(
-                      color: theme.colorScheme.onPrimary.withAlpha(229),
-                      height: 1.4,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(
+        bottom: Radius.circular(AppSpacing.radiusXl),
+      ),
+      child: MainHeaderCard(
+        title: 'Home',
+        subtitle: 'Empowering communities through\ntransparency and accountability.',
+        leadingIcon: Icons.home_rounded,
+        variant: HeaderVariant.expanded,
+      ),
     );
   }
 }

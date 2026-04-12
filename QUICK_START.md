@@ -58,7 +58,7 @@ cd /home/christoph/Documents/Development/school-verify-system
 
 docker build \
   -f Dockerfile.combined \
-  -t school-verify:latest \
+  -t school-verify-front-and-backend:latest \
   .
 ```
 
@@ -95,7 +95,7 @@ docker run -d \
   -e DB_USER=root \
   -e DB_PASSWORD=Venus@18 \
   -e JAVA_OPTS="-Xmx1g -Xms512m" \
-  school-verify:latest
+  school-verify-front-and-backend:latest
 ```
 
 ### Step 5: View Logs
@@ -248,7 +248,7 @@ docker run -d \
   -e DB_USER=app_user \
   -e DB_PASSWORD=secure-password \
   -p 8085:8085 \
-  school-verify:latest
+  school-verify-front-and-backend:latest
 ```
 
 ---
@@ -265,7 +265,7 @@ docker logs school-verify-app
 docker stats school-verify-app
 
 # Rebuild without cache
-docker build --no-cache -f Dockerfile.combined -t school-verify:latest .
+docker build --no-cache -f Dockerfile.combined -t school-verify-front-and-backend:latest .
 ```
 
 ### Backend Not Responding
@@ -408,10 +408,10 @@ For issues:
 sudo docker compose down
 
 # Remove the old image
-sudo docker rmi school-verify:latest
+sudo docker rmi school-verify-front-and-backend:latest
 
 # Rebuild WITHOUT cache (forces fresh build)
-sudo docker build --no-cache -f Dockerfile.combined -t school-verify:latest .
+sudo docker build --no-cache -f Dockerfile.combined -t school-verify-front-and-backend:latest .
 
 # Start containers
 sudo docker compose up -d

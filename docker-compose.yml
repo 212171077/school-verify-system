@@ -12,6 +12,7 @@ services:
   # School Verify Application (Combined Backend + Frontend)
   # ==========================================================================
   school-verify:
+    image: school-verify-front-and-backend:latest
     build:
       context: .
       dockerfile: Dockerfile.combined

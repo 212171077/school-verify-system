@@ -45,7 +45,7 @@ import { SchoolsVerifyService } from 'src/app/services/schools-verify.service';
     ChipModule
   ],
   templateUrl: './incidents-view.component.html',
-  styleUrl: './incidents-view.component.scss',
+  styleUrls: ['./incidents-view.component.scss'],
   providers: [MessageService, ConfirmationService],
 })
 export class IncidentsViewComponent implements OnInit {
@@ -82,27 +82,56 @@ export class IncidentsViewComponent implements OnInit {
   }
 
   loadData() {
-    this.schoolsVerifyService
-      .schoolsVerifyGenericGet(this.configs.serviceName)
-      .subscribe(
-        (response) => {
-          this.dataList = response;
-          this.loading = false;
-        },
-        (error) => {
-          this.loading = false;
-          if (error.status === 403) {
-            this.router.navigate(["/access"]);
-          } else {
-            this.messageService.add({
-              key: "tst",
-              severity: "error",
-              summary: "Error",
-              detail: "Failed to load incidents. Please try again later.",
-            });
+    try {
+      // call may throw synchronously if token/userId is missing — guard and normalize different response shapes
+      this.schoolsVerifyService
+        .schoolsVerifyGenericGet(this.configs.serviceName)
+        .subscribe(
+          (response: any) => {
+            // normalize response: backend sometimes returns { success: true, data: [...] } or raw array
+            if (response == null) {
+              this.dataList = [];
+            } else if (Array.isArray(response)) {
+              this.dataList = response;
+            } else if (response.hasOwnProperty('data') && Array.isArray(response.data)) {
+              this.dataList = response.data;
+            } else if (response.hasOwnProperty('success') && response.success && response.hasOwnProperty('data')) {
+              // success=true but data may be the list
+              this.dataList = Array.isArray(response.data) ? response.data : [];
+            } else {
+              // fallback: try to use response as array-like
+              this.dataList = Array.isArray(response) ? response : [];
+            }
+
+            this.loading = false;
+          },
+          (error: any) => {
+            this.loading = false;
+            if (error && error.status === 403) {
+              this.router.navigate(['/access']);
+            } else {
+              // show user friendly message and log detailed error to console
+              console.error('Failed to load incidents:', error);
+              this.messageService.add({
+                key: 'tst',
+                severity: 'error',
+                summary: 'Error',
+                detail: 'Failed to load incidents. Please try again later.',
+              });
+            }
           }
-        }
-      );
+        );
+    } catch (err: any) {
+      // synchronous errors (e.g., missing auth token) end up here — handle gracefully
+      this.loading = false;
+      console.error('Error while attempting to load incidents (synchronous):', err);
+      this.messageService.add({
+        key: 'tst',
+        severity: 'error',
+        summary: 'Error',
+        detail: err && err.message ? err.message : 'Failed to load incidents. Please login and try again.',
+      });
+    }
   }
 
   submitFeedback() {

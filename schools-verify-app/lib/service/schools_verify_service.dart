@@ -10,8 +10,8 @@ import 'dart:typed_data';
 
 class SchoolsVerifyService {
   //static String hostName = "http://10.0.2.2:8084/api/schools-verify"; //Localhost
-  //static String hostName = "https://tertiaryverify.dedicated.co.za:8084/api/schools-verify";
-  static String hostName = "https://154.0.166.216:8084/api/schools-verify";
+  static String hostName = "https://tertiaryverify.dedicated.co.za:8085/api/schools-verify";
+  //static String hostName = "https://154.0.166.216:8084/api/schools-verify";
 
   static Future<List<Institution>> fetchAccreditedInstitutions() async {
     final response =

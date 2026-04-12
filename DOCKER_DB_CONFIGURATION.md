@@ -125,7 +125,7 @@ curl http://localhost:8084/api/schools
   ```
   --spring.datasource.url=jdbc:mysql://localhost:3306/schools_verify_dev?useSSL=false
   ```
-- Then rebuild: `docker build -f Dockerfile.combined -t school-verify:latest .`
+  - Then rebuild: `docker build -f Dockerfile.combined -t school-verify-front-and-backend:latest .`
 
 ### **For Production:**
 - Current setup connects to external production database ✅

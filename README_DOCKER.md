@@ -73,7 +73,7 @@ docker-build.bat stop
 
 ```bash
 # Build
-docker build -f Dockerfile.combined -t school-verify:latest .
+docker build -f Dockerfile.combined -t school-verify-front-and-backend:latest .
 
 # Create network
 docker network create school-verify-network
@@ -91,7 +91,7 @@ docker run -d --name school-verify-app --network school-verify-network \
   -p 8084:8084 -p 8085:8085 \
   -e DB_HOST=school-verify-mysql \
   -e DB_PASSWORD=Venus@18 \
-  school-verify:latest
+  school-verify-front-and-backend:latest
 ```
 
 ---
@@ -273,7 +273,7 @@ docker exec school-verify-app tail -f /var/log/nginx/access.log
 ./docker-build.sh build
 
 # Or manually
-docker build -f Dockerfile.combined -t school-verify:latest .
+docker build -f Dockerfile.combined -t school-verify-front-and-backend:latest .
 ```
 
 ### Run Containers
@@ -286,7 +286,7 @@ docker-compose up -d
 ./docker-build.sh run
 
 # Or manually
-docker run -d -p 8085:8085 school-verify:latest
+docker run -d -p 8085:8085 school-verify-front-and-backend:latest
 ```
 
 ### Stop Containers
@@ -316,7 +316,7 @@ docker logs school-verify-app
 docker images | grep school-verify
 
 # Rebuild without cache
-docker build --no-cache -f Dockerfile.combined -t school-verify:latest .
+docker build --no-cache -f Dockerfile.combined -t school-verify-front-and-backend:latest .
 ```
 
 ### Backend not responding?
@@ -389,7 +389,7 @@ docker run -d \
   -e DB_HOST=test-mysql \
   -e DB_NAME=schools_verify_test \
   -p 8085:8085 \
-  school-verify:latest
+  school-verify-front-and-backend:latest
 ```
 
 ### Production Deployment
@@ -405,7 +405,7 @@ docker run -d \
   --restart always \
   --log-driver json-file \
   --log-opt max-size=10m \
-  school-verify:latest
+  school-verify-front-and-backend:latest
 ```
 
 ---
@@ -431,7 +431,7 @@ spec:
     spec:
       containers:
       - name: school-verify
-        image: school-verify:latest
+        image: school-verify-front-and-backend:latest
         ports:
         - containerPort: 8084
         - containerPort: 8085
@@ -552,7 +552,7 @@ docker-compose stats
 - [ ] Clone both projects into workspace
 - [ ] Create `.env` file from `.env.example`
 - [ ] Update database credentials
-- [ ] Build Docker image: `docker build -f Dockerfile.combined -t school-verify:latest .`
+ - [ ] Build Docker image: `docker build -f Dockerfile.combined -t school-verify-front-and-backend:latest .`
 - [ ] Test locally: `docker-compose up -d`
 - [ ] Verify frontend: http://localhost:8085
 - [ ] Verify API: curl http://localhost:8085/api/schools
@@ -613,7 +613,7 @@ See **Troubleshooting** section above or check [DOCKER_SETUP.md](./DOCKER_SETUP.
 
 | Aspect | Details |
 |--------|---------|
-| **Image Name** | `school-verify:latest` |
+| **Image Name** | `school-verify-front-and-backend:latest` |
 | **Image Size** | ~350-400MB |
 | **Ports** | 8084 (Backend), 8085 (Frontend) |
 | **Process Manager** | supervisord |
@@ -638,7 +638,7 @@ Last Updated: April 9, 2026
 To make changes to the Docker setup:
 
 1. Modify the relevant file (Dockerfile, nginx.conf, etc.)
-2. Rebuild: `docker build --no-cache -f Dockerfile.combined -t school-verify:latest .`
+2. Rebuild: `docker build --no-cache -f Dockerfile.combined -t school-verify-front-and-backend:latest .`
 3. Test locally: `docker-compose up -d`
 4. Verify services are running
 5. Commit changes with clear messages

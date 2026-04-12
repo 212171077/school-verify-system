@@ -113,8 +113,8 @@ docker-build.bat run
 
 #### Option 4: Manual Docker
 ```bash
-docker build -f Dockerfile.combined -t school-verify:latest .
-docker run -d -p 8085:8085 school-verify:latest
+docker build -f Dockerfile.combined -t school-verify-front-and-backend:latest .
+docker run -d -p 8085:8085 school-verify-front-and-backend:latest
 ```
 
 ### Common Commands

@@ -44,7 +44,7 @@ pwd
 ls -la Dockerfile.combined
 
 # Use correct path if needed
-docker build -f ./Dockerfile.combined -t school-verify:latest .
+docker build -f ./Dockerfile.combined -t school-verify-front-and-backend:latest .
 ```
 
 ### Issue: Build fails with "npm: not found"
@@ -55,7 +55,7 @@ docker build -f ./Dockerfile.combined -t school-verify:latest .
 
 ```bash
 # Rebuild without cache
-docker build --no-cache -f Dockerfile.combined -t school-verify:latest .
+docker build --no-cache -f Dockerfile.combined -t school-verify-front-and-backend:latest .
 
 # Check Docker has enough resources
 docker info | grep -i memory
@@ -69,7 +69,7 @@ docker info | grep -i memory
 ls -la ~/.m2/repository
 
 # Clear and rebuild
-docker build --no-cache -f Dockerfile.combined -t school-verify:latest .
+docker build --no-cache -f Dockerfile.combined -t school-verify-front-and-backend:latest .
 
 # Check for POM.xml errors
 cat schools-verify-service/pom.xml | head -20
@@ -128,17 +128,17 @@ docker logs school-verify-app 2>&1 | grep -i error
    lsof -i :8085  # Mac/Linux
    netstat -ano | findstr :8085  # Windows
 
-   # Kill process or use different port
-   docker run -p 9085:8085 school-verify:latest
+    # Kill process or use different port
+    docker run -p 9085:8085 school-verify-front-and-backend:latest
    ```
 
 3. **Out of memory**
    ```bash
-   # Increase memory allocation
-   docker run -m 2g school-verify:latest
+    # Increase memory allocation
+    docker run -m 2g school-verify-front-and-backend:latest
 
-   # Or adjust Java options
-   docker run -e JAVA_OPTS="-Xmx512m -Xms256m" school-verify:latest
+    # Or adjust Java options
+    docker run -e JAVA_OPTS="-Xmx512m -Xms256m" school-verify-front-and-backend:latest
    ```
 
 ### Issue: Services not starting in container
@@ -179,10 +179,10 @@ docker stats school-verify-app
 docker restart school-verify-app
 
 # Adjust JVM heap settings
-docker run -e JAVA_OPTS="-Xmx1g -Xms512m" school-verify:latest
+docker run -e JAVA_OPTS="-Xmx1g -Xms512m" school-verify-front-and-backend:latest
 
 # Add memory limit
-docker run -m 2g --memory-swap 2g school-verify:latest
+docker run -m 2g --memory-swap 2g school-verify-front-and-backend:latest
 ```
 
 ---
@@ -260,10 +260,10 @@ docker exec school-verify-app cat /etc/resolv.conf
 **Solution:**
 ```bash
 # Use IP address instead of hostname
-docker run -e DB_HOST=172.17.0.2 school-verify:latest
+docker run -e DB_HOST=172.17.0.2 school-verify-front-and-backend:latest
 
 # Or use --link (legacy)
-docker run --link school-verify-mysql:mysql school-verify:latest
+docker run --link school-verify-mysql:mysql school-verify-front-and-backend:latest
 
 # Recommended: Use Docker Compose which handles DNS automatically
 docker-compose up -d
@@ -358,10 +358,10 @@ docker exec school-verify-app tail -100 /var/log/supervisor/springboot.log
 **Solution:**
 ```bash
 # Increase memory allocation
-docker run -m 2g -e JAVA_OPTS="-Xmx1g -Xms512m" school-verify:latest
+docker run -m 2g -e JAVA_OPTS="-Xmx1g -Xms512m" school-verify-front-and-backend:latest
 
 # Increase CPU allocation
-docker run --cpus="2" school-verify:latest
+docker run --cpus="2" school-verify-front-and-backend:latest
 
 # Check for memory leaks
 docker exec school-verify-app jps -l
@@ -432,7 +432,7 @@ docker exec school-verify-app tail -f /var/log/supervisor/supervisord.log
 docker exec school-verify-app env | grep -i log
 
 # Set debug level in docker run
-docker run -e LOGGING_LEVEL_COM_SCHOOLS_VERIFY=DEBUG school-verify:latest
+docker run -e LOGGING_LEVEL_COM_SCHOOLS_VERIFY=DEBUG school-verify-front-and-backend:latest
 
 # Or update application.properties and rebuild
 ```
@@ -483,8 +483,8 @@ lsof -i :8085
 # Kill process
 kill -9 <PID>
 
-# Or use different port
-docker run -p 9085:8085 school-verify:latest
+    # Or use different port
+    docker run -p 9085:8085 school-verify-front-and-backend:latest
 ```
 
 ### Error: "Cannot connect to Docker daemon"
@@ -601,25 +601,25 @@ docker logs school-verify-app
 ```bash
 # Make code changes locally
 # Then rebuild
-docker build -f Dockerfile.combined -t school-verify:latest .
+docker build -f Dockerfile.combined -t school-verify-front-and-backend:latest .
 
 # Run the new image
-docker run -d -p 8085:8085 school-verify:latest
+docker run -d -p 8085:8085 school-verify-front-and-backend:latest
 ```
 
 ### Q: Can I use a different database host?
 
 **A:** Yes, use environment variables:
 ```bash
-docker run -e DB_HOST=my-mysql-server -e DB_USER=appuser -e DB_PASSWORD=mypass school-verify:latest
+    docker run -e DB_HOST=my-mysql-server -e DB_USER=appuser -e DB_PASSWORD=mypass school-verify-front-and-backend:latest
 ```
 
 ### Q: How do I run multiple instances?
 
 **A:** Use different container names and port mappings:
 ```bash
-docker run -d -p 8085:8085 --name app1 school-verify:latest
-docker run -d -p 9085:8085 --name app2 school-verify:latest
+docker run -d -p 8085:8085 --name app1 school-verify-front-and-backend:latest
+docker run -d -p 9085:8085 --name app2 school-verify-front-and-backend:latest
 
 # Use a load balancer (Nginx, HAProxy) to route traffic
 ```
@@ -662,7 +662,7 @@ docker inspect --format='{{.State.Health.Status}}' school-verify-app
 ```bash
 # Docker Swarm
 docker swarm init
-docker service create --replicas 3 --publish 8085:8085 school-verify:latest
+docker service create --replicas 3 --publish 8085:8085 school-verify-front-and-backend:latest
 
 # Kubernetes (recommended)
 kubectl apply -f k8s-deployment.yaml
@@ -747,7 +747,7 @@ docker exec school-verify-app mvn test
 2. **Check services**: `docker exec school-verify-app supervisorctl status`
 3. **Check connectivity**: `docker exec school-verify-app curl http://localhost:8084`
 4. **Check resources**: `docker stats school-verify-app`
-5. **Rebuild**: `docker build --no-cache -f Dockerfile.combined -t school-verify:latest .`
+5. **Rebuild**: `docker build --no-cache -f Dockerfile.combined -t school-verify-front-and-backend:latest .`
 
 For detailed information, refer to:
 - [DOCKER_SETUP.md](./DOCKER_SETUP.md) - Comprehensive guide

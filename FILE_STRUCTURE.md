@@ -44,7 +44,7 @@ school-verify-system/
   - Stage 2: Build Spring Boot JAR (Maven)
   - Stage 3: Runtime container (Java 8 + Alpine)
 - **Result**: Single ~350-400MB Docker image
-- **Command**: `docker build -f Dockerfile.combined -t school-verify:latest .`
+- **Command**: `docker build -f Dockerfile.combined -t school-verify-front-and-backend:latest .`
 
 #### 2. **nginx.conf**
 - **What**: Nginx web server configuration
@@ -272,7 +272,7 @@ Source Code Changes
     ├─ Java changes → Rebuild Dockerfile
     └─ Config changes → Update .env → Restart container
          ↓
-    docker build -f Dockerfile.combined -t school-verify:latest .
+    docker build -f Dockerfile.combined -t school-verify-front-and-backend:latest .
          ↓
     docker-compose down && docker-compose up -d
          ↓
@@ -303,10 +303,10 @@ docker-compose up -d
 4. docker-entrypoint.sh   (startup)
 
 # Build:
-docker build -f Dockerfile.combined -t school-verify:latest .
+   docker build -f Dockerfile.combined -t school-verify-front-and-backend:latest .
 
 # Run:
-docker run -d -p 8085:8085 school-verify:latest
+docker run -d -p 8085:8085 school-verify-front-and-backend:latest
 ```
 
 ### Scenario 3: Windows User

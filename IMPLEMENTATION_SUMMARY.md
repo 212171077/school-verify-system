@@ -143,8 +143,8 @@ docker-build.bat run
 
 ### **Method 4: Manual Docker Commands**
 ```bash
-docker build -f Dockerfile.combined -t school-verify:latest .
-docker run -d -p 8085:8085 school-verify:latest
+docker build -f Dockerfile.combined -t school-verify-front-and-backend:latest .
+docker run -d -p 8085:8085 school-verify-front-and-backend:latest
 ```
 
 ---
@@ -342,7 +342,7 @@ docker run -d \
   -e JAVA_OPTS="-Xmx3g -Xms2g" \
   --restart always \
   -p 8085:8085 \
-  school-verify:latest
+  school-verify-front-and-backend:latest
 ```
 
 ### Kubernetes Deployment
@@ -356,7 +356,7 @@ See [DOCKER_SETUP.md](./DOCKER_SETUP.md) for Swarm commands
 ## ❓ **FAQ**
 
 **Q: How do I update the code?**
-A: Make code changes, rebuild: `docker build -f Dockerfile.combined -t school-verify:latest .`
+A: Make code changes, rebuild: `docker build -f Dockerfile.combined -t school-verify-front-and-backend:latest .`
 
 **Q: Can I use a different database?**
 A: Yes, via environment variables: `-e DB_HOST=myhost -e DB_USER=user`

@@ -81,7 +81,7 @@ cd /home/christoph/Documents/Development/school-verify-system
 
 docker build \
   -f Dockerfile.combined \
-  -t school-verify:latest \
+  -t school-verify-front-and-backend:latest \
   .
 ```
 
@@ -105,7 +105,7 @@ docker run -d \
   -p 8084:8084 \
   -p 8085:8085 \
   --name school-verify \
-  school-verify:latest
+  school-verify-front-and-backend:latest
 ```
 
 ### With Environment Variables
@@ -121,7 +121,7 @@ docker run -d \
   -e DB_PASSWORD=your-password \
   -e JAVA_OPTS="-Xmx1g -Xms512m" \
   --name school-verify \
-  school-verify:latest
+  school-verify-front-and-backend:latest
 ```
 
 ### With Docker Compose
@@ -335,7 +335,7 @@ docker run -d \
   --ip 0.0.0.0 \
   --network my-network \
   -p 127.0.0.1:8085:8085 \
-  school-verify:latest
+  school-verify-front-and-backend:latest
 ```
 
 ---
@@ -374,7 +374,7 @@ docker run -d \
   --memory="1g" \
   --cpus="2" \
   -p 8085:8085 \
-  school-verify:latest
+  school-verify-front-and-backend:latest
 ```
 
 ---
@@ -446,7 +446,7 @@ docker run -d \
 
 3. **Rebuild image**:
    ```bash
-   docker build --no-cache -f Dockerfile.combined -t school-verify:latest .
+   docker build --no-cache -f Dockerfile.combined -t school-verify-front-and-backend:latest .
    ```
 
 ---
@@ -463,10 +463,10 @@ Use environment variables or secret management:
 # Using Docker secrets (Swarm mode)
 echo "Venus@18" | docker secret create db_password -
 
-docker run -d \
-  --secret db_password \
-  -e DB_PASSWORD=/run/secrets/db_password \
-  school-verify:latest
+ docker run -d \
+   --secret db_password \
+   -e DB_PASSWORD=/run/secrets/db_password \
+   school-verify-front-and-backend:latest
 ```
 
 ### SSL/TLS Configuration
@@ -483,10 +483,10 @@ To enable HTTPS for the Angular frontend:
 
 3. Mount certificates when running:
    ```bash
-   docker run -d \
-     -v /path/to/certs:/etc/certs:ro \
-     -p 8085:8085 \
-     school-verify:latest
+    docker run -d \
+      -v /path/to/certs:/etc/certs:ro \
+      -p 8085:8085 \
+      school-verify-front-and-backend:latest
    ```
 
 ### Network Isolation
@@ -499,7 +499,7 @@ docker network create school-verify-network
 docker run -d \
   --network school-verify-network \
   --name school-verify \
-  school-verify:latest
+  school-verify-front-and-backend:latest
 ```
 
 ---
@@ -548,7 +548,7 @@ docker run -d \
   -p 8085:8085 \
   -e DB_HOST=localhost \
   --name school-verify-dev \
-  school-verify:latest
+  school-verify-front-and-backend:latest
 ```
 
 ### Production Deployment
@@ -564,7 +564,7 @@ docker run -d \
   --cpus="4" \
   --restart always \
   --name school-verify-prod \
-  school-verify:latest
+  school-verify-front-and-backend:latest
 ```
 
 ### Kubernetes Deployment
@@ -588,7 +588,7 @@ spec:
     spec:
       containers:
       - name: school-verify
-        image: school-verify:latest
+        image: school-verify-front-and-backend:latest
         ports:
         - containerPort: 8084
         - containerPort: 8085
@@ -627,7 +627,7 @@ kubectl apply -f k8s-deployment.yaml
 1. Update `pom.xml` in `schools-verify-service/`
 2. Rebuild the image:
    ```bash
-   docker build -f Dockerfile.combined -t school-verify:latest .
+   docker build -f Dockerfile.combined -t school-verify-front-and-backend:latest .
    ```
 
 ### Update Angular Dependencies
@@ -635,7 +635,7 @@ kubectl apply -f k8s-deployment.yaml
 1. Update `package.json` in `schools-verify-webapp-ng/`
 2. Rebuild the image:
    ```bash
-   docker build -f Dockerfile.combined -t school-verify:latest .
+   docker build -f Dockerfile.combined -t school-verify-front-and-backend:latest .
    ```
 
 ### Clean Up
@@ -648,7 +648,7 @@ docker stop school-verify
 docker rm school-verify
 
 # Remove image
-docker rmi school-verify:latest
+docker rmi school-verify-front-and-backend:latest
 
 # Clean up unused resources
 docker system prune -a

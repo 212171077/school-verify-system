@@ -17,7 +17,7 @@
 Your Docker setup is ready for deployment to any platform:
 
 ### ✅ What's Included
-- Single Docker image (school-verify:latest)
+- Single Docker image (school-verify-front-and-backend:latest)
 - Multi-stage optimized build
 - Pre-built and tested
 - Production-ready configuration
@@ -42,7 +42,7 @@ Your Docker setup is ready for deployment to any platform:
 
 ### **Linux Server**
 ```bash
-docker pull [your-registry]/school-verify:latest
+docker pull [your-registry]/school-verify-front-and-backend:latest
 docker compose up -d
 ```
 
@@ -63,7 +63,7 @@ az container create --image [image-url] --ports 8084 8085
 
 ### **Docker Swarm**
 ```bash
-docker service create --publish 8085:8085 school-verify:latest
+docker service create --publish 8085:8085 school-verify-front-and-backend:latest
 ```
 
 ### **Kubernetes**
@@ -136,12 +136,12 @@ Password: Venus@18
 
 ### Build
 ```bash
-docker build -f Dockerfile.combined -t school-verify:latest .
+docker build -f Dockerfile.combined -t school-verify-front-and-backend:latest .
 ```
 
 ### Push to Registry
 ```bash
-docker tag school-verify:latest [registry]/school-verify:1.0.0
+docker tag school-verify-front-and-backend:latest [registry]/school-verify:1.0.0
 docker push [registry]/school-verify:1.0.0
 ```
 
@@ -157,7 +157,7 @@ docker run -d \
   --restart always \
   -p 8085:8085 \
   -e JAVA_OPTS="-Xmx2g -Xms1g" \
-  school-verify:latest
+  school-verify-front-and-backend:latest
 ```
 
 ---
