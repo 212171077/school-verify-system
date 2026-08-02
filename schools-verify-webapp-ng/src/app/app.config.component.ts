@@ -11,7 +11,7 @@ import { AppMainComponent } from './app.main.component';
             </a>
             <div class="layout-config-header">
                 <h3>Theme Customization</h3>
-                <span>Roma offers different themes for layout, topbar, menu etc.</span>
+                <span>School Verify offers different themes for layout, topbar, menu etc.</span>
             </div>
             <div class="layout-config-content">
                 <div class="layout-config-section options">
@@ -132,23 +132,23 @@ export class AppConfigComponent implements OnInit {
 
     ngOnInit() {
         this.topbarColors = [
-            {label: 'layout-topbar-light', logo: 'logo-roma', color: '#ffffff'},
-            {label: 'layout-topbar-dark', logo: 'logo-roma-white', color: '#252529'},
-            {label: 'layout-topbar-blue', logo: 'logo-roma-white', color: '#0772B3'},
-            {label: 'layout-topbar-green', logo: 'logo-roma-white', color: '#0F8C50'},
-            {label: 'layout-topbar-orange', logo: 'logo-roma-white', color: '#C76D09'},
-            {label: 'layout-topbar-magenta', logo: 'logo-roma-white', color: '#972BB1'},
-            {label: 'layout-topbar-bluegrey', logo: 'logo-roma-white', color: '#406E7E'},
-            {label: 'layout-topbar-deeppurple', logo: 'logo-roma-white', color: '#543CD9'},
-            {label: 'layout-topbar-brown', logo: 'logo-roma-white', color: '#794F36'},
-            {label: 'layout-topbar-lime', logo: 'logo-roma-white', color: '#849201'},
-            {label: 'layout-topbar-rose', logo: 'logo-roma-white', color: '#8F3939'},
-            {label: 'layout-topbar-cyan', logo: 'logo-roma-white', color: '#0C8990'},
-            {label: 'layout-topbar-teal', logo: 'logo-roma-white', color: '#337E59'},
-            {label: 'layout-topbar-deeporange', logo: 'logo-roma-white', color: '#D74A1D'},
-            {label: 'layout-topbar-indigo', logo: 'logo-roma-white', color: '#3D53C9'},
-            {label: 'layout-topbar-pink', logo: 'logo-roma-white', color: '#BF275B'},
-            {label: 'layout-topbar-purple', logo: 'logo-roma-white', color: '#7F32DA'}
+            {label: 'layout-topbar-light', logo: 'logo-school-verify', color: '#ffffff'},
+            {label: 'layout-topbar-dark', logo: 'logo-school-verify-white', color: '#252529'},
+            {label: 'layout-topbar-blue', logo: 'logo-school-verify-white', color: '#0772B3'},
+            {label: 'layout-topbar-green', logo: 'logo-school-verify-white', color: '#0F8C50'},
+            {label: 'layout-topbar-orange', logo: 'logo-school-verify-white', color: '#C76D09'},
+            {label: 'layout-topbar-magenta', logo: 'logo-school-verify-white', color: '#972BB1'},
+            {label: 'layout-topbar-bluegrey', logo: 'logo-school-verify-white', color: '#406E7E'},
+            {label: 'layout-topbar-deeppurple', logo: 'logo-school-verify-white', color: '#543CD9'},
+            {label: 'layout-topbar-brown', logo: 'logo-school-verify-white', color: '#794F36'},
+            {label: 'layout-topbar-lime', logo: 'logo-school-verify-white', color: '#849201'},
+            {label: 'layout-topbar-rose', logo: 'logo-school-verify-white', color: '#8F3939'},
+            {label: 'layout-topbar-cyan', logo: 'logo-school-verify-white', color: '#0C8990'},
+            {label: 'layout-topbar-teal', logo: 'logo-school-verify-white', color: '#337E59'},
+            {label: 'layout-topbar-deeporange', logo: 'logo-school-verify-white', color: '#D74A1D'},
+            {label: 'layout-topbar-indigo', logo: 'logo-school-verify-white', color: '#3D53C9'},
+            {label: 'layout-topbar-pink', logo: 'logo-school-verify-white', color: '#BF275B'},
+            {label: 'layout-topbar-purple', logo: 'logo-school-verify-white', color: '#7F32DA'}
         ];
 
         this.themes = [

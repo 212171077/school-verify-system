@@ -158,7 +158,7 @@ public class ReportedIncidentsService {
 
     public User getInvestigator() {
         User user = null;
-        Role investigatoRole = roleService.findByCode("INV");
+        Role investigatoRole = roleService.findByCode("ROLE_INV");
         if (investigatoRole != null) {
             List<UserRole> userRoleList = userRoleService.findByRole(investigatoRole);
             if (userRoleList != null && !userRoleList.isEmpty()) {

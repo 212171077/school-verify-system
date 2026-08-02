@@ -1,0 +1,185 @@
+<div class="top-achievers-container">
+  <!-- Header Section -->
+  <div class="achievers-header">
+    <h1 class="achievers-title">Gauteng Top Achievers</h1>
+    <p class="achievers-subtitle">Class of {{ topAchieversData.academicYear }} - 2025 Matric Results</p>
+  </div>
+
+  <!-- Top Three Overall Performing Learners - Podium Design -->
+  <div class="section-container">
+    <h2 class="section-title">
+      <i class="pi pi-star-fill"></i>
+      Top Three Overall Performing Learners
+    </h2>
+    
+    <div class="podium-container">
+      <!-- Second Place (Left) -->
+      <div class="podium-item podium-second" *ngIf="topAchieversData.topThree[1]">
+        <div class="medal-badge">🥈</div>
+        <div class="podium-height">
+          <div class="podium-number">2nd</div>
+        </div>
+        <div class="achiever-card">
+          <div class="achiever-image-wrapper">
+            <img 
+              [src]="topAchieversData.topThree[1].image" 
+              [alt]="topAchieversData.topThree[1].learnerName"
+              (error)="onImageError($event)"
+              class="achiever-image"
+            />
+          </div>
+          <h3 class="achiever-name">{{ topAchieversData.topThree[1].learnerName }}</h3>
+          <p class="achiever-detail">{{ topAchieversData.topThree[1].school }}</p>
+          <p class="achiever-detail">{{ topAchieversData.topThree[1].district }}</p>
+        </div>
+      </div>
+
+      <!-- First Place (Center) -->
+      <div class="podium-item podium-first" *ngIf="topAchieversData.topThree[0]">
+        <div class="medal-badge">🥇</div>
+        <div class="podium-height">
+          <div class="podium-number">1st</div>
+        </div>
+        <div class="achiever-card">
+          <div class="achiever-image-wrapper">
+            <img 
+              [src]="topAchieversData.topThree[0].image" 
+              [alt]="topAchieversData.topThree[0].learnerName"
+              (error)="onImageError($event)"
+              class="achiever-image"
+            />
+          </div>
+          <h3 class="achiever-name">{{ topAchieversData.topThree[0].learnerName }}</h3>
+          <p class="achiever-detail">{{ topAchieversData.topThree[0].school }}</p>
+          <p class="achiever-detail">{{ topAchieversData.topThree[0].district }}</p>
+        </div>
+      </div>
+
+      <!-- Third Place (Right) -->
+      <div class="podium-item podium-third" *ngIf="topAchieversData.topThree[2]">
+        <div class="medal-badge">🥉</div>
+        <div class="podium-height">
+          <div class="podium-number">3rd</div>
+        </div>
+        <div class="achiever-card">
+          <div class="achiever-image-wrapper">
+            <img 
+              [src]="topAchieversData.topThree[2].image" 
+              [alt]="topAchieversData.topThree[2].learnerName"
+              (error)="onImageError($event)"
+              class="achiever-image"
+            />
+          </div>
+          <h3 class="achiever-name">{{ topAchieversData.topThree[2].learnerName }}</h3>
+          <p class="achiever-detail">{{ topAchieversData.topThree[2].school }}</p>
+          <p class="achiever-detail">{{ topAchieversData.topThree[2].district }}</p>
+          <p class="achievement-badge" *ngIf="topAchieversData.topThree[2].achievement">
+            {{ topAchieversData.topThree[2].achievement }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Special Ministerial & Achiever Awards Section -->
+  <div class="section-container" *ngIf="topAchieversData.ministerialAwards && topAchieversData.ministerialAwards.length > 0">
+    <h2 class="section-title">
+      <i class="pi pi-crown"></i>
+      Special Ministerial & Achiever Awards
+    </h2>
+    
+    <div class="awards-grid">
+      <div class="award-card" *ngFor="let award of topAchieversData.ministerialAwards">
+        <div class="award-header">
+          <div class="award-icon">👑</div>
+          <span class="award-label">{{ award.award }}</span>
+        </div>
+        
+        <div class="award-image-wrapper">
+          <img 
+            [src]="award.image" 
+            [alt]="award.learnerName"
+            (error)="onImageError($event)"
+            class="award-image"
+          />
+        </div>
+        
+        <div class="award-details">
+          <h3 class="learner-name">{{ award.learnerName }}</h3>
+          <p class="award-info">
+            <i class="pi pi-book"></i>
+            <span>{{ award.school }}</span>
+          </p>
+          <p class="award-info">
+            <i class="pi pi-map-marker"></i>
+            <span>{{ award.location }}</span>
+          </p>
+          <p class="recognition-text">{{ award.recognition }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Other Noted Achievers Section -->
+  <div class="section-container" *ngIf="topAchieversData.notedAchievers && topAchieversData.notedAchievers.length > 0">
+    <h2 class="section-title">
+      <i class="pi pi-award"></i>
+      Other Noted Achievers
+    </h2>
+    
+    <div class="noted-achievers-list">
+      <div class="noted-achiever-card" *ngFor="let achiever of topAchieversData.notedAchievers">
+        <div class="noted-achiever-left">
+          <div class="noted-achiever-image-wrapper">
+            <img 
+              [src]="achiever.image" 
+              [alt]="achiever.learnerName"
+              (error)="onImageError($event)"
+              class="noted-achiever-image"
+            />
+          </div>
+          <div class="noted-achiever-info">
+            <h4 class="noted-achiever-name">{{ achiever.learnerName }}</h4>
+            <p class="noted-achiever-school">{{ achiever.school }}</p>
+          </div>
+        </div>
+        <div class="distinctions-badge">
+          <span class="distinctions-count">{{ achiever.distinctions }}</span>
+          <span class="distinctions-label">Distinctions</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Additional Information Section -->
+  <div class="section-container">
+    <h2 class="section-title">
+      <i class="pi pi-info-circle"></i>
+      Additional Information
+    </h2>
+    
+    <div class="info-cards-grid">
+      <div class="info-card coming-soon">
+        <div class="info-card-icon">📊</div>
+        <h3>Gauteng Pass Rates by District</h3>
+        <p>View detailed pass rate statistics across all districts in Gauteng</p>
+        <span class="coming-soon-badge">Coming Soon</span>
+      </div>
+      
+      <div class="info-card coming-soon">
+        <div class="info-card-icon">🏫</div>
+        <h3>Top Performing Township Schools</h3>
+        <p>Discover the best-performing township schools for the Class of 2025</p>
+        <span class="coming-soon-badge">Coming Soon</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Navigation -->
+  <div class="footer-actions">
+    <p class="footer-text">
+      For more information about the 2025 Matric Results and school performance metrics, 
+      visit the Gauteng Department of Education website.
+    </p>
+  </div>
+</div>

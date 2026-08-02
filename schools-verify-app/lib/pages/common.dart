@@ -204,7 +204,7 @@ class Common {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [AppColors.primaryDark, AppColors.primaryLight],
+              colors: [AppColors.primary, AppColors.primaryLight],
             ),
           ),
         ),
@@ -238,7 +238,7 @@ class Common {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [AppColors.primaryDark, AppColors.primaryLight],
+              colors: [AppColors.primary, AppColors.primaryLight],
             ),
           ),
         ),

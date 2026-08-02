@@ -8,17 +8,8 @@ import com.sibiya.c.model.enums.*;
 import com.sibiya.c.model.lookups.*;
 import java.util.Date;
 import java.util.UUID;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Enumerated;
-import javax.persistence.FetchType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
+import javax.persistence.*;
+
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.Fetch;
@@ -49,7 +40,7 @@ public class Institution implements IDataEntity {
 
   @Fetch(FetchMode.JOIN)
   @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "last_update_user")
+  @JoinColumn(name = "last_update_user", foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
   private User lastUpdateUser;
 
   @Fetch(FetchMode.JOIN)

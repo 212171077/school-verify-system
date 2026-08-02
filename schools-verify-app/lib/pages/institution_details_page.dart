@@ -175,77 +175,81 @@ class _InstitutionDetailsPageState extends State<InstitutionDetailsPage> {
     BuildContext context,
     SessionProvider sp,
   ) {
-    return Stack(
-      children: [
-        // Background
-        Container(
-          height: 160,
-          width:  double.infinity,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin:  Alignment.topLeft,
-              end:    Alignment.bottomRight,
-              colors: [AppColors.primaryDark, AppColors.primaryLight],
-            ),
-            borderRadius: BorderRadius.vertical(
-              bottom: Radius.circular(AppSpacing.radiusXl),
-            ),
-          ),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.xl,
+      ),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.primary, AppColors.primaryLight],
         ),
-        // School logo
-        Positioned(
-          bottom: AppSpacing.md,
-          left:   AppSpacing.lg,
-          child: Hero(
-            tag: inst.id,
-            child: Container(
-              width:  64,
-              height: 64,
-              decoration: BoxDecoration(
-                color:        Colors.white,
-                shape:        BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2),
-                boxShadow: [
-                  BoxShadow(
-                    color:      Colors.black.withOpacity(0.15),
-                    blurRadius: 8,
-                  ),
-                ],
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(AppSpacing.radiusXl),
+        ),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Row(
+          children: [
+            // School Name - prominent and centered vertically with logo
+            Expanded(
+              child: Text(
+                inst.name,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w900,
+                  fontFamily: 'OpenSans',
+                  letterSpacing: 0.5,
+                  height: 1.2,
+                ),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
               ),
-              child: ClipOval(
-                child: inst.image.contains('assets/images/')
-                    ? Image.asset(inst.image, fit: BoxFit.cover)
-                    : Image.network(
-                        inst.image,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const Icon(
-                          Icons.school_rounded,
-                          size:  32,
-                          color: AppColors.primary,
+            ),
+            const SizedBox(width: AppSpacing.lg),
+            // School logo with a nice border and shadow
+            Hero(
+              tag: inst.id,
+              child: Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white.withOpacity(0.2), width: 4),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.2),
+                      blurRadius: 15,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: ClipOval(
+                  child: inst.image.contains('assets/images/')
+                      ? Image.asset(inst.image, fit: BoxFit.cover)
+                      : Image.network(
+                          inst.image,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => const Icon(
+                            Icons.school_rounded,
+                            size: 40,
+                            color: AppColors.primary,
+                          ),
                         ),
-                      ),
+                ),
               ),
             ),
-          ),
+          ],
         ),
-        // Name
-        Positioned(
-          bottom: AppSpacing.md,
-          left:   64 + AppSpacing.lg + AppSpacing.md,
-          right:  AppSpacing.lg,
-          child: Text(
-            inst.name,
-            style: const TextStyle(
-              color:      Colors.white,
-              fontSize:   16,
-              fontWeight: FontWeight.w800,
-              fontFamily: 'OpenSans',
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
+      ),
     );
   }
 
@@ -336,20 +340,27 @@ class _SectionCard extends StatelessWidget {
         children: [
           // Header bar
           Container(
-            color: theme.colorScheme.primaryContainer,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [AppColors.primary, AppColors.primaryLight],
+              ),
+            ),
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
               vertical:   AppSpacing.sm + 2,
             ),
             child: Row(
               children: [
-                Icon(icon, size: 16, color: theme.colorScheme.primary),
+                Icon(icon, size: 16, color: Colors.white),
                 const SizedBox(width: AppSpacing.sm),
                 Text(
                   title,
                   style: theme.textTheme.labelLarge!.copyWith(
-                    color:         theme.colorScheme.primary,
+                    color:         Colors.white,
                     letterSpacing: 0.5,
+                    fontWeight:    FontWeight.bold,
                   ),
                 ),
               ],

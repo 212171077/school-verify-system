@@ -127,7 +127,7 @@ public class SchoolsVerifyController {
     return schoolVerifyService.findAllReportedInstitutionDetails();
   }
 
-  @PreAuthorize("hasRole('ADMIN') or hasRole('SPVS')")
+  @PreAuthorize("hasRole('ADMIN') or hasRole('SPVS') or hasRole('INV')")
   @GetMapping("/find_open_reported_institution/{userId}")
   public List<ReportedInstitutionDetails> findOpenReportedInstitution(
       @PathVariable("userId") Long id) {

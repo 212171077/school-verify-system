@@ -43,6 +43,8 @@ class AppFooter extends StatelessWidget {
                 color:      fg,
                 fontSize:   10,
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],

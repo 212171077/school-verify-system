@@ -59,6 +59,7 @@ export class UserManagementComponent implements OnInit {
   @ViewChild("dt") table: Table;
   loading: boolean = true;
   dataList: any;
+  originalDataList: any;
   updateRequest: any;
   titleOptions: any[] = [];
   filteredTitleOptions: any[] = [];
@@ -69,8 +70,7 @@ export class UserManagementComponent implements OnInit {
   selectedRoles: Role[];
   selectedUser: any;
   displayUserDetails: boolean = false;
-
-
+  selectedFilterRoles: Role[] = [];
 
   nameControl = new FormControl('', [
     Validators.required,
@@ -350,6 +350,24 @@ export class UserManagementComponent implements OnInit {
     this.displayUserDetails = true;
   }
 
+  filterByRoles() {
+    if (this.selectedFilterRoles && this.selectedFilterRoles.length > 0) {
+      const selectedRoleCodes = this.selectedFilterRoles.map(role => role.code);
+      this.dataList = this.originalDataList.filter((user: any) => {
+        return user.roles && user.roles.some((role: any) =>
+          selectedRoleCodes.includes(role.name)
+        );
+      });
+    } else {
+      // Reset to original data if no filter is selected
+      this.dataList = JSON.parse(JSON.stringify(this.originalDataList));
+    }
+  }
+
+  clearRoleFilter() {
+    this.selectedFilterRoles = [];
+    this.dataList = JSON.parse(JSON.stringify(this.originalDataList));
+  }
 
 }
 

@@ -31,6 +31,13 @@ class _HomePageState extends State<HomePage> {
       gradient: [Color(0xFFB71C1C), Color(0xFFE53935)],
     ),
     _MenuCard(
+      title:    'Top Achievers',
+      subtitle: 'View 2025 Matric top performers',
+      icon:     Icons.star_rounded,
+      route:    'top_achievers',
+      gradient: [Color(0xFF667EEA), Color(0xFF764BA2)],
+    ),
+    _MenuCard(
       title:    'Contact Us',
       subtitle: 'Get in touch with us',
       icon:     Icons.chat_bubble_rounded,

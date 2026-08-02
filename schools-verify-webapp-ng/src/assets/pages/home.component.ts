@@ -17,6 +17,7 @@ import { DialogModule } from 'primeng/dialog';
 import { InputGroup } from 'primeng/inputgroup';
 import { InputGroupAddon } from 'primeng/inputgroupaddon';
 import { ToastModule } from 'primeng/toast';
+import { Router } from '@angular/router';
 
 
 @Component({
@@ -76,7 +77,8 @@ export class HomeComponent {
   constructor(
     private schoolsVerifyService: SchoolsVerifyService,
     private fb: FormBuilder,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private router: Router
   ) {
 
     this.personalDetailsForm = this.fb.group({
@@ -232,6 +234,10 @@ export class HomeComponent {
     } else {
       console.error(`Element with ID '${id}' not found.`);
     }
+  }
+
+  navigateToTopAchievers(): void {
+    this.router.navigate(['/top-achievers']);
   }
 
   showSchoolInfoDialog(data: any) {

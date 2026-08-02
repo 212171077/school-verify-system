@@ -12,6 +12,8 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.ForeignKey;
+import javax.persistence.ConstraintMode;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
@@ -51,6 +53,6 @@ public class Province implements IDataEntity {
 
   @Fetch(FetchMode.JOIN)
   @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "last_update_user")
+  @JoinColumn(name = "last_update_user", foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
   private User lastUpdateUser;
 }

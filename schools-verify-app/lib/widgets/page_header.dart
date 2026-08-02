@@ -36,6 +36,7 @@ class MainHeaderCard extends StatelessWidget {
     if (t.contains('status') || t.contains('check')) return Icons.track_changes_rounded;
     if (t.contains('school') || t.contains('institution')) return Icons.account_balance_rounded;
     if (t.contains('home') || t.contains('welcome')) return Icons.home_rounded;
+    if (t.contains('achiever')) return Icons.star_rounded;
     return Icons.info_outline;
   }
 
@@ -48,7 +49,7 @@ class MainHeaderCard extends StatelessWidget {
     // slightly different tones.
     final gradientColors = isDark
         ? [AppColors.primaryDark, AppColors.primaryLight]
-        : [theme.colorScheme.primary, theme.colorScheme.primaryContainer];
+        : [AppColors.primary, AppColors.primaryLight];
 
     // Common card decoration
     final decoration = BoxDecoration(

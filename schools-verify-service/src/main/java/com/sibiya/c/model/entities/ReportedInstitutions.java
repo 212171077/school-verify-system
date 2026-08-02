@@ -71,7 +71,7 @@ public class ReportedInstitutions implements Serializable {
 
   @Fetch(FetchMode.JOIN)
   @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "last_update_user")
+  @JoinColumn(name = "last_update_user", foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
   private User lastUpdateUser;
 
   @Column(name = "address_line_1", nullable = false)

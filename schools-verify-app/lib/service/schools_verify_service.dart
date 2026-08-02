@@ -17,7 +17,7 @@ class SchoolsVerifyService {
     final response =
         await http.get(Uri.parse('$hostName/find_accredited_institutions'));
     if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
 
       final List<Institution> institutions = [];
 
@@ -88,7 +88,7 @@ class SchoolsVerifyService {
     final response =
         await http.get(Uri.parse('$hostName/find_all_institutions'));
     if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
 
       final List<Institution> institutions = [];
 
@@ -150,7 +150,7 @@ class SchoolsVerifyService {
         .get(Uri.parse('$hostName/find_reported_institution/$refNumber'));
 
     if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
 
       if (data['success']) {
         return ReportedInstitution(
@@ -267,7 +267,7 @@ class SchoolsVerifyService {
       final response = await http.get(Uri.parse('$hostName/get_welcome_data'));
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
+        final data = jsonDecode(utf8.decode(response.bodyBytes));
 
         if (data['success']) {
           return WelcomeData(
