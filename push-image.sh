@@ -48,13 +48,7 @@ log "Building image $LOCAL_IMAGE from $DOCKERFILE (no-cache)"
 # Build image (no cache) as requested
 docker build --no-cache -f "$DOCKERFILE" -t "$LOCAL_IMAGE" .
 
-# Ensure login (will prompt for password if not already logged in)
-log "Logging in as Docker user: $DOCKER_USER"
-if ! docker login -u "$DOCKER_USER"; then
-  error "docker login failed. Aborting."
-  exit 4
-fi
-
+# Uses the credentials already stored by Docker (docker login), no password prompt
 log "Tagging local image $LOCAL_IMAGE -> $REMOTE_IMAGE"
 docker tag "$LOCAL_IMAGE" "$REMOTE_IMAGE"
 
