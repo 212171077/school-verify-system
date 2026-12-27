@@ -3,6 +3,7 @@ import { AppComponent } from './app.component';
 import { AppMainComponent } from './app.main.component';
 
 @Component({
+    standalone: false,
     selector: 'app-config',
     template: `
         <!--<div class="layout-config" [ngClass]="{'layout-config-active': appMain.configActive}" (click)="appMain.onConfigClick($event)">
@@ -78,7 +79,7 @@ import { AppMainComponent } from './app.main.component';
 
                 <div class="layout-config-section dark">
                     <span class="section-name">Ripple Effect</span>
-                    <p-inputSwitch [ngModel]="app.ripple" (onChange)="appMain.onRippleChange($event)"></p-inputSwitch>
+                    <p-toggleswitch [ngModel]="app.ripple" (onChange)="appMain.onRippleChange($event)"></p-toggleswitch>
                 </div>
 
                 <div class="layout-config-section options">

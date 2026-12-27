@@ -4,6 +4,7 @@ import { AppComponent } from './app.component';
 import { AppMainComponent } from './app.main.component';
 
 @Component({
+    standalone: false,
     selector: 'app-menu',
     templateUrl: './app.menu.component.html',
     animations: [

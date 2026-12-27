@@ -90,3 +90,6 @@ Thumbs.db
 Thumbs.db
 desktop.ini
 
+
+# Playwright outputs
+/test-results/

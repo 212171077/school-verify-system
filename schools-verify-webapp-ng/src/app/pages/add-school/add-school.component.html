@@ -29,7 +29,7 @@
 
     <!-- Step 1: Basic Information -->
     <div *ngIf="currentStep === 1">
-      <form #institutionForm="ngForm" (ngSubmit)="nextStep()">
+      <form #stepForm="ngForm" (ngSubmit)="nextStep(stepForm)">
         <div class="grid p-fluid">
           <div class="col-12 md:col-6">
 
@@ -69,7 +69,7 @@
                 <label>Data Year <span class="required">*</span></label>
                 <p-autoComplete [(ngModel)]="institution.dataYear" name="dataYear"
                   [suggestions]="filteredDataYearOptions" [forceSelection]="true"
-                  (completeMethod)="filterOptions($event, dataYearOptions, 'filteredDataYearOptions')" field="label"
+                  (completeMethod)="filterOptions($event, dataYearOptions, 'filteredDataYearOptions')" optionLabel="label" optionValue="value"
                   [dropdown]="true" required #dataYear="ngModel"></p-autoComplete>
                 <div *ngIf="dataYear.invalid && dataYear.touched" class="error">
                   Please select the Data Year.
@@ -81,7 +81,7 @@
                 <label>Institution Status <span class="required">*</span></label>
                 <p-autoComplete [(ngModel)]="institution.instStatus" name="instStatus"
                   [suggestions]="filteredInstStatusOptions" [forceSelection]="true"
-                  (completeMethod)="filterOptions($event, instStatusOptions, 'filteredInstStatusOptions')" field="label"
+                  (completeMethod)="filterOptions($event, instStatusOptions, 'filteredInstStatusOptions')" optionLabel="label" optionValue="value"
                   [dropdown]="true" required #instStatus="ngModel"></p-autoComplete>
                 <div *ngIf="instStatus.invalid && instStatus.touched" class="error">
                   Please select the Institution Status.
@@ -94,7 +94,7 @@
                 <p-autoComplete [(ngModel)]="institution.sector" name="sector" 
                 [forceSelection]="true"
                 [suggestions]="filteredSectorOptions"
-                  (completeMethod)="filterOptions($event, sectorOptions, 'filteredSectorOptions')" field="label"
+                  (completeMethod)="filterOptions($event, sectorOptions, 'filteredSectorOptions')" optionLabel="label" optionValue="value"
                   [dropdown]="true" required #sector="ngModel"></p-autoComplete>
                 <div *ngIf="sector.invalid && sector.touched" class="error">
                   Please select the Sector.
@@ -105,7 +105,7 @@
               <div class="col-12 mb-2 lg:col-6 lg:mb-0">
                 <label>Type (DoE) <span class="required">*</span></label>
                 <p-autoComplete [(ngModel)]="institution.typeDoE" name="typeDoE" [suggestions]="filteredTypeDoEOptions"
-                  (completeMethod)="filterOptions($event, typeDoEOptions, 'filteredTypeDoEOptions')" field="label"
+                  (completeMethod)="filterOptions($event, typeDoEOptions, 'filteredTypeDoEOptions')" optionLabel="label" optionValue="value"
                   [dropdown]="true" [forceSelection]="true" required #typeDoE="ngModel"></p-autoComplete>
                 <div *ngIf="typeDoE.invalid && typeDoE.touched" class="error">
                   Please select the Type (DoE).
@@ -117,7 +117,7 @@
                 <label>Phase (PED) <span class="required">*</span></label>
                 <p-autoComplete [(ngModel)]="institution.phasePED" name="phasePED"
                   [suggestions]="filteredPhasePEDOptions"
-                  (completeMethod)="filterOptions($event, phasePEDOptions, 'filteredPhasePEDOptions')" field="label"
+                  (completeMethod)="filterOptions($event, phasePEDOptions, 'filteredPhasePEDOptions')" optionLabel="label" optionValue="value"
                   [dropdown]="true" [forceSelection]="true" required #phasePED="ngModel"></p-autoComplete>
                 <div *ngIf="phasePED.invalid && phasePED.touched" class="error">
                   Please select the Phase (PED).
@@ -130,7 +130,7 @@
                 <p-autoComplete [(ngModel)]="institution.specialisation" name="specialisation"
                   [suggestions]="filteredSpecialisationOptions"
                   (completeMethod)="filterOptions($event, specialisationOptions, 'filteredSpecialisationOptions')"
-                  field="label" [dropdown]="true" [forceSelection]="true" required #specialisation="ngModel"></p-autoComplete>
+                  optionLabel="label" optionValue="value" [dropdown]="true" [forceSelection]="true" required #specialisation="ngModel"></p-autoComplete>
                 <div *ngIf="specialisation.invalid && specialisation.touched" class="error">
                   Please select a Specialisation.
                 </div>
@@ -139,8 +139,8 @@
               <!-- Registration Date -->
               <div class="col-12 mb-2 lg:col-6 lg:mb-0">
                 <label>Registration Date <span class="required">*</span></label>
-                <p-calendar [(ngModel)]="institution.registrationDate" name="registrationDate" showIcon="true"
-                  dateFormat="yy-mm-dd" required #registrationDate="ngModel"></p-calendar>
+                <p-datepicker [(ngModel)]="institution.registrationDate" name="registrationDate" showIcon="true"
+                  dateFormat="yy-mm-dd" required #registrationDate="ngModel"></p-datepicker>
                 <div *ngIf="registrationDate.invalid && registrationDate.touched" class="error">
                   Please select a valid Registration Date.
                 </div>
@@ -148,14 +148,14 @@
             </div>
 
             <!-- Form-level error message -->
-            <div *ngIf="institutionForm.invalid" class="error-message">
+            <div *ngIf="stepForm.invalid" class="error-message">
               <i class="pi pi-info-circle"></i> Please ensure all required fields are filled out before proceeding.
             </div>
           </div>
         </div>
 
         <div class="step-navigation">
-          <button pButton label="Save and Continue" type="submit" [disabled]="institutionForm.invalid">
+          <button pButton label="Save and Continue" type="submit" [disabled]="stepForm.invalid">
 
           </button>
         </div>
@@ -165,7 +165,7 @@
 
     <!-- Step 2: Ownership & Examination Info -->
     <div *ngIf="currentStep === 2">
-      <form #institutionForm="ngForm">
+      <form #stepForm="ngForm">
         <div class="grid p-fluid">
           <div class="col-12 md:col-6">
 
@@ -206,7 +206,7 @@
                 <label>Land Owner <span class="required">*</span></label>
                 <p-autoComplete [(ngModel)]="institution.ownerLand" name="ownerLand" required #ownerLand="ngModel"
                   [suggestions]="filteredOwnerLandOptions"
-                  (completeMethod)="filterOptions($event, ownerLandOptions, 'filteredOwnerLandOptions')" field="label"
+                  (completeMethod)="filterOptions($event, ownerLandOptions, 'filteredOwnerLandOptions')" optionLabel="label" optionValue="value"
                   [dropdown]="true" [forceSelection]="true"></p-autoComplete>
                 <div *ngIf="ownerLand.invalid && ownerLand.touched" class="error">
                   Please select the Land Owner.
@@ -219,7 +219,7 @@
                 <p-autoComplete [(ngModel)]="institution.ownerBuilding" name="ownerBuilding" required
                   #ownerBuilding="ngModel" [suggestions]="filteredOwnerBuildingOptions"
                   (completeMethod)="filterOptions($event, ownerBuildingOptions, 'filteredOwnerBuildingOptions')"
-                  field="label" [dropdown]="true" [forceSelection]="true"></p-autoComplete>
+                  optionLabel="label" optionValue="value" [dropdown]="true" [forceSelection]="true"></p-autoComplete>
                 <div *ngIf="ownerBuilding.invalid && ownerBuilding.touched" class="error">
                   Please select the Building Owner.
                 </div>
@@ -230,7 +230,7 @@
                 <label>Exam Department <span class="required">*</span></label>
                 <p-autoComplete [(ngModel)]="institution.exDept" name="exDept" required #exDept="ngModel"
                   [suggestions]="filteredExDeptOptions"
-                  (completeMethod)="filterOptions($event, exDeptOptions, 'filteredExDeptOptions')" field="label"
+                  (completeMethod)="filterOptions($event, exDeptOptions, 'filteredExDeptOptions')" optionLabel="label" optionValue="value"
                   [dropdown]="true" [forceSelection]="true"></p-autoComplete>
                 <div *ngIf="exDept.invalid && exDept.touched" class="error">
                   Please select the Exam Department.
@@ -242,7 +242,7 @@
                 <label>Exam Centre <span class="required">*</span></label>
                 <p-autoComplete [(ngModel)]="institution.examCentre" name="examCentre" required #examCentre="ngModel"
                   [suggestions]="filteredExamCentreOptions"
-                  (completeMethod)="filterOptions($event, examCentreOptions, 'filteredExamCentreOptions')" field="label"
+                  (completeMethod)="filterOptions($event, examCentreOptions, 'filteredExamCentreOptions')" optionLabel="label" optionValue="value"
                   [dropdown]="true" [forceSelection]="true"></p-autoComplete>
                 <div *ngIf="examCentre.invalid && examCentre.touched" class="error">
                   Please select the Exam Centre.
@@ -251,22 +251,22 @@
             </div>
 
             <!-- Overall form error -->
-            <div *ngIf="institutionForm.invalid" class="error-message">
+            <div *ngIf="stepForm.invalid" class="error-message">
               <i class="pi pi-info-circle"></i> Please ensure all required fields are filled out before proceeding.
             </div>
           </div>
         </div>
 
         <div class="step-navigation mt-3">
-          <button pButton label="Previous" (click)="prevStep()" [disabled]="currentStep === 1"></button>
-          <button pButton label="Save and Continue" (click)="nextStep()" [disabled]="institutionForm.invalid"></button>
+          <button pButton label="Previous" type="button" (click)="prevStep(stepForm)" [disabled]="currentStep === 1"></button>
+          <button pButton label="Save and Continue" type="button" (click)="nextStep(stepForm)" [disabled]="stepForm.invalid"></button>
         </div>
       </form>
     </div>
 
     <!-- Step 3: Location Details -->
     <div *ngIf="currentStep === 3">
-      <form #institutionForm="ngForm">
+      <form #stepForm="ngForm">
         <div class="grid p-fluid">
           <div class="col-12 md:col-6">
             <div class="grid" style="margin: 2px;">
@@ -274,7 +274,7 @@
                 <label>Province <span class="required">*</span></label>
                 <p-autoComplete [(ngModel)]="institution.province" name="province"
                   [suggestions]="filteredProvinceOptions"
-                  (completeMethod)="filterOptions($event, provinceOptions, 'filteredProvinceOptions')" field="label"
+                  (completeMethod)="filterOptions($event, provinceOptions, 'filteredProvinceOptions')" optionLabel="label" optionValue="value"
                   [dropdown]="true" [forceSelection]="true" required #province="ngModel"></p-autoComplete>
                 <div *ngIf="province.invalid && province.touched" class="error">Please select a valid province.</div>
               </div>
@@ -284,7 +284,7 @@
                 <p-autoComplete [(ngModel)]="institution.deptMunName" name="deptMunName"
                   [suggestions]="filteredDeptMunNameOptions"
                   (completeMethod)="filterOptions($event, deptMunNameOptions, 'filteredDeptMunNameOptions')"
-                  field="label" [dropdown]="true" [forceSelection]="true" required #deptMunName="ngModel"></p-autoComplete>
+                  optionLabel="label" optionValue="value" [dropdown]="true" [forceSelection]="true" required #deptMunName="ngModel"></p-autoComplete>
                 <div *ngIf="deptMunName.invalid && deptMunName.touched" class="error">Please select a department
                   municipality.</div>
               </div>
@@ -294,7 +294,7 @@
                 <p-autoComplete [(ngModel)]="institution.localMunName" name="localMunName"
                   [suggestions]="filteredLocalMunNameOptions"
                   (completeMethod)="filterOptions($event, localMunNameOptions, 'filteredLocalMunNameOptions')"
-                  field="label" [dropdown]="true" [forceSelection]="true" required #localMunName="ngModel"></p-autoComplete>
+                  optionLabel="label" optionValue="value" [dropdown]="true" [forceSelection]="true" required #localMunName="ngModel"></p-autoComplete>
                 <div *ngIf="localMunName.invalid && localMunName.touched" class="error">Please select a local
                   municipality.</div>
               </div>
@@ -302,7 +302,7 @@
               <div class="col-12 mb-2 lg:col-6 lg:mb-0">
                 <label>Ward <span class="required">*</span></label>
                 <p-autoComplete [(ngModel)]="institution.ward" name="ward" [suggestions]="filteredWardOptions"
-                  (completeMethod)="filterOptions($event, wardOptions, 'filteredWardOptions')" field="label"
+                  (completeMethod)="filterOptions($event, wardOptions, 'filteredWardOptions')" optionLabel="label" optionValue="value"
                   [dropdown]="true" [forceSelection]="true" required #ward="ngModel"></p-autoComplete>
                 <div *ngIf="ward.invalid && ward.touched" class="error">Please select a ward.</div>
               </div>
@@ -311,7 +311,7 @@
                 <label>Sub-Place <span class="required">*</span></label>
                 <p-autoComplete [(ngModel)]="institution.subPlace" name="subPlace"
                   [suggestions]="filteredSubPlaceOptions"
-                  (completeMethod)="filterOptions($event, subPlaceOptions, 'filteredSubPlaceOptions')" field="label"
+                  (completeMethod)="filterOptions($event, subPlaceOptions, 'filteredSubPlaceOptions')" optionLabel="label" optionValue="value"
                   [dropdown]="true" [forceSelection]="true" required #subPlace="ngModel"></p-autoComplete>
                 <div *ngIf="subPlace.invalid && subPlace.touched" class="error">Please select a sub-place.</div>
               </div>
@@ -319,7 +319,7 @@
               <div class="col-12 mb-2 lg:col-6 lg:mb-0">
                 <label>Region <span class="required">*</span></label>
                 <p-autoComplete [(ngModel)]="institution.region" name="region" [suggestions]="filteredRegionOptions"
-                  (completeMethod)="filterOptions($event, regionOptions, 'filteredRegionOptions')" field="label"
+                  (completeMethod)="filterOptions($event, regionOptions, 'filteredRegionOptions')" optionLabel="label" optionValue="value"
                   [dropdown]="true" [forceSelection]="true" required #region="ngModel"></p-autoComplete>
                 <div *ngIf="region.invalid && region.touched" class="error">Please select a region.</div>
               </div>
@@ -328,7 +328,7 @@
                 <label>District <span class="required">*</span></label>
                 <p-autoComplete [(ngModel)]="institution.district" name="district"
                   [suggestions]="filteredDistrictOptions"
-                  (completeMethod)="filterOptions($event, districtOptions, 'filteredDistrictOptions')" field="label"
+                  (completeMethod)="filterOptions($event, districtOptions, 'filteredDistrictOptions')" optionLabel="label" optionValue="value"
                   [dropdown]="true" [forceSelection]="true" required #district="ngModel"></p-autoComplete>
                 <div *ngIf="district.invalid && district.touched" class="error">Please select a district.</div>
               </div>
@@ -336,28 +336,28 @@
               <div class="col-12 mb-2 lg:col-6 lg:mb-0">
                 <label>Circuit <span class="required">*</span></label>
                 <p-autoComplete [(ngModel)]="institution.circuit" name="circuit" [suggestions]="filteredCircuitOptions"
-                  (completeMethod)="filterOptions($event, circuitOptions, 'filteredCircuitOptions')" field="label"
+                  (completeMethod)="filterOptions($event, circuitOptions, 'filteredCircuitOptions')" optionLabel="label" optionValue="value"
                   [dropdown]="true" [forceSelection]="true" required #circuit="ngModel"></p-autoComplete>
                 <div *ngIf="circuit.invalid && circuit.touched" class="error">Please select a circuit.</div>
               </div>
             </div>
 
-            <div *ngIf="institutionForm.invalid" class="error-message">
+            <div *ngIf="stepForm.invalid" class="error-message">
               <i class="pi pi-info-circle"></i> All required fields must be completed before you can continue.
             </div>
           </div>
         </div>
 
         <div class="step-navigation">
-          <button pButton label="Previous" (click)="prevStep()" [disabled]="currentStep === 1"></button>
-          <button pButton label="Save and Continue" (click)="nextStep()" [disabled]="institutionForm.invalid"></button>
+          <button pButton label="Previous" type="button" (click)="prevStep(stepForm)" [disabled]="currentStep === 1"></button>
+          <button pButton label="Save and Continue" type="button" (click)="nextStep(stepForm)" [disabled]="stepForm.invalid"></button>
         </div>
       </form>
     </div>
 
     <!-- Step 4: Address Details -->
     <div *ngIf="currentStep === 4">
-      <form #addressForm="ngForm">
+      <form #stepForm="ngForm">
         <div class="grid p-fluid">
           <div class="col-12 md:col-6">
             <div class="col-12 mb-2 lg:col-12 lg:mb-0">
@@ -400,7 +400,7 @@
                 <label>Address Initial <span class="required">*</span></label>
                 <p-autoComplete [(ngModel)]="institution.addrInit" name="addrInit"
                   [suggestions]="filteredAddrInitOptions"
-                  (completeMethod)="filterOptions($event, addrInitOptions, 'filteredAddrInitOptions')" field="label"
+                  (completeMethod)="filterOptions($event, addrInitOptions, 'filteredAddrInitOptions')" optionLabel="label" optionValue="value"
                   [dropdown]="true" [forceSelection]="true" required #addrInit="ngModel"></p-autoComplete>
                 <div *ngIf="addrInit.invalid && addrInit.touched" class="error">Address Initial is required.</div>
               </div>
@@ -409,7 +409,7 @@
                 <label>Addressee <span class="required">*</span></label>
                 <p-autoComplete [(ngModel)]="institution.addressee" name="addressee"
                   [suggestions]="filteredAddresseeOptions"
-                  (completeMethod)="filterOptions($event, addresseeOptions, 'filteredAddresseeOptions')" field="label"
+                  (completeMethod)="filterOptions($event, addresseeOptions, 'filteredAddresseeOptions')" optionLabel="label" optionValue="value"
                   [dropdown]="true" [forceSelection]="true" required #addressee="ngModel"></p-autoComplete>
                 <div *ngIf="addressee.invalid && addressee.touched" class="error">Addressee is required.</div>
               </div>
@@ -432,20 +432,20 @@
 
             <div class="col-12 mb-2 lg:col-12 lg:mb-0">
               <label>Postal Address <span class="required">*</span></label>
-              <textarea pInputTextarea [(ngModel)]="institution.postAddress" name="postAddress" rows="5" required
+              <textarea pTextarea [(ngModel)]="institution.postAddress" name="postAddress" rows="5" required
                 #postAddress="ngModel"></textarea>
               <div *ngIf="postAddress.invalid && postAddress.touched" class="error">Postal Address is required.</div>
             </div>
           </div>
         </div>
 
-        <div *ngIf="addressForm.invalid" class="error-message">
+        <div *ngIf="stepForm.invalid" class="error-message">
           <i class="pi pi-info-circle"></i> Please ensure all required fields are filled out before proceeding.
         </div>
 
         <div class="step-navigation">
-          <button pButton label="Previous" (click)="prevStep()" [disabled]="currentStep === 1"></button>
-          <button pButton label="Save and Continue" (click)="nextStep()" [disabled]="addressForm.invalid"></button>
+          <button pButton label="Previous" type="button" (click)="prevStep(stepForm)" [disabled]="currentStep === 1"></button>
+          <button pButton label="Save and Continue" type="button" (click)="nextStep(stepForm)" [disabled]="stepForm.invalid"></button>
         </div>
       </form>
     </div>
@@ -455,7 +455,7 @@
 
     <!-- Step 5: Additional Information -->
     <div *ngIf="currentStep === 5">
-      <form #form="ngForm">
+      <form #stepForm="ngForm">
         <div class="grid p-fluid">
           <div class="col-12 md:col-6">
             <div class="grid" style="margin-left: 2px; margin-right: 2px; margin-top: 2px;">
@@ -463,7 +463,7 @@
                 <label>Section <span class="required">*</span></label>
                 <p-autoComplete [(ngModel)]="institution.section" name="section" required
                   [suggestions]="filteredSectionOptions"
-                  (completeMethod)="filterOptions($event, sectionOptions, 'filteredSectionOptions')" field="label"
+                  (completeMethod)="filterOptions($event, sectionOptions, 'filteredSectionOptions')" optionLabel="label" optionValue="value"
                   [dropdown]="true" [forceSelection]="true"></p-autoComplete>
               </div>
 
@@ -471,7 +471,7 @@
                 <label>No Fee School <span class="required">*</span></label>
                 <p-autoComplete [(ngModel)]="institution.noFeeSchool" name="noFeeSchool" required
                   [suggestions]="filteredYesNoOptions"
-                  (completeMethod)="filterOptions($event, yesNoOptions, 'filteredYesNoOptions')" field="label"
+                  (completeMethod)="filterOptions($event, yesNoOptions, 'filteredYesNoOptions')" optionLabel="label" optionValue="value"
                   [dropdown]="true" [forceSelection]="true"></p-autoComplete>
               </div>
             </div>
@@ -502,19 +502,19 @@
 
               <div class="col-12 mb-2 lg:col-6 lg:mb-0">
                 <label>Number of Learners<span class="required">*</span></label>
-                <input type="number" pInputText [(ngModel)]="institution.learners" name="learners" required>
+                <input type="number" pInputText [(ngModel)]="institution.learners" name="learners" min="0" required>
               </div>
 
               <div class="col-12 mb-2 lg:col-6 lg:mb-0">
                 <label>Number of Educators<span class="required">*</span></label>
-                <input type="number" pInputText [(ngModel)]="institution.educators" name="educators" required>
+                <input type="number" pInputText [(ngModel)]="institution.educators" name="educators" min="0" required>
               </div>
 
               <div class="col-12 mb-2 lg:col-6 lg:mb-0">
                 <label>demarcation From <span class="optional">(optional)</span></label>
                 <p-autoComplete [(ngModel)]="institution.demarcationFrom" name="demarcationFrom"
                   [suggestions]="filteredProvinceOptionsFrom"
-                  (completeMethod)="filterOptions($event, provinceOptions, 'filteredProvinceOptionsFrom')" field="label"
+                  (completeMethod)="filterOptions($event, provinceOptions, 'filteredProvinceOptionsFrom')" optionLabel="label" optionValue="value"
                   [dropdown]="true" [forceSelection]="true"></p-autoComplete>
               </div>
 
@@ -522,7 +522,7 @@
                 <label>demarcation To <span class="optional">(optional)</span></label>
                 <p-autoComplete [(ngModel)]="institution.demarcationTo" name="demarcationTo"
                   [suggestions]="filteredProvinceOptionsTo"
-                  (completeMethod)="filterOptions($event, provinceOptions, 'filteredProvinceOptionsTo')" field="label"
+                  (completeMethod)="filterOptions($event, provinceOptions, 'filteredProvinceOptionsTo')" optionLabel="label" optionValue="value"
                   [dropdown]="true" [forceSelection]="true"></p-autoComplete>
               </div>
             </div>
@@ -541,7 +541,7 @@
               <label>Urban / Rural <span class="required">*</span></label>
               <p-autoComplete [(ngModel)]="institution.urbanRuralEnum" name="urbanRuralEnum" required
                 [suggestions]="filteredUrbanRuralOptions"
-                (completeMethod)="filterOptions($event, urbanRuralOptions, 'filteredUrbanRuralOptions')" field="label"
+                (completeMethod)="filterOptions($event, urbanRuralOptions, 'filteredUrbanRuralOptions')" optionLabel="label" optionValue="value"
                 [dropdown]="true" [forceSelection]="true"></p-autoComplete>
             </div>
 
@@ -549,9 +549,9 @@
         </div>
 
         <div class="step-navigation">
-          <button pButton label="Previous" (click)="prevStep()" [disabled]="currentStep === 1"></button>
-          <p-confirmPopup key="confirm2"></p-confirmPopup>
-          <button pButton label="Register School" (click)="registerSchool()" [disabled]="!form.valid"></button>
+          <button pButton label="Previous" type="button" (click)="prevStep(stepForm)" [disabled]="currentStep === 1"></button>
+          <p-confirmpopup key="confirm2"></p-confirmpopup>
+          <button pButton label="Register School" type="button" (click)="registerSchool($event, stepForm)" [loading]="saving" [disabled]="!stepForm.valid || saving"></button>
         </div>
       </form>
     </div>

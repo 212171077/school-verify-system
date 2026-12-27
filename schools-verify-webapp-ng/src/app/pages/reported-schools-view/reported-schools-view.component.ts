@@ -5,14 +5,14 @@ import { Router } from '@angular/router';
 import { ConfirmationService, MessageService, SelectItem } from 'primeng/api';
 import { AutoCompleteModule } from 'primeng/autocomplete';
 import { ButtonModule } from 'primeng/button';
-import { CalendarModule } from 'primeng/calendar';
+import { DatePickerModule } from 'primeng/datepicker';
 import { ChipModule } from 'primeng/chip';
 import { ConfirmPopupModule } from 'primeng/confirmpopup';
 import { DialogModule } from 'primeng/dialog';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { FieldsetModule } from 'primeng/fieldset';
 import { InputTextModule } from 'primeng/inputtext';
-import { InputTextareaModule } from 'primeng/inputtextarea';
+import { TextareaModule } from 'primeng/textarea';
 import { PanelModule } from 'primeng/panel';
 import { Table, TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
@@ -35,9 +35,9 @@ import { SchoolsVerifyService } from 'src/app/services/schools-verify.service';
       TagModule,
       DialogModule,
       ReactiveFormsModule,
-      DropdownModule,
-      CalendarModule,
-      InputTextareaModule,
+      SelectModule,
+      DatePickerModule,
+      TextareaModule,
       AutoCompleteModule,
       ConfirmPopupModule,
       TooltipModule,
@@ -61,6 +61,7 @@ export class ReportedSchoolsViewComponent implements OnInit{
     displayFeedbackDetails: boolean = false;
     selectedStatus: any;
     feedbackDetails: string = '';
+    submittingFeedback = false;
     displayInvestigationHistory: boolean = false;
     displayInvestigatorDetails: boolean = false;
     statusList: SelectItem[];
@@ -108,33 +109,33 @@ export class ReportedSchoolsViewComponent implements OnInit{
 
 
   submitFeedback() {
+    if (this.submittingFeedback) return;
 
     if (this.selectedStatus == undefined || this.selectedStatus == null) {
       this.messageService.add({
         key: "tst",
         severity: "warn",
-        summary: "Success",
+        summary: "Incomplete feedback",
         detail: "Please select status",
       });
     } else if (
-      this.feedbackDetails == undefined ||
-      this.feedbackDetails == null
+      !this.feedbackDetails?.trim()
     ) {
       this.messageService.add({
         key: "tst",
         severity: "warn",
-        summary: "Success",
+        summary: "Incomplete feedback",
         detail: "Please enter feedback details",
       });
     } else {
 
       const request = {
         reportedInstitutionId: this.selectedInst.id,
-        feedbackDetails: this.feedbackDetails,
+        feedbackDetails: this.feedbackDetails.trim(),
         status: this.selectedStatus.toString(),
       };
 
-      console.info("request: " + JSON.stringify(request));
+      this.submittingFeedback = true;
 
       this.schoolsVerifyService
         .schoolsVerifyGenericPost(
@@ -143,6 +144,7 @@ export class ReportedSchoolsViewComponent implements OnInit{
         )
         .subscribe(
           (response) => {
+            this.submittingFeedback = false;
             this.messageService.add({
               key: "tst",
               severity: "info",
@@ -153,6 +155,7 @@ export class ReportedSchoolsViewComponent implements OnInit{
             this.displayFeedbackDetails = false;
           },
           (error) => {
+            this.submittingFeedback = false;
             console.error("Error: ", error);
             if (error.status == 400) {
               this.messageService.add({

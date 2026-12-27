@@ -9,8 +9,12 @@ import com.sibiya.c.model.entities.*;
 import com.sibiya.c.model.enums.ApprovalStatusEnum;
 import com.sibiya.c.model.enums.InstStatusEnum;
 import com.sibiya.c.model.enums.ReportedInstitutionsStatus;
+import com.sibiya.c.model.enums.SectionEnum;
+import com.sibiya.c.model.enums.NoFeeSchoolEnum;
+import com.sibiya.c.model.enums.UrbanRuralEnum;
 import com.sibiya.c.model.lookups.*;
 import com.sibiya.c.service.lookup.RejectReasonService;
+import com.sibiya.c.security.AccountAccess;
 import com.sibiya.c.utils.CommonUtil;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -19,6 +23,11 @@ import javax.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationAdapter;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.stereotype.Service;
 
 @Slf4j
@@ -34,6 +43,7 @@ public class SchoolVerifyService {
   private InstitutionRejectReasonService institutionRejectReasonService;
   private TaskService taskService;
   private ReportedIncidentsService reportedIncidentsService;
+  private final AccountAccess accountAccess;
 
   public static String convertDateToString(Date date) {
     if (date == null) {
@@ -77,18 +87,18 @@ public class SchoolVerifyService {
   }
 
   public InstitutionDetails findInstitutionDetailsByUUId(String uuid) {
-    log.info("Find School Details By UUID: {}", uuid);
-    List<Institution> list = institutionService.findAllInstitutions();
-    if (!list.isEmpty()) {
-      return buildInstitutionDetails(
-          Objects.requireNonNull(
-              list.stream()
-                  .filter(institution -> uuid.equals(institution.getUuid()))
-                  .findAny()
-                  .orElse(null)));
-    } else {
-      return null;
+    Institution institution = institutionService.findByUuid(uuid);
+    if (institution == null) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "School not found");
     }
+    if (!isAccredited(institution) && !accountAccess.isAdmin()
+        && (institution.getSupervisor() == null
+            || !accountAccess.isSelf(institution.getSupervisor().getId()))
+        && (institution.getCreatorUser() == null
+            || !accountAccess.isSelf(institution.getCreatorUser().getId()))) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "School is assigned to another user");
+    }
+    return buildInstitutionDetails(institution);
   }
 
   public ResponseEntity<com.sibiya.c.payload.common.MessageResponse> sendContactUsMessage(
@@ -105,15 +115,20 @@ public class SchoolVerifyService {
             .build());
   }
 
+  private boolean isAccredited(Institution institution) {
+    ApprovalStatusEnum status = institution.getApprovalStatus();
+    return status == ApprovalStatusEnum.APPROVED || status == ApprovalStatusEnum.PROVISIONAL_APPROVED
+        || status == ApprovalStatusEnum.ACTIVE || status == ApprovalStatusEnum.IN_ACTIVE;
+  }
+
+  public ResponseEntity<Object> findAccreditedInstitutions() {
+    List<Institution> accredited = institutionService.findAllInstitutions().stream()
+        .filter(this::isAccredited).collect(Collectors.toList());
+    return ResponseEntity.ok(buildInstitutionList(accredited));
+  }
+
   public ResponseEntity<Object> findAllInstitutions() {
-    List<Institution> allInstitution = institutionService.findAllInstitutions();
-    if (allInstitution != null && !allInstitution.isEmpty()) {
-      List<InstitutionDetails> institutionList = buildInstitutionList(allInstitution);
-      return ResponseEntity.ok(institutionList);
-    } else {
-      return ResponseEntity.ok(
-          MessageResponse.builder().success(false).message("No institutions available").build());
-    }
+    return ResponseEntity.ok(buildInstitutionList(institutionService.findAllInstitutions()));
   }
 
   public ResponseEntity<Object> findPendingInstitutions(String userId) {
@@ -124,6 +139,7 @@ public class SchoolVerifyService {
               .filter(
                   institution ->
                       institution.getApprovalStatus() == ApprovalStatusEnum.REGISTRATION_IN_PROGRESS
+                          && institution.getCreatorUser() != null
                           && institution.getCreatorUser().getId().equals(Long.parseLong(userId)))
               .collect(Collectors.toList());
       List<InstitutionDetails> institutionList = buildInstitutionList(allInstitution);
@@ -369,20 +385,7 @@ public class SchoolVerifyService {
 
   public ResponseEntity<com.sibiya.c.payload.common.MessageResponse> reportIncident(
       ReportIncidentRequest request) {
-    log.info(
-        "Report Incident Request. Reporter Name: {}, Reporter Surname: {}, Reporter Cell Number: {}"
-            + ", Reporter Email: {}, Date: {}, Time: {}, Type: {}, Location: {}, Description: {},isAnonymous: {}, Image: {}",
-        request.getReporterName(),
-        request.getReporterSurname(),
-        request.getReporterCellNumber(),
-        request.getReporterEmail(),
-        request.getDate(),
-        request.getTime(),
-        request.getType(),
-        request.getLocation(),
-        request.getDescription(),
-        request.isAnonymous(),
-        request.getImage());
+    log.info("Received incident report");
 
     asyncService.reportIncident(request);
 
@@ -395,7 +398,46 @@ public class SchoolVerifyService {
 
   public ResponseEntity<com.sibiya.c.payload.common.MessageResponse> registerSchool(
       RegisterInstitutionRequest request) {
-    log.info("Register Institution Request: {}", request);
+    if (!accountAccess.isSelf(request.getCreatorUserID())) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cannot register school for another user");
+    }
+    if (request.getId() != null) {
+      Institution existing = institutionService.findById(request.getId());
+      if (existing == null || Boolean.TRUE.equals(existing.getDeleted())) {
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "School not found");
+      }
+      if (!accountAccess.isAdmin()
+          && (existing.getCreatorUser() == null || !accountAccess.isSelf(existing.getCreatorUser().getId()))) {
+        throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cannot update school owned by another user");
+      }
+    }
+    if (request.getOfficialInstitutionName() == null || request.getOfficialInstitutionName().trim().isEmpty()
+        || request.getNatEmis() == null || request.getNatEmis().trim().isEmpty()
+        || request.getDataYear() == null || !request.getDataYear().matches("[0-9]{4}")
+        || request.getRegistrationDate() == null || request.getRegistrationDate().trim().isEmpty()
+        || request.getSection() == null
+        || SectionEnum.fromString(request.getSection()) == null
+        || NoFeeSchoolEnum.fromString(request.getNoFeeSchool()) == null
+        || UrbanRuralEnum.fromString(request.getUrbanRuralEnum()) == null
+        || request.getLearners() < 0 || request.getEducators() < 0) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Required or invalid school registration details");
+    }
+    try {
+      InstStatusEnum.fromString(request.getInstStatus());
+      SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSX");
+      format.setLenient(false);
+      java.text.ParsePosition position = new java.text.ParsePosition(0);
+      if (format.parse(request.getRegistrationDate(), position) == null
+          || position.getIndex() != request.getRegistrationDate().length()) {
+        throw new IllegalArgumentException("Invalid date");
+      }
+    } catch (IllegalArgumentException invalid) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid status or registration date");
+    }
+    if (institutionService.hasDuplicateNatEmis(request)) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "NATEMIS already registered");
+    }
+    log.info("Received school registration request");
 
     asyncService.registerSchool(request);
 
@@ -406,91 +448,87 @@ public class SchoolVerifyService {
             .build());
   }
 
+  @Transactional
   public ResponseEntity<?> approveInstitution(@Valid ApproveInstitutionRequest request) {
-    try {
-      Institution institution = institutionService.findById(request.getInstitutionId());
-      if (institution == null) {
-        log.error("Invalid institution ID :{} ", request.getInstitutionId());
-        return ResponseEntity.badRequest()
-            .body(new MessageResponse(false, "Invalid institution ID", null));
-      }
-
-      User user = userService.findByIdAndDeleted(request.getUserId(), false);
-      if (user == null) {
-        log.error("Invalid user ID :{} ", request.getInstitutionId());
-        return ResponseEntity.badRequest()
-            .body(new MessageResponse(false, "Invalid user ID", null));
-      }
-
-      institution.setApprovedBy(user);
-      institution.setApprovalStatus(ApprovalStatusEnum.APPROVED);
-
-      asyncService.sendApprovedInstitutionEmail(
-          institution.getCreatorUser(), institution.getOfficialInstitutionName().trim());
-      institutionService.saveInstitution(institution);
-
-      taskService.completeTask(request.getTaskId());
-
-      return ResponseEntity.ok().body(new MessageResponse(false, "Institution approved", null));
-
-    } catch (Exception e) {
-      log.error("Error", e);
-      return ResponseEntity.badRequest()
-          .body(new MessageResponse(false, "Internal server error", null));
+    Institution institution = requirePendingSchool(request.getInstitutionId(), request.getTaskId(), request.getUserId());
+    User user = userService.findByIdAndDeleted(request.getUserId(), false);
+    if (user == null) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid approver");
     }
+    institution.setApprovedBy(user);
+    institution.setApprovalStatus(ApprovalStatusEnum.APPROVED);
+    institutionService.saveInstitution(institution);
+    taskService.completeTask(request.getTaskId());
+    if (institution.getCreatorUser() != null) {
+      afterCommit(() -> asyncService.sendApprovedInstitutionEmail(
+          institution.getCreatorUser(), institution.getOfficialInstitutionName().trim()));
+    }
+    return ResponseEntity.ok().body(new MessageResponse(false, "Institution approved", null));
   }
 
-  // @Cacheable("institutionsCache")
+  @Transactional
   public ResponseEntity<?> rejectInstitution(@Valid RejectInstitutionRequest request) {
-    try {
-      Institution institution = institutionService.findById(request.getInstitutionId());
-      if (institution == null) {
-        log.error("Invalid institution ID :{} ", request.getInstitutionId());
-        return ResponseEntity.badRequest()
-            .body(new MessageResponse(false, "Invalid institution ID", null));
-      }
+    Institution institution = requirePendingSchool(request.getInstitutionId(), request.getTaskId(), request.getUserId());
 
-      User user = userService.findByIdAndDeleted(request.getUserId(), false);
-      if (user == null) {
-        log.error("Invalid user ID :{} ", request.getInstitutionId());
-        return ResponseEntity.badRequest()
-            .body(new MessageResponse(false, "Invalid user ID", null));
-      }
-
-      institution.setApprovalStatus(ApprovalStatusEnum.REJECTED);
-      institutionService.saveInstitution(institution);
-
-      List<RejectReason> rejectReasonList =
-          request.getRejectReasonIdList().stream()
-              .map(id -> rejectReasonService.findById(id))
-              .collect(Collectors.toList());
-
-      if (rejectReasonList.isEmpty()) {
-        log.error("Invalid reject reason IDs :{} ", request.getRejectReasonIdList());
-        return ResponseEntity.badRequest()
-            .body(new MessageResponse(false, "Invalid reject reason IDs", null));
-      }
-
-      for (RejectReason rejectReason : rejectReasonList) {
-        InstitutionRejectReason institutionRejectReason = new InstitutionRejectReason();
-        institutionRejectReason.setInstitution(institution);
-        institutionRejectReason.setRejectReason(rejectReason);
-        institutionRejectReasonService.saveInstitutionRejectReason(institutionRejectReason);
-      }
-
-      asyncService.sendRejectedInstitutionEmail(
-          institution.getCreatorUser(),
-          institution.getOfficialInstitutionName().trim(),
-          rejectReasonList);
-
-      taskService.completeTask(request.getTaskId());
-      return ResponseEntity.ok().body(new MessageResponse(false, "Institution rejected", null));
-
-    } catch (Exception e) {
-      log.error("Error", e);
-      return ResponseEntity.badRequest()
-          .body(new MessageResponse(false, "Internal server error", null));
+    List<Long> reasonIds = request.getRejectReasonIdList();
+    if (reasonIds == null || reasonIds.isEmpty() || reasonIds.contains(null)
+        || new HashSet<>(reasonIds).size() != reasonIds.size()) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Valid distinct reject reasons are required");
     }
+    List<RejectReason> rejectReasonList = reasonIds.stream()
+        .map(rejectReasonService::findById).collect(Collectors.toList());
+    if (rejectReasonList.stream().anyMatch(Objects::isNull)) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid reject reason");
+    }
+
+    institution.setApprovalStatus(ApprovalStatusEnum.REJECTED);
+    institutionService.saveInstitution(institution);
+    for (RejectReason rejectReason : rejectReasonList) {
+      InstitutionRejectReason reason = new InstitutionRejectReason();
+      reason.setInstitution(institution);
+      reason.setRejectReason(rejectReason);
+      institutionRejectReasonService.saveInstitutionRejectReason(reason);
+    }
+    taskService.completeTask(request.getTaskId());
+    if (institution.getCreatorUser() != null) {
+      afterCommit(() -> asyncService.sendRejectedInstitutionEmail(
+          institution.getCreatorUser(), institution.getOfficialInstitutionName().trim(), rejectReasonList));
+    }
+    return ResponseEntity.ok().body(new MessageResponse(false, "Institution rejected", null));
+  }
+
+  private Institution requirePendingSchool(Long institutionId, Long taskId, Long actingUserId) {
+    if (!accountAccess.isSelf(actingUserId)) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Decision maker does not match signed-in user");
+    }
+    Institution institution = institutionService.findById(institutionId);
+    if (institution == null || Boolean.TRUE.equals(institution.getDeleted())) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "School not found");
+    }
+    User supervisor = institution.getSupervisor();
+    if (!accountAccess.isAdmin()
+        && (supervisor == null || !accountAccess.isSelf(supervisor.getId()))) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "School is assigned to another supervisor");
+    }
+    Task task = taskService.findById(taskId);
+    if (task == null || !Institution.class.getName().equals(task.getClassName())
+        || !institutionId.equals(task.getClassId()) || supervisor == null
+        || task.getUser() == null || !supervisor.getId().equals(task.getUser().getId())) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Open task does not belong to this school");
+    }
+    ApprovalStatusEnum status = institution.getApprovalStatus();
+    if (status != ApprovalStatusEnum.PENDING_APPROVAL && status != ApprovalStatusEnum.REGISTRATION_IN_PROGRESS
+        && status != ApprovalStatusEnum.UPDATE_IN_PROGRESS) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "School is not awaiting a decision");
+    }
+    return institution;
+  }
+
+  // Emails are dispatched only once the decision and the matching task are committed together.
+  private void afterCommit(Runnable action) {
+    TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
+      @Override public void afterCommit() { action.run(); }
+    });
   }
 
   public List<ReportedInstitutionDetails> findAllReportedInstitutionDetails() {
@@ -506,13 +544,16 @@ public class SchoolVerifyService {
   }
 
   public List<ReportedInstitutionDetails> findByInvestigatorOpenInstitution(Long id) {
+    User investigator = userService.findByIdAndDeleted(id, false);
+    if (investigator == null) return Collections.emptyList();
     List<ReportedInstitutions> institutionsList =
         reportedInstitutionsService.findByInvestigatorAndStatusNot(
-            userService.findByIdAndDeleted(id, false), ReportedInstitutionsStatus.CLOSED);
+            investigator, ReportedInstitutionsStatus.CLOSED);
     List<ReportedInstitutionDetails> responseList = new ArrayList<>();
     if (institutionsList != null) {
       responseList =
           institutionsList.stream()
+              .filter(report -> !Boolean.TRUE.equals(report.getDeleted()))
               .map(this::buildReportedInstitutionDetails)
               .collect(Collectors.toList());
     }
@@ -586,7 +627,7 @@ public class SchoolVerifyService {
                     // The previous code threw NullPointerException, crashing the entire endpoint.
                     incident.getInvestigator() != null
                         && incident.getInvestigator().getId().equals(id)
-                        && !incident.getStatus().equals(ReportedInstitutionsStatus.CLOSED))
+                        && incident.getStatus() != ReportedInstitutionsStatus.CLOSED)
             .collect(Collectors.toList());
 
     if (!incidentsList.isEmpty()) {
@@ -621,13 +662,13 @@ public class SchoolVerifyService {
     response.setCreateDate(incidents.getCreateDate());
     response.setLastUpdateDate(incidents.getLastUpdateDate());
     response.setReporterName(
-        incidents.getReporterName() != null ? incidents.getReporterName() : "N/A");
+        incidents.isAnonymous() ? "Anonymous" : (incidents.getReporterName() != null ? incidents.getReporterName() : "N/A"));
     response.setReporterSurname(
-        incidents.getReporterSurname() != null ? incidents.getReporterSurname() : "N/A");
+        !incidents.isAnonymous() && incidents.getReporterSurname() != null ? incidents.getReporterSurname() : "N/A");
     response.setReporterEmail(
-        incidents.getReporterEmail() != null ? incidents.getReporterEmail() : "N/A");
+        !incidents.isAnonymous() && incidents.getReporterEmail() != null ? incidents.getReporterEmail() : "N/A");
     response.setReporterCellNumber(
-        incidents.getReporterCellNumber() != null ? incidents.getReporterCellNumber() : "N/A");
+        !incidents.isAnonymous() && incidents.getReporterCellNumber() != null ? incidents.getReporterCellNumber() : "N/A");
     response.setType(incidents.getType());
     response.setDate(incidents.getDate());
     response.setTime(incidents.getTime());

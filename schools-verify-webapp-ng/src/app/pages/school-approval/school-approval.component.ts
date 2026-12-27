@@ -15,7 +15,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { SchoolsVerifyService } from 'src/app/services/schools-verify.service';
 import { ListboxModule } from 'primeng/listbox';
 import { FormsModule } from '@angular/forms';
-import { co } from '@fullcalendar/core/internal-common';
 import { SchoolDetailsViewComponent } from '../school-details-view/school-details-view.component';
 
 @Component({
@@ -72,7 +71,7 @@ export class SchoolApprovalComponent implements OnInit {
             console.error(
               "Fetch School details error: " + JSON.stringify(error)
             );
-            if (error.status === 402) {
+            if (error.status === 403) {
               this.router.navigate(["/access"]);
             } else {
               this.router.navigate(["/error"]);
@@ -83,6 +82,8 @@ export class SchoolApprovalComponent implements OnInit {
   }
 
   loadRejectReason() {
+    if (!this.schoolData || this.approveLoading || this.rejectLoading) return;
+    this.selectedRejectReasons = [];
     this.loadingRejectReasons = true;
     this.schoolsVerifyService
       .getLookupData('RejectReason')
@@ -95,7 +96,7 @@ export class SchoolApprovalComponent implements OnInit {
         (error) => {
           this.loadingRejectReasons = false;
           console.error("Fetch user details error:", error);
-          if (error.status === 402) {
+          if (error.status === 403) {
             this.router.navigate(["/access"]);
           } else {
             this.router.navigate(["/error"]);
@@ -105,17 +106,18 @@ export class SchoolApprovalComponent implements OnInit {
   }
 
 
-  approveScool(): void {
-    this.approveLoading = true;
+  approveScool(event: MouseEvent): void {
+    if (!this.schoolData || this.approveLoading || this.rejectLoading) return;
     console.log('School approved:', this.schoolData);
 
 
     this.confirmationService.confirm({
       key: 'confirm2',
-      target: event.target,
+      target: event.currentTarget,
       message: 'Are you sure you want to approve this school?',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
+        this.approveLoading = true;
         this.schoolsVerifyService
           .schoolsVerifyGenericPost(
             "/approve_institution",
@@ -135,7 +137,7 @@ export class SchoolApprovalComponent implements OnInit {
                 detail: "School approved successfully",
               });
               this.router.navigate(["/dashboard"]);
-              this.rejectLoading = false;
+              this.approveLoading = false;
             },
             (error) => {
               console.error("Error approving school:", error);
@@ -145,10 +147,9 @@ export class SchoolApprovalComponent implements OnInit {
                 summary: "Error",
                 detail: "Error approving school",
               });
-              this.rejectLoading = false;
+              this.approveLoading = false;
             }
           );
-        this.approveLoading = false;
       },
       reject: () => {
         this.approveLoading = false;
@@ -158,6 +159,7 @@ export class SchoolApprovalComponent implements OnInit {
   }
 
   rejectScool(): void {
+    if (!this.schoolData || this.approveLoading || this.rejectLoading) return;
     this.rejectLoading = true;
 
     if (!this.selectedRejectReasons || this.selectedRejectReasons.length === 0) {

@@ -429,7 +429,7 @@
 
                 <p-dialog header="Status Report" [(visible)]="displayStatusReport" modal="modal" showEffect="fade"
                     [style]="{width: '60%'}" [breakpoints]="{'960px': '75vw'}">
-                    <div class="school-info-container">
+                    <div class="school-info-container" *ngIf="reportedIns?.success; else missingReference">
 
                         <div class="school-info-item">
                             <label>Status:</label>
@@ -453,6 +453,9 @@
                         </div>
 
                     </div>
+                    <ng-template #missingReference>
+                        <p role="alert">{{ reportedIns?.errorMessage || 'No report was found for this reference number.' }}</p>
+                    </ng-template>
                     <ng-template pTemplate="footer">
                         <button pButton icon="pi pi-check" (click)="displayStatusReport=false" label="Ok"
                             class="p-button-outlined" 

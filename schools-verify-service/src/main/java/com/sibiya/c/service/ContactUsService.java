@@ -49,12 +49,14 @@ public class ContactUsService {
   }
 
   public void sendContactUsMessage(ContactUsRequest contactUsRequest) {
-    String phone =
-        (contactUsRequest.getCellNumber().startsWith("0")
-            ? contactUsRequest.getCellNumber()
-            : "0".concat(contactUsRequest.getCellNumber()));
+    String phone = contactUsRequest.getCellNumber();
+    if (phone.startsWith("+27")) {
+      phone = "0" + phone.substring(3);
+    }
     ContactUs contactUs = new ContactUs();
 
+    contactUs.setCreateDate(new java.util.Date());
+    contactUs.setLastUpdateDate(contactUs.getCreateDate());
     contactUs.setFullName(contactUsRequest.getFullName());
     contactUs.setEmail(contactUsRequest.getEmail());
     contactUs.setPhoneNumber(phone);

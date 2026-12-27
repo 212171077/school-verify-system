@@ -28,6 +28,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @AllArgsConstructor
 @Service
@@ -46,7 +47,7 @@ public class UserControllerService {
 
   public void notifyUserNewPasswordEmail(String email, String idNumber) throws Exception {
     User ul = findByEmailAndIdNumber(email, idNumber);
-    if (ul == null) {
+    if (ul == null || Boolean.FALSE.equals(ul.getEnabled()) || ul.getStatus() == UsersStatusEnum.IN_ACTIVE) {
       throw new UserNotException(
           "User is not registered. Please contact us to register or check your credentials.");
     } else {
@@ -102,10 +103,12 @@ public class UserControllerService {
               "This email address is already registered. Please use a different email or log in with this email address");
         }
         user = new User();
+        user.setEnabled(true);
       } else {
         user = optionalUser.get();
       }
 
+      verifyUniqueEmail(userDetails.getEmail(), user.getId());
       user.setName(userDetails.getName());
       user.setSurname(userDetails.getSurname());
       user.setEmail(userDetails.getEmail());
@@ -123,6 +126,15 @@ public class UserControllerService {
     } catch (Exception e) {
       LOGGER.error("Error: ", e);
       return ResponseEntity.badRequest().body(new MessageResponse(false, e.getMessage(), null));
+    }
+  }
+
+  private void verifyUniqueEmail(String email, Long userId) {
+    // Some deployments have a case-sensitive collation; apply the same account identity rule everywhere.
+    boolean duplicate = userService.findAllUser().stream()
+        .anyMatch(user -> email.equalsIgnoreCase(user.getEmail()) && !Objects.equals(userId, user.getId()));
+    if (duplicate) {
+      throw new ValidationException("This email address is already registered. Please use a different email address");
     }
   }
 
@@ -173,6 +185,7 @@ public class UserControllerService {
 
         User user = optionalUser.get();
 
+        verifyUniqueEmail(userDetails.getEmail(), user.getId());
         user.setName(userDetails.getName());
         user.setSurname(userDetails.getSurname());
         user.setEmail(userDetails.getEmail());
@@ -211,11 +224,7 @@ public class UserControllerService {
               ? user.getResidentialAddress()
               : user.getPostalAddress();
 
-      if (address == null) {
-        throw new ValidationException(
-            "Invalid address type, supported address types: RESIDENTIAL_ADDRESS and POSTAL_ADDRESS");
-      }
-
+      // A newly registered user may not have an address yet.
       Address updatedAddress = buildAddress(addressDetailsRequest, address);
       if (addressDetailsRequest.getAddressType() == AddressTypeEnum.RESIDENTIAL_ADDRESS) {
         user.setResidentialAddress(updatedAddress);
@@ -238,19 +247,23 @@ public class UserControllerService {
     try {
       if (changePassRequest
           .getConfirmPassword()
-          .equalsIgnoreCase(changePassRequest.getNewPassword())) {
+          .equals(changePassRequest.getNewPassword())) {
         Optional<User> optionalUser =
             Optional.ofNullable(
                 userService.findByIdAndDeleted(changePassRequest.getUserId(), false));
 
         if (optionalUser.isPresent()) {
           User user = optionalUser.get();
+          if (!Boolean.TRUE.equals(user.getChangePassword())) {
+            return ResponseEntity.status(403).body(
+                new MessageResponse(false, "Password change requires your current password", null));
+          }
           user.setChangePassword(false);
           user.setPassword(encoder.encode(changePassRequest.getNewPassword()));
           userService.saveUser(user);
           LOGGER.info("Password updated, User ID: {}", changePassRequest.getUserId());
 
-          asyncService.notifyUserPasswordChange(user, changePassRequest.getNewPassword());
+          asyncService.notifyUserPasswordChange(user);
 
           return ResponseEntity.ok(new MessageResponse(false, "Password updated successful", null));
 
@@ -280,7 +293,7 @@ public class UserControllerService {
     try {
       if (changePassRequest
           .getConfirmPassword()
-          .equalsIgnoreCase(changePassRequest.getNewPassword())) {
+          .equals(changePassRequest.getNewPassword())) {
         Optional<User> optionalUser =
             Optional.ofNullable(
                 userService.findByIdAndDeleted(changePassRequest.getUserId(), false));
@@ -291,7 +304,7 @@ public class UserControllerService {
             user.setPassword(encoder.encode(changePassRequest.getNewPassword()));
             userService.saveUser(user);
             LOGGER.info("Password updated, User ID: {}", changePassRequest.getUserId());
-            asyncService.notifyUserPasswordChange(user, changePassRequest.getNewPassword());
+            asyncService.notifyUserPasswordChange(user);
             return ResponseEntity.ok(
                 new MessageResponse(false, "Password updated successful", null));
           } else {
@@ -439,6 +452,7 @@ public class UserControllerService {
     }
   }
 
+  @Transactional(readOnly = true)
   public ResponseEntity<?> findAllUsers() {
     try {
       return ResponseEntity.ok(findAllUserDetails());

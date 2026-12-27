@@ -62,10 +62,10 @@ public class ReportedIncidentsService {
         ReportedIncidents incidents = new ReportedIncidents();
         incidents.setCreateDate(new Date());
         incidents.setLastUpdateDate(new Date());
-        incidents.setReporterName(request.getReporterName());
-        incidents.setReporterSurname(request.getReporterSurname());
-        incidents.setReporterEmail(request.getReporterEmail());
-        incidents.setReporterCellNumber(request.getReporterCellNumber());
+        incidents.setReporterName(request.isAnonymous() ? null : request.getReporterName());
+        incidents.setReporterSurname(request.isAnonymous() ? null : request.getReporterSurname());
+        incidents.setReporterEmail(request.isAnonymous() ? null : request.getReporterEmail());
+        incidents.setReporterCellNumber(request.isAnonymous() ? null : request.getReporterCellNumber());
         incidents.setType(request.getType());
         incidents.setDate(request.getDate());
         incidents.setTime(request.getTime());
@@ -79,7 +79,7 @@ public class ReportedIncidentsService {
         repository.save(incidents);
         incidents.setRefNumber(getRefNumber() + incidents.getId());
         repository.save(incidents);
-        sendReferenceNumberToReport(incidents);
+        sendReferenceNumberToReport(incidents, request.getReporterEmail());
         if (incidents.getInvestigator() != null) {
             sendEmailNotificationToInvestigator(incidents.getInvestigator(), incidents);
         }
@@ -104,7 +104,7 @@ public class ReportedIncidentsService {
         return buffer.toString().toUpperCase();
     }
 
-    private void sendReferenceNumberToReport(ReportedIncidents incident) {
+    private void sendReferenceNumberToReport(ReportedIncidents incident, String recipient) {
 
         try {
 
@@ -144,14 +144,20 @@ public class ReportedIncidentsService {
             Mail mail = new Mail();
             mail.setContent(welcome);
             mail.setFrom("info@schools.co.za");
-            String[] to = {incident.getReporterEmail()};
+            String[] to = {recipient};
             mail.setTo(to);
             mail.setSubject(
                     "Incident Report Acknowledgment - Reference Number: " + incident.getRefNumber());
-            mailSender.sendHtmlEmil(mail);
+            if (incident.isAnonymous()) {
+                mailSender.sendPrivateAcknowledgment(mail);
+            } else {
+                mailSender.sendHtmlEmil(mail);
+            }
 
         } catch (Exception e) {
-            log.info("Error: ", e);
+            // Do not log anonymous recipient addresses or delivery exception contents.
+            if (incident.isAnonymous()) log.warn("Anonymous incident acknowledgment delivery failed");
+            else log.info("Error: ", e);
         }
     }
 

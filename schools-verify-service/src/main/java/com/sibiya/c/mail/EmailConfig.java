@@ -22,6 +22,7 @@ public class EmailConfig {
   }
 
   @Bean
+  @org.springframework.context.annotation.Profile("!e2e")
   public JavaMailSender getMailSender() {
     JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
 

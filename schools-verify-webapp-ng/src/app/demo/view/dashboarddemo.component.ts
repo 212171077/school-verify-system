@@ -4,6 +4,7 @@ import { SchoolsVerifyService } from 'src/app/services/schools-verify.service';
 import type { DashboardStatistics } from 'src/app/model';
 
 @Component({
+    standalone: false,
     templateUrl: './dashboard.component.html',
     styleUrls: ['../../../assets/demo/badges.scss'],
     styles: [`

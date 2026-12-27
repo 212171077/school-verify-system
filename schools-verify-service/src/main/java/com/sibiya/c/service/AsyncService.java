@@ -95,8 +95,7 @@ public class AsyncService {
       reportedIncidentsService.submitReportedIncident(request);
       LOGGER.info("Incident reported.");
     } catch (Exception e) {
-      LOGGER.error(
-          "Error when reporting incident. Error: {}, Request Details: {}", e.getMessage(), request);
+      LOGGER.error("Error when reporting incident; report data omitted from logs");
     }
   }
 
@@ -290,21 +289,12 @@ public class AsyncService {
   }
 
   @Async
-  public void notifyUserPasswordChange(User u, String password) {
+  public void notifyUserPasswordChange(User u) {
     String welcome =
         "<p>Dear #NAME#,</p>We hope this email finds you well. "
             + "We want to inform you that your password has been "
             + "successfully updated for your School Verify account. "
-            + "Your new login details are as follow:<p>"
-            + "<ul>"
-            + "<li><strong>Username: </strong> "
-            + u.getUsername()
-            + "</li>"
-            + "<li><strong>New Password:</strong> "
-            + password
-            + "</li>"
-            + "</ul>"
-            + "</b></p>"
+            + "For your security, this notification does not contain your password.</p>"
             + "<p>If you did not initiate this password change or "
             + "suspect any unauthorized access to your account, please "
             + "contact our support team immediately for further assistance.</p>"

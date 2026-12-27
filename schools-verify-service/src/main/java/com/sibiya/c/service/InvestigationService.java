@@ -7,6 +7,9 @@ import com.sibiya.c.model.entities.Investigation;
 import com.sibiya.c.model.entities.ReportedIncidents;
 import com.sibiya.c.model.entities.ReportedInstitutions;
 import com.sibiya.c.model.enums.ReportedInstitutionsStatus;
+import com.sibiya.c.security.AccountAccess;
+import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
@@ -32,6 +35,7 @@ public class InvestigationService {
 
   private final ReportedInstitutionsService reportedInstitutionsService;
   private final ReportedIncidentsService reportedIncidentsService;
+  private final AccountAccess accountAccess;
   // Owns Investigation CRUD + cache management — called as an external bean so AOP fires.
   private final InvestigationPersistenceService investigationPersistenceService;
 
@@ -59,17 +63,27 @@ public class InvestigationService {
   // Orchestration methods
   // -------------------------------------------------------------------------
 
+  @Transactional
   @CacheEvict(value = "institutions", allEntries = true)
   public ResponseEntity<?> saveInvestigation(InvestigationRequest request) {
     ReportedInstitutions reportedInstitutions =
         reportedInstitutionsService.findById(request.getReportedInstitutionId());
-    if (reportedInstitutions == null) {
+    if (reportedInstitutions == null || Boolean.TRUE.equals(reportedInstitutions.getDeleted())) {
       LOGGER.error("Invalid Reported Institution ID: {}", request.getReportedInstitutionId());
       return ResponseEntity.badRequest()
           .body(new MessageResponse(false, "Invalid Reported Institution ID", null));
     }
 
-    reportedInstitutions.setStatus(ReportedInstitutionsStatus.fromString(request.getStatus()));
+    if (reportedInstitutions.getInvestigator() == null
+        || !accountAccess.isSelf(reportedInstitutions.getInvestigator().getId())) {
+      return ResponseEntity.status(HttpStatus.FORBIDDEN)
+          .body(new MessageResponse(false, "Report is assigned to another investigator", null));
+    }
+    ReportedInstitutionsStatus status = ReportedInstitutionsStatus.fromString(request.getStatus());
+    if (status == null || request.getFeedbackDetails().trim().isEmpty()) {
+      return ResponseEntity.badRequest().body(new MessageResponse(false, "Invalid status or feedback", null));
+    }
+    reportedInstitutions.setStatus(status);
     reportedInstitutionsService.saveReportedInstitutions(reportedInstitutions);
 
     Investigation investigation = new Investigation();
@@ -83,6 +97,7 @@ public class InvestigationService {
         .body(new MessageResponse(true, "Investigation feedback saved", null));
   }
 
+  @Transactional
   @CacheEvict(value = "reported_incidents", allEntries = true)
   public ResponseEntity<?> saveInvestigation(IncidentInvestigationRequest request) {
     ReportedIncidents reportedIncidents =
@@ -93,7 +108,16 @@ public class InvestigationService {
           .body(new MessageResponse(false, "Invalid Incident ID", null));
     }
 
-    reportedIncidents.setStatus(ReportedInstitutionsStatus.fromString(request.getStatus()));
+    if (reportedIncidents.getInvestigator() == null
+        || !accountAccess.isSelf(reportedIncidents.getInvestigator().getId())) {
+      return ResponseEntity.status(HttpStatus.FORBIDDEN)
+          .body(new MessageResponse(false, "Incident is assigned to another investigator", null));
+    }
+    ReportedInstitutionsStatus status = ReportedInstitutionsStatus.fromString(request.getStatus());
+    if (status == null || request.getFeedbackDetails().trim().isEmpty()) {
+      return ResponseEntity.badRequest().body(new MessageResponse(false, "Invalid status or feedback", null));
+    }
+    reportedIncidents.setStatus(status);
     reportedIncidentsService.saveReportedIncidents(reportedIncidents);
 
     Investigation investigation = new Investigation();

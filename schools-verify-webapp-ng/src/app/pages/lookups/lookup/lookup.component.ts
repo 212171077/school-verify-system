@@ -9,9 +9,9 @@ import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
 import { DialogModule } from 'primeng/dialog';
-import { DropdownModule } from 'primeng/dropdown';
-import { CalendarModule } from 'primeng/calendar';
-import { InputTextareaModule } from 'primeng/inputtextarea';
+import { SelectModule } from 'primeng/select';
+import { DatePickerModule } from 'primeng/datepicker';
+import { TextareaModule } from 'primeng/textarea';
 import { AutoCompleteModule } from 'primeng/autocomplete';
 import { SchoolsVerifyService } from 'src/app/services/schools-verify.service';
 import { Router } from '@angular/router';
@@ -33,9 +33,9 @@ import { ConfirmPopupModule } from 'primeng/confirmpopup';
     TagModule,
     DialogModule,
     ReactiveFormsModule,
-    DropdownModule,
-    CalendarModule,
-    InputTextareaModule,
+    SelectModule,
+    DatePickerModule,
+    TextareaModule,
     AutoCompleteModule,
     ConfirmPopupModule
 

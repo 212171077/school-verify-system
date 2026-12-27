@@ -236,8 +236,8 @@
                     <div class="p-formgrid grid">
                         <div class="field col">
                             <label>Select status</label>
-                            <p-dropdown [options]="statusList" [(ngModel)]="selectedStatus" placeholder="Select a City"
-                                [showClear]="true"></p-dropdown>
+                            <p-select [options]="statusList" optionLabel="label" optionValue="value" [(ngModel)]="selectedStatus" placeholder="Select status" ariaLabel="Investigation status"
+                                [showClear]="true"></p-select>
                         </div>
 
                     </div>
@@ -245,7 +245,7 @@
                     <div class="p-formgrid grid">
                         <div class="field col">
                             <label>Investigation Feedback</label>
-                            <textarea [(ngModel)]="feedbackDetails" rows="8" pInputTextarea
+                            <textarea aria-label="Investigation feedback" [(ngModel)]="feedbackDetails" rows="8" pTextarea
                                 placeholder="Enter your feedback"></textarea>
                         </div>
                     </div>
@@ -255,7 +255,7 @@
         </div>
     </div>
     <ng-template pTemplate="footer">
-        <button pButton icon="pi pi-save" (click)="submitFeedback()" label="Submit" class="p-button-outlined"></button>
+        <button pButton icon="pi pi-save" (click)="submitFeedback()" [loading]="submittingFeedback" label="Submit" class="p-button-outlined"></button>
 
         <button pButton icon="pi pi-times" (click)="displayFeedbackDetails=false" label="Close"
             class="p-button-outlined"></button>
@@ -387,24 +387,24 @@
 
                         <td class="text-center" [style.min-width.rem]="configs.buttonColumnSize">
 
-                            <button *ngIf="configs.updateEnabled" pTooltip="Provide investigation feedback"
+                            <button *ngIf="configs.updateEnabled" pTooltip="Provide investigation feedback" aria-label="Provide investigation feedback"
                                 type="button" pButton pRipple icon="pi pi-database" (click)="showFeedbackDialog(data)"
                                 style="margin-inline-end: 0.30rem;" class="p-button-success mr-2 mb-2"></button>
 
-                            <button pTooltip="View incident details" type="button" pButton pRipple icon="pi pi-eye"
+                            <button pTooltip="View incident details" aria-label="View incident details" type="button" pButton pRipple icon="pi pi-eye"
                                 (click)="showIncidentDetailsDialog(data)" style="margin-inline-end: 0.30rem;"
                                 class="p-button-info mr-2 mb-2"></button>
 
-                            <button *ngIf="configs.viewInvestigator" pTooltip="View investigator" type="button" pButton
+                            <button *ngIf="configs.viewInvestigator" pTooltip="View investigator" aria-label="View investigator" type="button" pButton
                                 pRipple icon="pi pi-user" (click)="showInvestigatorDialog(data)"
                                 style="margin-inline-start: 0.30rem;" class="p-button-info mr-2 mb-2"></button>
 
-                            <button *ngIf="configs.viewReporter" pTooltip="View reporter's details" type="button"
+                            <button *ngIf="configs.viewReporter" pTooltip="View reporter's details" aria-label="View reporter's details" type="button"
                                 pButton pRipple icon="pi pi-id-card" (click)="showReporterDialog(data)"
                                 style="margin-inline-start: 0.30rem;" class="p-button-info mr-2 mb-2"
                                 [disabled]="data.anonymous"></button>
 
-                            <button pTooltip="View investigation history" type="button" pButton pRipple
+                            <button pTooltip="View investigation history" aria-label="View investigation history" type="button" pButton pRipple
                                 icon="pi pi-verified" (click)="showInvestigationFeedback(data)"
                                 style="margin-inline-start: 0.30rem;" class="p-button-info mr-2 mb-2"></button>
 

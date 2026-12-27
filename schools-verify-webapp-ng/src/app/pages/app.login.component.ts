@@ -4,6 +4,7 @@ import { SchoolsVerifyService } from '../services/schools-verify.service';
 import { MessageService } from 'primeng/api';
 
 @Component({
+    standalone: false,
   selector: 'app-login',
   templateUrl: './app.login.component.html',
   providers: [MessageService]
@@ -60,8 +61,9 @@ export class AppLoginComponent {
    
     this.authService.changePassword(credentials).subscribe(
       (response: any) => {
-        sessionStorage.setItem('user', JSON.stringify(response));
-        console.log('Changed pass successful:', JSON.stringify(response));
+        // Preserve the authenticated identity/menu information; this endpoint returns only a message.
+        const user = sessionStorage.getItem('user');
+        if (user) sessionStorage.setItem('user', JSON.stringify({ ...JSON.parse(user), changePassword: false }));
         this.showSuccessViaToast("You have successfully logged in.");
         this.router.navigate(['/']);
       },

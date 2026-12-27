@@ -45,5 +45,5 @@ public class RejectReason implements IDataEntity {
 
   @JsonIgnore
   @Column(name = "deleted", nullable = false, columnDefinition = ("boolean default false"))
-  private Boolean deleted;
+  private Boolean deleted = false;
 }

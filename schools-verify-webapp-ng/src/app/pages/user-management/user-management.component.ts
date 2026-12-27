@@ -4,12 +4,12 @@ import { ReactiveFormsModule, FormsModule, FormControl, Validators } from '@angu
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { AutoCompleteModule } from 'primeng/autocomplete';
 import { ButtonModule } from 'primeng/button';
-import { CalendarModule } from 'primeng/calendar';
+import { DatePickerModule } from 'primeng/datepicker';
 import { ConfirmPopupModule } from 'primeng/confirmpopup';
 import { DialogModule } from 'primeng/dialog';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
-import { InputTextareaModule } from 'primeng/inputtextarea';
+import { TextareaModule } from 'primeng/textarea';
 import { PanelModule } from 'primeng/panel';
 import { Table, TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
@@ -39,9 +39,9 @@ interface Role {
     TagModule,
     DialogModule,
     ReactiveFormsModule,
-    DropdownModule,
-    CalendarModule,
-    InputTextareaModule,
+    SelectModule,
+    DatePickerModule,
+    TextareaModule,
     AutoCompleteModule,
     ConfirmPopupModule,
     MultiSelectModule
@@ -58,14 +58,15 @@ export class UserManagementComponent implements OnInit {
   @ViewChild("filter") filter: ElementRef;
   @ViewChild("dt") table: Table;
   loading: boolean = true;
-  dataList: any;
-  originalDataList: any;
+  dataList: any[] = [];
+  private originalDataList: any[] = [];
+  saving = false;
   updateRequest: any;
   titleOptions: any[] = [];
   filteredTitleOptions: any[] = [];
   genderOptions: any[] = [];
   filteredGenderOptions: any[] = [];
-  roleOptions: Role[];
+  roleOptions: Role[] = [];
   filteredRoleOptions: any[] = [];
   selectedRoles: Role[];
   selectedUser: any;
@@ -92,8 +93,8 @@ export class UserManagementComponent implements OnInit {
     Validators.required,
     Validators.pattern('^[0-9]{10}$')
   ]);
-  titleControl = new FormControl('', Validators.required);
-  genderControl = new FormControl('', Validators.required);
+  titleControl = new FormControl<string | null>(null, Validators.required);
+  genderControl = new FormControl<string | null>(null, Validators.required);
   idNumberControl = new FormControl("", [Validators.required]);
 
   constructor(
@@ -111,17 +112,19 @@ export class UserManagementComponent implements OnInit {
   }
 
   loadData() {
+    this.loading = true;
     this.schoolsVerifyService
       .userGenericGet("/find_all_user_details")
       .subscribe(
         (response) => {
-          this.dataList = response;
+          this.originalDataList = Array.isArray(response) ? response : [];
+          this.filterByRoles();
           this.loading = false;
         },
         (error) => {
           this.loading = false;
           console.error("Fetch user details error:", error);
-          if (error.status === 402) {
+          if (error.status === 401 || error.status === 403) {
             this.router.navigate(["/access"]);
           } else {
             this.router.navigate(["/error"]);
@@ -137,12 +140,12 @@ export class UserManagementComponent implements OnInit {
             name: role.description,
             code: role.name
           }));
-          this.loading = false;
+          this.selectedRoles = this.selectedRoles.map(role =>
+            this.roleOptions.find(option => option.code === role.code) || role);
         },
         (error) => {
-          this.loading = false;
           console.error("Fetch roles details error:", error);
-          if (error.status === 402) {
+          if (error.status === 401 || error.status === 403) {
             this.router.navigate(["/access"]);
           } else {
             this.router.navigate(["/error"]);
@@ -152,19 +155,19 @@ export class UserManagementComponent implements OnInit {
   }
 
   saveData() {
-
+    if (!this.isFormValid() || this.saving) return;
     const request = {
       id: this.updateRequest.id,
-      name: this.updateRequest.name,
-      surname: this.updateRequest.surname,
-      email: this.updateRequest.email,
-      idNumber: this.updateRequest.idNumber,
-      cellNumber: this.updateRequest.cellNumber,
-      gender: { option: this.updateRequest.gender.value },
-      title: { option: this.updateRequest.title.value },
+      name: this.nameControl.value,
+      surname: this.surnameControl.value,
+      email: this.emailControl.value,
+      idNumber: this.idNumberControl.value,
+      cellNumber: this.cellNumberControl.value,
+      gender: { option: this.genderControl.value },
+      title: { option: this.titleControl.value },
       roles: this.selectedRoles.map(role => role.code)
     };
-    console.log("Update Request: ", request);
+    this.saving = true;
 
     this.schoolsVerifyService
       .saveUserData(
@@ -172,6 +175,7 @@ export class UserManagementComponent implements OnInit {
       )
       .subscribe(
         (response) => {
+          this.saving = false;
           this.messageService.add({
             key: "tst",
             severity: "info",
@@ -182,6 +186,7 @@ export class UserManagementComponent implements OnInit {
           this.loadData();
         },
         (error) => {
+          this.saving = false;
           console.error("Error: ", error);
           let errorMssg = error.error.message;
           if (errorMssg == null || errorMssg == undefined) {
@@ -244,27 +249,19 @@ export class UserManagementComponent implements OnInit {
   }
 
   updateData(data: any) {
+    this.updateRequest = { id: data.id };
+    this.nameControl.setValue(data.name);
+    this.surnameControl.setValue(data.surname);
+    this.emailControl.setValue(data.email);
+    this.idNumberControl.setValue(data.rsaId?.replace(/\s+/g, '') || '');
+    this.cellNumberControl.setValue(data.cellNumber?.replace(/\s+/g, '') || '');
+    this.genderControl.setValue(data.gender || null);
+    this.titleControl.setValue(data.title || null);
+    this.selectedRoles = (data.roles || []).map((role: any) =>
+      this.roleOptions.find(option => option.code === role.name) ||
+      {name: role.description, code: role.name});
     this.markFormControlsTouched();
-    console.log("genderOptions: ", this.genderOptions);
-    console.log("titleOptions: ", this.titleOptions);
     this.scrollToComponent();
-    this.updateRequest = {
-      id: data.id,
-      name: data.name,
-      surname: data.surname,
-      email: data.email,
-      idNumber: data.rsaId ? data.rsaId.replace(/\s+/g, '') : data.rsaId,
-      cellNumber: data.cellNumber ? data.cellNumber.replace(/\s+/g, '') : data.cellNumber,
-      gender: this.genderOptions.find(opt => opt.value === data.gender) || null,
-      title: this.titleOptions.find(opt => opt.value === data.title) || null
-    };
-
-    this.selectedRoles = (data.roles as any[]).map((role: any) => ({
-      name: role.description,
-      code: role.name
-    }));
-    console.log("Selected Roles: ", this.selectedRoles);
-    console.log("Role Options: ", this.roleOptions);
   }
 
   scrollToComponent() {
@@ -303,16 +300,7 @@ export class UserManagementComponent implements OnInit {
 
 
   clearData() {
-    this.updateRequest = {
-      id: "",
-      name: "",
-      surname: "",
-      email: "",
-      idNumber: "",
-      cellNumber: "",
-      gender: "",
-      title: "",
-    };
+    this.updateRequest = { id: null };
     this.nameControl.reset();
     this.surnameControl.reset();
     this.emailControl.reset();
@@ -321,7 +309,8 @@ export class UserManagementComponent implements OnInit {
     this.titleControl.reset();
     this.genderControl.reset();
 
-    this.selectedRoles = [{ name: 'General User', code: 'ROLE_USER' }];
+    this.selectedRoles = [this.roleOptions.find(role => role.code === 'ROLE_USER') ||
+      { name: 'General User', code: 'ROLE_USER' }];
   }
 
   isFormValid(): boolean {
@@ -330,8 +319,8 @@ export class UserManagementComponent implements OnInit {
       this.emailControl.valid &&
       this.cellNumberControl.valid &&
       this.idNumberControl.valid &&
-      this.titleControl.valid &&
-      this.genderControl.valid &&
+      this.titleControl.valid && this.titleOptions.some(option => option.value === this.titleControl.value) &&
+      this.genderControl.valid && this.genderOptions.some(option => option.value === this.genderControl.value) &&
       this.selectedRoles?.length > 0;
   }
 
@@ -351,22 +340,15 @@ export class UserManagementComponent implements OnInit {
   }
 
   filterByRoles() {
-    if (this.selectedFilterRoles && this.selectedFilterRoles.length > 0) {
-      const selectedRoleCodes = this.selectedFilterRoles.map(role => role.code);
-      this.dataList = this.originalDataList.filter((user: any) => {
-        return user.roles && user.roles.some((role: any) =>
-          selectedRoleCodes.includes(role.name)
-        );
-      });
-    } else {
-      // Reset to original data if no filter is selected
-      this.dataList = JSON.parse(JSON.stringify(this.originalDataList));
-    }
+    const selectedRoleCodes = new Set((this.selectedFilterRoles || []).map(role => role.code));
+    this.dataList = selectedRoleCodes.size
+      ? this.originalDataList.filter(user => (user.roles || []).some(role => selectedRoleCodes.has(role.name)))
+      : [...this.originalDataList];
   }
 
   clearRoleFilter() {
     this.selectedFilterRoles = [];
-    this.dataList = JSON.parse(JSON.stringify(this.originalDataList));
+    this.filterByRoles();
   }
 
 }

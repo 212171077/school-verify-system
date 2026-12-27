@@ -43,7 +43,7 @@ public class UserRoleService {
   }
 
   public List<UserRole> findByRole(Role role) {
-    return repository.findByRole(role);
+    return repository.findAssignableByRole(role);
   }
 
   public Page<UserRole> findAllUserRole(Pageable p) {
