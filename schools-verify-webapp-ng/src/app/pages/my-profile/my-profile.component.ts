@@ -53,9 +53,9 @@ export class MyProfileComponent implements OnInit {
   displayLoginDetails = false;
   uploadProgress = 0;
   displayProfileDetails: boolean = false;
+  savingProfile = false;
+  savingPassword = false;
 
-  updateRequest: any;
-  loginDetailsRequest: any;
   titleOptions: any[] = [];
   filteredTitleOptions: any[] = [];
   genderOptions: any[] = [];
@@ -85,8 +85,8 @@ export class MyProfileComponent implements OnInit {
     Validators.pattern('^[0-9]{10}$')
   ]);
 
-  titleControl = new FormControl('', Validators.required);
-  genderControl = new FormControl('', Validators.required);
+  titleControl = new FormControl<string | null>(null, Validators.required);
+  genderControl = new FormControl<string | null>(null, Validators.required);
   idNumberControl = new FormControl("", [Validators.required]);
 
   newPassControl = new FormControl('', [
@@ -110,14 +110,36 @@ export class MyProfileComponent implements OnInit {
     this.initDropdownOptionsData();
   }
 
-  updateLoginDetails() {
+  openPasswordDialog() {
+    this.resetPasswordFields();
+    this.displayLoginDetails = true;
+  }
 
-    console.log("Login Details Request: ", this.loginDetailsRequest);
+  private resetPasswordFields() {
+    this.oldPassControl.reset();
+    this.newPassControl.reset();
+    this.confirmPassControl.reset();
+  }
+
+  get canUpdatePassword(): boolean {
+    return !this.savingPassword && this.oldPassControl.valid &&
+      this.newPassControl.valid && this.confirmPassControl.valid && this.passwordsMatch;
+  }
+
+  updateLoginDetails() {
+    if (!this.canUpdatePassword) return;
+    this.savingPassword = true;
+    const request = {
+      userId: this.schoolsVerifyService.getUserId(),
+      oldPassword: this.oldPassControl.value,
+      newPassword: this.newPassControl.value,
+      confirmPassword: this.confirmPassControl.value
+    };
 
     this.schoolsVerifyService
       .userGenericPost(
         "/update_password",
-        this.loginDetailsRequest
+        request
       )
       .subscribe(
         (response) => {
@@ -127,9 +149,12 @@ export class MyProfileComponent implements OnInit {
             summary: "Success",
             detail: "Your login details have been updated",
           })
+          this.savingPassword = false;
+          this.resetPasswordFields();
           this.displayLoginDetails = false;
         },
         (error) => {
+          this.savingPassword = false;
           console.error("Error: ", error);
           let errorMssg = error.error.message;
           if (errorMssg == null || errorMssg == undefined) {
@@ -146,20 +171,37 @@ export class MyProfileComponent implements OnInit {
       );
   }
 
-  saveData() {
+  openProfileDialog() {
+    if (this.loading || !this.user) return;
+    this.populateProfileForm();
+    this.displayProfileDetails = true;
+  }
 
+  private populateProfileForm() {
+    const user = this.user;
+    this.nameControl.reset(user.name);
+    this.surnameControl.reset(user.surname);
+    this.emailControl.reset(user.email);
+    this.idNumberControl.reset(user.rsaId || '');
+    this.cellNumberControl.reset(user.cellNumber?.replace(/\s+/g, '') || '');
+    this.titleControl.reset(user.title || null);
+    this.genderControl.reset(user.gender || null);
+  }
+
+  saveData() {
+    if (!this.isFormValid() || this.savingProfile) return;
     const request = {
-      id: this.updateRequest.id,
-      name: this.updateRequest.name,
-      surname: this.updateRequest.surname,
-      email: this.updateRequest.email,
-      idNumber: this.updateRequest.idNumber,
-      cellNumber: this.updateRequest.cellNumber,
-      gender: { option: this.updateRequest.gender.value },
-      title: { option: this.updateRequest.title.value },
-      roles: this.user.roles.map(role => role.name)
+      id: this.user.id,
+      name: this.nameControl.value,
+      surname: this.surnameControl.value,
+      email: this.emailControl.value,
+      idNumber: this.idNumberControl.value,
+      cellNumber: this.cellNumberControl.value,
+      gender: { option: this.genderControl.value },
+      title: { option: this.titleControl.value },
+      roles: (this.user.roles || []).map(role => role.name)
     };
-    console.log("Update Request: ", request);
+    this.savingProfile = true;
 
     this.schoolsVerifyService
       .updateUserData(
@@ -174,10 +216,12 @@ export class MyProfileComponent implements OnInit {
             detail: "Your user details have been updated",
           })
           this.schoolsVerifyService.notifyUserUpdated();
+          this.savingProfile = false;
           this.displayProfileDetails = false;
           this.loadData();
         },
         (error) => {
+          this.savingProfile = false;
           console.error("Error: ", error);
           let errorMssg = error.error.message;
           if (errorMssg == null || errorMssg == undefined) {
@@ -196,12 +240,7 @@ export class MyProfileComponent implements OnInit {
 
   loadData() {
 
-    this.loginDetailsRequest = {
-      userId: this.schoolsVerifyService.getUserId(),
-      oldPassword: this.oldPassControl.value,
-      newPassword: this.newPassControl.value,
-      confirmPassword: this.confirmPassControl.value
-    }
+    this.loading = true;
 
     this.schoolsVerifyService
       .userGenericGet("/find_user_details_by_id/" + this.schoolsVerifyService.getUserId())
@@ -210,22 +249,13 @@ export class MyProfileComponent implements OnInit {
           this.user = response;
           this.loading = false;
 
-          this.updateRequest = {
-            id: this.user.id,
-            name: this.user.name,
-            surname: this.user.surname,
-            email: this.user.email,
-            idNumber: this.user.rsaId,
-            cellNumber: this.user.cellNumber,
-            gender: this.genderOptions.find(opt => opt.value === this.user.gender) || null,
-            title: this.titleOptions.find(opt => opt.value === this.user.title) || null
-          };
+          this.populateProfileForm();
 
         },
         (error) => {
           this.loading = false;
           console.error("Fetch user details error:", error);
-          if (error.status === 402) {
+          if (error.status === 401 || error.status === 403) {
             this.router.navigate(["/access"]);
           } else {
             this.router.navigate(["/error"]);
@@ -288,6 +318,8 @@ export class MyProfileComponent implements OnInit {
               this.loadData();
             },
             (error) => {
+              this.uploadingImage = false;
+              this.uploadProgress = 0;
               console.error("Update profile image error:", error);
               this.messageService.add({
                 severity: 'error',
@@ -312,8 +344,8 @@ export class MyProfileComponent implements OnInit {
       this.emailControl.valid &&
       this.cellNumberControl.valid &&
       this.idNumberControl.valid &&
-      this.titleControl.valid &&
-      this.genderControl.valid;
+      this.titleControl.valid && this.titleOptions.some(option => option.value === this.titleControl.value) &&
+      this.genderControl.valid && this.genderOptions.some(option => option.value === this.genderControl.value);
   }
 
   get passwordsMatch(): boolean {

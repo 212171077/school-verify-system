@@ -2,6 +2,7 @@ package com.sibiya.c.security.services.impl;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.sibiya.c.model.entities.User;
+import com.sibiya.c.model.enums.UsersStatusEnum;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -26,19 +27,23 @@ public class UserDetailsImpl implements UserDetails {
 
   @Getter private boolean changePassword;
 
+  private final boolean enabled;
+
   public UserDetailsImpl(
       Long id,
       String username,
       String email,
       String password,
       Collection<? extends GrantedAuthority> authorities,
-      boolean changePassword) {
+      boolean changePassword,
+      boolean enabled) {
     this.id = id;
     this.username = username;
     this.email = email;
     this.password = password;
     this.authorities = authorities;
     this.changePassword = changePassword;
+    this.enabled = enabled;
   }
 
   public static UserDetailsImpl build(User user) {
@@ -52,7 +57,9 @@ public class UserDetailsImpl implements UserDetails {
         user.getEmail(),
         user.getPassword(),
         authorities,
-        (user.getChangePassword() != null && user.getChangePassword()));
+        (user.getChangePassword() != null && user.getChangePassword()),
+        // Legacy accounts predate the enabled field; explicit disable/inactive always wins.
+        !Boolean.FALSE.equals(user.getEnabled()) && user.getStatus() != UsersStatusEnum.IN_ACTIVE);
   }
 
   @Override
@@ -95,7 +102,7 @@ public class UserDetailsImpl implements UserDetails {
 
   @Override
   public boolean isEnabled() {
-    return true;
+    return enabled;
   }
 
   @Override

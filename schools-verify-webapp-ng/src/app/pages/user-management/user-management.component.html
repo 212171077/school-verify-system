@@ -153,8 +153,8 @@
 
 
                         <div class="field col-6">
-                            <label>Name <span class="required">*</span></label>
-                            <input [formControl]="nameControl" [(ngModel)]="updateRequest.name" pInputText
+                            <label for="user-name">Name <span class="required">*</span></label>
+                            <input id="user-name" [formControl]="nameControl" pInputText
                                 type="text" />
                             <div *ngIf="nameControl.invalid && nameControl.touched" class="text-danger">
                                 <small *ngIf="nameControl.errors?.required" class="error">
@@ -174,8 +174,8 @@
 
 
                         <div class="field col-6">
-                            <label>Surname <span class="required">*</span></label>
-                            <input [formControl]="surnameControl" [(ngModel)]="updateRequest.surname" pInputText
+                            <label for="user-surname">Surname <span class="required">*</span></label>
+                            <input id="user-surname" [formControl]="surnameControl" pInputText
                                 type="text" />
                             <div *ngIf="surnameControl.invalid && surnameControl.touched" class="text-danger">
                                 <small *ngIf="surnameControl.errors?.required" class="error">
@@ -195,11 +195,11 @@
 
 
                         <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                            <label>Title <span class="required">*</span></label>
-                            <p-autoComplete [formControl]="titleControl" [(ngModel)]="updateRequest.title"
+                            <label for="user-title">Title <span class="required">*</span></label>
+                            <p-autoComplete inputId="user-title" [formControl]="titleControl"
                                 [forceSelection]="true" [suggestions]="filteredTitleOptions"
                                 (completeMethod)="filterOptions($event, titleOptions, 'filteredTitleOptions')"
-                                field="label" [dropdown]="true">
+                                optionLabel="label" optionValue="value" [dropdown]="true">
                             </p-autoComplete>
                             <div *ngIf="titleControl.invalid && titleControl.touched" class="error">
                                 Please select the title.
@@ -207,11 +207,11 @@
                         </div>
 
                         <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                            <label>Gender <span class="required">*</span></label>
-                            <p-autoComplete [formControl]="genderControl" [(ngModel)]="updateRequest.gender"
+                            <label for="user-gender">Gender <span class="required">*</span></label>
+                            <p-autoComplete inputId="user-gender" [formControl]="genderControl"
                                 [forceSelection]="true" [suggestions]="filteredGenderOptions"
                                 (completeMethod)="filterOptions($event, genderOptions, 'filteredGenderOptions')"
-                                field="label" [dropdown]="true">
+                                optionLabel="label" optionValue="value" [dropdown]="true">
                             </p-autoComplete>
                             <div *ngIf="genderControl.invalid && genderControl.touched" class="error">
                                 Please select the gender.
@@ -220,8 +220,8 @@
 
 
                         <div class="field col-6">
-                            <label>ID Number <span class="required">*</span></label>
-                            <input [(ngModel)]="updateRequest.idNumber" [formControl]="idNumberControl" pInputText
+                            <label for="user-idNumber">ID Number <span class="required">*</span></label>
+                            <input id="user-idNumber" [formControl]="idNumberControl" pInputText
                                 type="text" />
                             <div *ngIf="idNumberControl.invalid && idNumberControl.touched" class="text-danger">
                                 <small *ngIf="idNumberControl.errors?.required" class="error">
@@ -232,8 +232,8 @@
 
 
                         <div class="field col-6">
-                            <label>Email <span class="required">*</span></label>
-                            <input [(ngModel)]="updateRequest.email" [formControl]="emailControl" pInputText
+                            <label for="user-email">Email <span class="required">*</span></label>
+                            <input id="user-email" [formControl]="emailControl" pInputText
                                 type="email" />
                             <div *ngIf="emailControl.invalid && emailControl.touched" class="text-danger">
                                 <small *ngIf="emailControl.errors?.required" class="error">
@@ -246,8 +246,8 @@
                         </div>
 
                         <div class="field col-6">
-                            <label>Cell Number <span class="required">*</span></label>
-                            <input [formControl]="cellNumberControl" [(ngModel)]="updateRequest.cellNumber" pInputText
+                            <label for="user-cellNumber">Cell Number <span class="required">*</span></label>
+                            <input id="user-cellNumber" [formControl]="cellNumberControl" pInputText
                                 type="text" />
                             <div *ngIf="cellNumberControl.invalid && cellNumberControl.touched" class="text-danger">
                                 <small *ngIf="cellNumberControl.errors?.required" class="error">
@@ -260,8 +260,8 @@
                         </div>
 
                         <div class="field col-6">
-                            <label>User roles <span class="required">*</span></label>
-                            <p-multiSelect [options]="roleOptions" [(ngModel)]="selectedRoles"
+                            <label for="user-roles">User roles <span class="required">*</span></label>
+                            <p-multiSelect [options]="roleOptions" [(ngModel)]="selectedRoles" dataKey="code" inputId="user-roles"
                                 placeholder="Select user role(s)" optionLabel="name" display="chip"
                                 [maxSelectedLabels]="50" styleClass="w-full md:w-100" required
                                 #rolesMulti="ngModel"></p-multiSelect>
@@ -284,7 +284,7 @@
                         <p-toast></p-toast>
                         <button style="margin-left: 15px;margin-top: 10px;" pButton pRipple label="Submit"
                             icon="pi pi-save" (click)="saveData()" class="p-button-success mr-2 mb-2"
-                            [disabled]="!isFormValid()"></button>
+                            [disabled]="!isFormValid() || saving"></button>
                         <p-confirmpopup key="confirm2"></p-confirmpopup>
                         <button style="margin-left: 15px;margin-top: 10px;" pButton pRipple label="Clear"
                             icon="pi pi-times" (click)="clearData()" class="p-button-primary mr-2 mb-2"></button>
@@ -311,7 +311,7 @@
                             <button pButton label="Clear" class="p-button-outlined" icon="pi pi-filter-slash"
                                 (click)="clear(dt1)"></button>
 
-                            <p-multiSelect [options]="roleOptions" [(ngModel)]="selectedFilterRoles"
+                            <p-multiSelect [options]="roleOptions" [(ngModel)]="selectedFilterRoles" dataKey="code" ariaLabel="Filter by roles" data-testid="role-filter"
                                 placeholder="Filter by role(s)" optionLabel="name" display="chip"
                                 [maxSelectedLabels]="5" styleClass="ml-2" (onChange)="filterByRoles()">
                             </p-multiSelect>
@@ -401,15 +401,15 @@
                         </td>
 
                         <td class="text-center" style="min-width: 8rem;">
-                            <button pTooltip="View user details" type="button" pButton pRipple icon="pi pi-eye"
+                            <button pTooltip="View user details" type="button" pButton pRipple icon="pi pi-eye" aria-label="View user details"
                                 (click)="showUserDetailsDialog(data)" style="margin-inline-end: 0.30rem;"
                                 class="p-button-info mr-2 mb-2"></button>
                             <p-toast></p-toast>
-                            <button type="button" pButton pRipple icon="pi pi-database" (click)="updateData(data)"
+                            <button type="button" pButton pRipple icon="pi pi-database" aria-label="Edit user" (click)="updateData(data)"
                                 style="margin-inline-end: 0.30rem;" class="p-button-success mr-2 mb-2"></button>
                             <p-confirmpopup key="confirm2"></p-confirmpopup>
 
-                            <button type="button" pButton pRipple icon="pi pi-trash" (click)="deleteData($event, data)"
+                            <button type="button" pButton pRipple icon="pi pi-trash" aria-label="Delete user" (click)="deleteData($event, data)"
                                 style="margin-inline-start: 0.30rem;" class="p-button-danger mr-2 mb-2"></button>
                         </td>
                     </tr>

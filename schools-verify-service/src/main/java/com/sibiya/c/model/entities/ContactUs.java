@@ -44,6 +44,6 @@ public class ContactUs implements IDataEntity {
   @Column(name = "phone_number")
   private String phoneNumber;
 
-  @Column(name = "message")
+  @Column(name = "message", length = 500)
   private String message;
 }

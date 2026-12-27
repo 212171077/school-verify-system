@@ -58,8 +58,9 @@ public class TaskService {
 
   public List<TaskResponse> findUserTasks(Long id) {
     List<TaskResponse> list = new ArrayList<>();
-    List<Task> tasks =
-        findByUserAndDeletedAndCompleted(userRepository.findByIdAndDeleted(id, false));
+    User user = userRepository.findByIdAndDeleted(id, false);
+    if (user == null) return list;
+    List<Task> tasks = findByUserAndDeletedAndCompleted(user);
     for (Task task : tasks) {
       TaskResponse response = new TaskResponse();
       BeanUtils.copyProperties(task, response);
@@ -85,6 +86,7 @@ public class TaskService {
     }
   }
 
+  @CacheEvict(value = "tasks", allEntries = true)
   public void completeTask(@NotNull Long taskId) {
     Task task = findById(taskId);
     if (task != null) {

@@ -2,18 +2,14 @@ package com.sibiya.c.service;
 
 import com.sibiya.c.exeption.UserNotException;
 import com.sibiya.c.model.dto.MessageResponse;
-import com.sibiya.c.model.entities.Role;
-import com.sibiya.c.model.entities.User;
 import com.sibiya.c.payload.entities.ForgotPasswordRequest;
 import com.sibiya.c.payload.entities.LoginRequest;
 import com.sibiya.c.payload.entities.LoginResponse;
 import com.sibiya.c.security.jwt.JwtUtils;
+import com.sibiya.c.security.AccountAccess;
 import com.sibiya.c.security.services.impl.UserDetailsImpl;
 import com.sibiya.c.utils.ConstantUtil;
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
@@ -32,7 +28,7 @@ public class AuthService {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(AuthService.class);
   private AuthenticationManager authenticationManager;
-  private UserService userService;
+  private AccountAccess accountAccess;
   private JwtUtils jwtUtils;
   private UserControllerService userControllerService;
   private MenuService menuService;
@@ -63,7 +59,7 @@ public class AuthService {
               userDetails.isChangePassword(),
               menuService.getMenuOptions(roles)));
     } catch (Exception e) {
-      LOGGER.error("Error: ", e);
+      LOGGER.debug("Authentication rejected: {}", e.getClass().getSimpleName());
       throw e;
     }
   }
@@ -87,35 +83,24 @@ public class AuthService {
     }
   }
 
+  // Refresh only an existing authenticated session; do not mint tokens for a supplied account.
   public ResponseEntity<?> refreshExpiredToken(String email) {
-    try {
-
-      LOGGER.info("Refresh token expiry time, Email: {}", email);
-
-      User user = userService.findByEmailAndDeleted(email, false);
-
-      if (user == null) {
-        throw new UserNotException("User not found");
-      }
-
-      Set<String> roles = new HashSet<>();
-      for (Role role : user.getRoles()) {
-        roles.add(role.getCode());
-      }
-
-      return ResponseEntity.ok(
-          new LoginResponse(
-              jwtUtils.refreshJwtExpiryTime(user),
-              user.getId(),
-              user.getUsername(),
-              user.getEmail(),
-              new ArrayList<>(roles),
-              user.getChangePassword(),
-              menuService.getMenuOptions(new ArrayList<>(roles))));
-
-    } catch (Exception e) {
-      LOGGER.error("Error: ", e);
-      return ResponseEntity.badRequest().body(new MessageResponse(false, e.getMessage(), null));
+    if (!accountAccess.isOwnEmail(email)) {
+      return ResponseEntity.status(403)
+          .body(new MessageResponse(false, "Account access denied", null));
     }
+    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    UserDetailsImpl user = (UserDetailsImpl) authentication.getPrincipal();
+    List<String> roles = user.getAuthorities().stream()
+        .map(GrantedAuthority::getAuthority)
+        .collect(Collectors.toList());
+    return ResponseEntity.ok(new LoginResponse(
+        jwtUtils.generateJwtToken(authentication),
+        user.getId(),
+        user.getUsername(),
+        user.getEmail(),
+        roles,
+        user.isChangePassword(),
+        menuService.getMenuOptions(roles)));
   }
 }

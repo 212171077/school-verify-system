@@ -12,6 +12,10 @@ public interface InstitutionRepository extends JpaRepository<Institution, Intege
 
   Institution findById(Long parseLong);
 
+  Institution findByUuidAndDeleted(String uuid, boolean deleted);
+
+  List<Institution> findByNatEmisIgnoreCaseAndDeleted(String natEmis, boolean deleted);
+
   List<Institution> findByOfficialInstitutionNameStartingWith(String description);
 
   long countByInstStatusEnum(InstStatusEnum instStatus);

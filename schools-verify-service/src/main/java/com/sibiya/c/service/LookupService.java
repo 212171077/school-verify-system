@@ -7,6 +7,13 @@ import com.sibiya.c.model.dto.MessageResponse;
 import com.sibiya.c.model.dto.SaveLookupDataRequest;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.Collections;
+import org.springframework.http.HttpStatus;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -25,8 +32,32 @@ import org.springframework.stereotype.Service;
 public class LookupService {
 
   @PersistenceContext private EntityManager entityManager;
+  // Read-only dropdown values used by the authenticated registration/profile forms.
+  private static final Set<String> SAFE_DROPDOWNS = Collections.unmodifiableSet(
+      new HashSet<>(Arrays.asList("AddrInit", "Addreessee", "Circuit", "DeptMunName",
+          "District", "ExDept", "ExamCentre", "Gender", "LocalMunName", "OwnerBuilding",
+          "OwnerLand", "PhasePED", "Province", "Region", "Sector", "Specialisation",
+          "SubPlace", "Suburb", "Title", "TownCity", "TownshipVillage", "TypeDoE", "Ward")));
+  private static final Set<String> MANAGED_LOOKUPS;
+  static {
+    Set<String> names = new HashSet<>(SAFE_DROPDOWNS);
+    names.add("AppConfig");
+    names.add("RejectReason");
+    MANAGED_LOOKUPS = Collections.unmodifiableSet(names);
+  }
+
+  public boolean isSafeDropdown(String name) {
+    return SAFE_DROPDOWNS.contains(name);
+  }
+
+  private void requireKnownLookup(String name) {
+    if (!MANAGED_LOOKUPS.contains(name)) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown lookup type");
+    }
+  }
 
   public List<DropDown> getDropDownByEntityName(String entityName, String selectedValue) {
+    requireKnownLookup(entityName);
     try {
       // Fully-qualified class name
       String basePackage = "com.sibiya.c.model.lookups.";
@@ -37,7 +68,8 @@ public class LookupService {
         throw new IllegalArgumentException("Entity does not implement IDataEntity");
       }
 
-      String queryStr = "SELECT e FROM " + entityName + " e";
+      String queryStr = "SELECT e FROM " + entityName + " e"
+          + ("RejectReason".equals(entityName) ? " WHERE e.deleted = false" : "");
       TypedQuery<?> query = entityManager.createQuery(queryStr, entityClass);
       List<?> resultList = query.getResultList();
 
@@ -66,6 +98,7 @@ public class LookupService {
   }
 
   public List<LookupDataResponse> getLookupData(String entityName) {
+    requireKnownLookup(entityName);
     try {
       // Fully-qualified class name
       String basePackage = "com.sibiya.c.model.lookups.";
@@ -76,7 +109,8 @@ public class LookupService {
         throw new IllegalArgumentException("Entity does not implement IDataEntity");
       }
 
-      String queryStr = "SELECT e FROM " + entityName + " e";
+      String queryStr = "SELECT e FROM " + entityName + " e"
+          + ("RejectReason".equals(entityName) ? " WHERE e.deleted = false" : "");
       TypedQuery<?> query = entityManager.createQuery(queryStr, entityClass);
       List<?> resultList = query.getResultList();
 
@@ -117,7 +151,10 @@ public class LookupService {
   }
 
   @Transactional
+  @CacheEvict(value = "reject_reason", allEntries = true)
   public ResponseEntity<?> deleteLookupData(String entityName, Long id) {
+    requireKnownLookup(entityName);
+    if (id == null || id <= 0) return ResponseEntity.badRequest().body("Invalid lookup ID");
     try {
       // Fully-qualified class name
       String basePackage = "com.sibiya.c.model.lookups.";
@@ -151,7 +188,15 @@ public class LookupService {
   }
 
   @Transactional
+  @CacheEvict(value = "reject_reason", allEntries = true)
   public ResponseEntity<?> saveLookupData(SaveLookupDataRequest request) {
+    requireKnownLookup(request.getEntityName());
+    if (request.getData() == null || request.getData().getDescription() == null
+        || request.getData().getDescription().trim().isEmpty() || request.getData().getCode() == null
+        || request.getData().getCode().trim().isEmpty()) {
+      return ResponseEntity.badRequest().body(MessageResponse.builder().success(false)
+          .message("Description and code are required").build());
+    }
     try {
       // TODO check if the lookup data already exists
 

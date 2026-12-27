@@ -106,8 +106,9 @@ export class HomeComponent {
   }
 
   findReportedInstitution() {
-    if (this.referenceNumber) {
-      this.schoolsVerifyService.findReportedInstitution(this.referenceNumber).subscribe(
+    const reference = this.referenceNumber?.trim();
+    if (reference) {
+      this.schoolsVerifyService.findReportedInstitution(reference).subscribe(
         response => {
           this.reportedIns = response;
           this.displayStatusReport = true;
@@ -116,8 +117,11 @@ export class HomeComponent {
         },
         error => {
           console.error('Error finding report status', error);
+          this.showErrorViaToast('We could not check the report status. Please try again.');
         }
       );
+    } else {
+      this.showErrorViaToast('Please enter a reference number.');
     }
   }
 

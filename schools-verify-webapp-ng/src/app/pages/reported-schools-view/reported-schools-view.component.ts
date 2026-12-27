@@ -61,6 +61,7 @@ export class ReportedSchoolsViewComponent implements OnInit{
     displayFeedbackDetails: boolean = false;
     selectedStatus: any;
     feedbackDetails: string = '';
+    submittingFeedback = false;
     displayInvestigationHistory: boolean = false;
     displayInvestigatorDetails: boolean = false;
     statusList: SelectItem[];
@@ -108,33 +109,33 @@ export class ReportedSchoolsViewComponent implements OnInit{
 
 
   submitFeedback() {
+    if (this.submittingFeedback) return;
 
     if (this.selectedStatus == undefined || this.selectedStatus == null) {
       this.messageService.add({
         key: "tst",
         severity: "warn",
-        summary: "Success",
+        summary: "Incomplete feedback",
         detail: "Please select status",
       });
     } else if (
-      this.feedbackDetails == undefined ||
-      this.feedbackDetails == null
+      !this.feedbackDetails?.trim()
     ) {
       this.messageService.add({
         key: "tst",
         severity: "warn",
-        summary: "Success",
+        summary: "Incomplete feedback",
         detail: "Please enter feedback details",
       });
     } else {
 
       const request = {
         reportedInstitutionId: this.selectedInst.id,
-        feedbackDetails: this.feedbackDetails,
+        feedbackDetails: this.feedbackDetails.trim(),
         status: this.selectedStatus.toString(),
       };
 
-      console.info("request: " + JSON.stringify(request));
+      this.submittingFeedback = true;
 
       this.schoolsVerifyService
         .schoolsVerifyGenericPost(
@@ -143,6 +144,7 @@ export class ReportedSchoolsViewComponent implements OnInit{
         )
         .subscribe(
           (response) => {
+            this.submittingFeedback = false;
             this.messageService.add({
               key: "tst",
               severity: "info",
@@ -153,6 +155,7 @@ export class ReportedSchoolsViewComponent implements OnInit{
             this.displayFeedbackDetails = false;
           },
           (error) => {
+            this.submittingFeedback = false;
             console.error("Error: ", error);
             if (error.status == 400) {
               this.messageService.add({

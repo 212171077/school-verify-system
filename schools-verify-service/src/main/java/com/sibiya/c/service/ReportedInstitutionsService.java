@@ -65,7 +65,7 @@ public class ReportedInstitutionsService {
     reportedInstitutions.setKnownAs(request.getInstKnownAs());
     reportedInstitutions.setLastUpdateDate(new Date());
     reportedInstitutions.setAddressLine1(request.getInstAddressLine1());
-    reportedInstitutions.setAddressLine2(request.getInstAddressLine2());
+    reportedInstitutions.setAddressLine2(request.getInstAddressLine2() == null ? "" : request.getInstAddressLine2());
     reportedInstitutions.setAddressLine3(request.getInstAddressLine3());
     reportedInstitutions.setAddressLine4(request.getInstSuburb());
     reportedInstitutions.setPostCode(request.getInstPostalCode());

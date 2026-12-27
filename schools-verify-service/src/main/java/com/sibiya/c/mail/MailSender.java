@@ -64,7 +64,15 @@ public class MailSender {
   }
 
   public void sendHtmlEmil(Mail mail) throws MailSenderException {
+    sendHtmlEmail(mail, true);
+  }
 
+  /** Send a one-time anonymous-report reference without persisting the recipient in mail logs. */
+  public void sendPrivateAcknowledgment(Mail mail) throws MailSenderException {
+    sendHtmlEmail(mail, false);
+  }
+
+  private void sendHtmlEmail(Mail mail, boolean auditRecipient) throws MailSenderException {
     logger.info("***************SEND HTML EMIL*****************");
     try {
       MimeMessage message = emailSender.createMimeMessage();
@@ -87,6 +95,7 @@ public class MailSender {
       }
 
       emailSender.send(message);
+      if (!auditRecipient) return;
       MailLog mailLog =
           new MailLog(
               mail.getFrom(),
@@ -98,6 +107,10 @@ public class MailSender {
               "");
       mailLogService.saveMailLog(mailLog);
     } catch (Exception e) {
+      if (!auditRecipient) {
+        logger.warn("Private acknowledgment delivery failed");
+        throw new MailSenderException("Unable to send private acknowledgment");
+      }
       try {
         MailLog mailLog =
             new MailLog(

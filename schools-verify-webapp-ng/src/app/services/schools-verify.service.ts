@@ -163,40 +163,40 @@ export class SchoolsVerifyService {
       creatorUserID: this.getUserId(),
       officialInstitutionName: data.officialInstitutionName,
       natEmis: data.natEmis,
-      dataYear: data.dataYear.value,
-      instStatus: data.instStatus.value,
-      sector: data.sector.value,
-      typeDoE: data.typeDoE.value,
-      phasePED: data.phasePED.value,
-      specialisation: data.specialisation.value,
+      dataYear: data.dataYear,
+      instStatus: data.instStatus,
+      sector: data.sector,
+      typeDoE: data.typeDoE,
+      phasePED: data.phasePED,
+      specialisation: data.specialisation,
       registrationDate: data.registrationDate,
       paypointNo: data.paypointNo,
       componentNo: data.componentNo,
       examNo: data.examNo,
-      ownerLand: data.ownerLand.value,
-      ownerBuilding: data.ownerBuilding.value,
-      exDept: data.exDept.value,
-      examCentre: data.examCentre.value,
-      province: data.province.value,
-      deptMunName: data.deptMunName.value,
-      localMunName: data.localMunName.value,
-      ward: data.ward.value,
-      subPlace: data.subPlace.value,
-      region: data.region.value,
-      district: data.district.value,
-      circuit: data.circuit.value,
+      ownerLand: data.ownerLand,
+      ownerBuilding: data.ownerBuilding,
+      exDept: data.exDept,
+      examCentre: data.examCentre,
+      province: data.province,
+      deptMunName: data.deptMunName,
+      localMunName: data.localMunName,
+      ward: data.ward,
+      subPlace: data.subPlace,
+      region: data.region,
+      district: data.district,
+      circuit: data.circuit,
       addressLine1: data.addressLine1,
       addressLine2: data.addressLine2,
       addressLine3: data?.addressLine3,
       postCode: data.postCode,
       addressLine4: data.addressLine4,
-      addrInit: data.addrInit.value,
-      addressee: data.addressee.value,
+      addrInit: data.addrInit,
+      addressee: data.addressee,
       townshipVillage: data.townshipVillage,
       townCity: data.townCity,
       postAddress: data.postAddress,
-      section: data.section.value,
-      noFeeSchool: data.noFeeSchool.value,
+      section: data.section,
+      noFeeSchool: data.noFeeSchool,
       sectionFunction: data.sectionFunction,
       quantile: data.quantile,
       nodalArea: data.nodalArea,
@@ -204,11 +204,11 @@ export class SchoolsVerifyService {
       telNum: data.telNum,
       learners: data.learners,
       educators: data.educators,
-      demarcationFrom: data.demarcationFrom?.value,
-      demarcationTo: data.demarcationTo?.value,
+      demarcationFrom: data.demarcationFrom,
+      demarcationTo: data.demarcationTo,
       oldNatEmis: data?.oldNatEmis,
       newNatEmis: data?.newNatEmis,
-      urbanRuralEnum: data.urbanRuralEnum.value,
+      urbanRuralEnum: data.urbanRuralEnum,
     };
 
     const url = `${this.hostName}/register_school`;
@@ -220,7 +220,7 @@ export class SchoolsVerifyService {
 
     return this.http.post(url, requestBody, { headers }).pipe(
       map(() => true),
-      catchError(() => throwError('Failed to send message'))
+      catchError(error => throwError(() => error))
     );
   }
 
@@ -254,7 +254,6 @@ export class SchoolsVerifyService {
       "Content-Type": "application/json",
       Authorization: "Bearer " + this.getToken(),
     });
-    console.log('userGenericGet headers:', headers);
     return this.http.get(this.userHostName + serviceName, {
       headers,
     });
@@ -266,7 +265,6 @@ export class SchoolsVerifyService {
       Authorization: "Bearer " + this.getToken(),
     });
 
-    console.log("Request Body: " + JSON.stringify(requestBody));
     return this.http.post(this.userHostName + serviceName, requestBody, {
       headers,
     });
@@ -289,7 +287,6 @@ export class SchoolsVerifyService {
       Authorization: "Bearer " + this.getToken(),
     });
 
-    console.log("Request Body: " + JSON.stringify(requestBody));
     return this.http.post(this.hostName + serviceName, requestBody, {
       headers,
     });

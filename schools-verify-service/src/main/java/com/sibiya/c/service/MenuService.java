@@ -373,12 +373,15 @@ public class MenuService {
               "pi pi-fw pi-volume-up",
               Collections.singletonList("/dashboard/pages/all-reported-schools"),
               null));
-      configItems.add(
-          new UserMenuItem(
-              "All Reported Incidents",
-              "pi pi-fw pi-exclamation-triangle",
-              Collections.singletonList("/dashboard/pages/all-reported-incidents"),
-              null));
+      // Incident reports are available only to administrators and investigators.
+      if (userRoles.contains(ROLE_ADMIN) || userRoles.contains(ROLE_INV)) {
+        configItems.add(
+            new UserMenuItem(
+                "All Reported Incidents",
+                "pi pi-fw pi-exclamation-triangle",
+                Collections.singletonList("/dashboard/pages/all-reported-incidents"),
+                null));
+      }
     }
     menu.add(new UserMenuItem("Configurations", COG_ICON, null, configItems));
 

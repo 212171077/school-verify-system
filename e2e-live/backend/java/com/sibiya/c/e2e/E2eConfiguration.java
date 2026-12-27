@@ -90,11 +90,19 @@ public class E2eConfiguration {
     User admin=user("admin","Admin","9001010000010","ROLE_ADMIN",roles,encoder,false);
     User supervisor=user("supervisor","Supervisor","9001010000020","ROLE_SPVS",roles,encoder,false);
     User investigator=user("investigator","Investigator","9001010000030","ROLE_INV",roles,encoder,false);
-    user("worker","Worker","9001010000040",null,roles,encoder,false);
+    User worker=user("worker","Worker","9001010000040",null,roles,encoder,false);
     user("reset-desktop","ResetDesktop","9001010000050",null,roles,encoder,false);
     user("reset-mobile","ResetMobile","9001010000060",null,roles,encoder,false);
     user("first-desktop","FirstDesktop","9001010000070",null,roles,encoder,true);
     user("first-mobile","FirstMobile","9001010000080",null,roles,encoder,true);
+    User disabled=user("disabled","Disabled","9001010000330",null,roles,encoder,false); disabled.setEnabled(false);
+    user("profile-desktop","ProfileDesktop","9001010000310",null,roles,encoder,false);
+    user("profile-mobile","ProfileMobile","9001010000320",null,roles,encoder,false);
+    // Deleted staff retain roles but must never win the lowest-workload assignment.
+    User deletedSupervisor=user("deleted-supervisor","DeletedSupervisor","9001010000340","ROLE_SPVS",roles,encoder,false);
+    deletedSupervisor.setDeleted(true);
+    User deletedInvestigator=user("deleted-investigator","DeletedInvestigator","9001010000350","ROLE_INV",roles,encoder,false);
+    deletedInvestigator.setDeleted(true);
     school("E2e Seed School","e2e-seed-school",ApprovalStatusEnum.APPROVED,admin,supervisor);
     for (String project:Arrays.asList("desktop","mobile")) {
       Institution pending=school("E2e Pending "+project,"e2e-pending-"+project,ApprovalStatusEnum.PENDING_APPROVAL,admin,supervisor);
@@ -113,6 +121,19 @@ public class E2eConfiguration {
       incident.setReporterEmail("incident-"+project+"@example.invalid"); incident.setReporterCellNumber("0710000000");
       incident.setLocation("Test Campus"); incident.setDescription("Synthetic incident"); incident.setDate("2026-01-01");
       incident.setTime("10:00"); incident.setInvestigator(investigator); incident.setCreateDate(now); incident.setLastUpdateDate(now); em.persist(incident);
+      // Foreign ownership fixtures deliberately use a non-investigator account so that adding
+      // these records never changes the real investigator role assignment / load balancer.
+      ReportedInstitutions foreignReport=new ReportedInstitutions();
+      foreignReport.setInstitutionName("Foreign report "+project); foreignReport.setRefNumber("FOREIGN-"+project);
+      foreignReport.setKnownAs("Test School"); foreignReport.setStatus(ReportedInstitutionsStatus.SUBMITTED);
+      foreignReport.setAddressLine1("10 Test Road"); foreignReport.setAddressLine2("Test Campus");
+      foreignReport.setTownCityLookup((TownCity)lookups.get(TownCity.class)); foreignReport.setInvestigator(worker);
+      foreignReport.setCreateDate(now); foreignReport.setLastUpdateDate(now); foreignReport.setDeleted(false); em.persist(foreignReport);
+      ReportedIncidents foreignIncident=new ReportedIncidents();
+      foreignIncident.setType("Foreign incident "+project); foreignIncident.setRefNumber("FOREIGN-INC-"+project);
+      foreignIncident.setStatus(ReportedInstitutionsStatus.SUBMITTED); foreignIncident.setDate("2026-01-01");
+      foreignIncident.setTime("10:00"); foreignIncident.setLocation("Test Campus"); foreignIncident.setDescription("Foreign ownership");
+      foreignIncident.setInvestigator(worker); foreignIncident.setCreateDate(now); foreignIncident.setLastUpdateDate(now); em.persist(foreignIncident);
     }
     config("DISPLAY_DEFAULT_IMAGES","true"); config("DEFAULT_TASK_IMAGE","assets/images/institution.png");
     config("IMAGES_URL","assets/images/"); config("CONTACT_US","support@example.invalid");

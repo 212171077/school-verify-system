@@ -58,3 +58,29 @@ All of these regression tests are normal passing assertions, not expected failur
 The web app uses Angular 20 LTS, PrimeNG 20, and the Angular application builder. The build and test images use Node 22; local Node must satisfy `package.json`'s engines range. Run `npm ci` (without `--force`) and `npm audit` in `schools-verify-webapp-ng` before testing. `npm audit --omit=dev` checks the application dependency subset; the full audit also covers development, build and test tooling.
 
 The scoped npm overrides bridge published security fixes not yet picked up by Angular 20's pinned build/CLI packages (Vite, Semver, Beasties, Pacote) and their vulnerable Tar/WebSocket dependencies. Re-evaluate them when upgrading Angular; do not blindly run `npm audit fix --force`. No backend or Flutter dependency changes are included in this web audit remediation.
+
+## Pre-merge coverage expansion
+
+The suites now collect **92 mock browser executions** (46 scenarios × two Chromium projects) and **134 live executions** (67 scenarios × two projects), with no expected-failure annotations. This is scenario coverage, not a measured source-line or branch-coverage percentage.
+
+- Account authorization: own-account token refresh, issuer/audience/expiry/invalid token checks, disabled/deleted accounts, forced password-change gate, cross-account denial, profile/address/image updates, old/mismatched passwords and duplicate email checks. A signed initial-password token cannot access protected routes until the forced change is completed. Password-change notifications omit the new password.
+- Role permissions: mock login returns role-specific identities/menu/permissions; the real stack verifies worker, supervisor, investigator and admin access to read-only form dropdowns, school verification and admin-only lookup writes. Supervisor rejection reasons are readable by supervisors but lookup mutations remain admin-only. School/task and assigned-investigation actions validate the actor, ownership and task association; deleted, disabled or inactive staff cannot receive new assignments.
+- Full school lifecycle: ordinary users complete all five Angular form steps; supervisors open actual tasks, approve or reject with reasons, and receive/trigger captured emails. Tests verify database state and public accreditation visibility. Duplicate existing NATEMIS registration, denied actor/task mismatch, rejected school deletion and invalid lookup requests are covered.
+- Real investigator UI: assigned school/incident reports, details, feedback, status transitions, history and closure, including denial of writes to records assigned elsewhere.
+- User management and My Profile: role-based filtering and clear, create/edit/delete via browser, role updates, personal information, normal password change and profile photo.
+- Public workflow edges: invalid/empty search/reference feedback, full reporting wizard with validation, incomplete requests, anonymous incident image and private acknowledgment, contact submission and emails, welcome data/statistics, and all 25 lookup screens exercising database CRUD.
+
+Run a focused set of the new live regressions:
+
+```bash
+./run-e2e-live-tests.sh --headless 11-account-security 25-public-edges 31-school-permissions 32-school-ui 41-profile-ui
+```
+
+### Deployment checks
+
+- Review historic school records with missing or non-final approval status. Public accreditation now returns only approved/accredited statuses (APPROVED, PROVISIONAL_APPROVED, ACTIVE and IN_ACTIVE); pending, rejected and null-status records are not represented as verified. The authorized All Schools view uses a separate protected full-record endpoint. Do not mass-set statuses without verifying historical accreditation.
+- Older refreshed JWTs that used the incorrect issuer will require sign-in again. Changing the account email also requires re-authentication because it is the token subject. Authentication uses the School Verify issuer and signed user identifier.
+- Contact messages can now use the full 500-character validated limit; ensure the deployed `contact_us.message` column is at least VARCHAR(500). The repository uses Hibernate schema update; back up and verify the schema before rollout.
+- Email addresses on new anonymous incident reports are used only to deliver the reference and are omitted from application records/mail logs. Historical anonymous contact fields are redacted from API responses; separately review historic retention if required.
+- Existing duplicate NATEMIS and email checks reject sequential duplicates. A unique database constraint/migration would be needed to guarantee uniqueness across concurrent application instances and requires review of existing data before adding it.
+- Desktop and mobile **Chromium emulation** are covered; Safari, Firefox, native Flutter and performance/load/penetration testing are separate. The existing GitHub Actions billing restriction is independent of local test results.

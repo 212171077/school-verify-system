@@ -16,15 +16,15 @@
                     </div>
 
                     <div class="field col-12">
-                        <label>Old Password <span class="required">*</span></label>
-                        <input [formControl]="oldPassControl" [(ngModel)]="loginDetailsRequest.oldPassword" pInputText
+                        <label for="profile-oldPass">Old Password <span class="required">*</span></label>
+                        <input id="profile-oldPass" [formControl]="oldPassControl" pInputText
                             type="password" />
 
                     </div>
 
                     <div class="field col-12">
-                        <label>New Password <span class="required">*</span></label>
-                        <input [formControl]="newPassControl" [(ngModel)]="loginDetailsRequest.newPassword" pInputText
+                        <label for="profile-newPass">New Password <span class="required">*</span></label>
+                        <input id="profile-newPass" [formControl]="newPassControl" pInputText
                             type="password" />
                         <div *ngIf="newPassControl.invalid && newPassControl.touched" class="text-danger">
                             <small *ngIf="newPassControl.errors?.required" class="error">
@@ -38,8 +38,8 @@
                     </div>
 
                     <div class="field col-12">
-                        <label>Confirm Password <span class="required">*</span></label>
-                        <input [formControl]="confirmPassControl" [(ngModel)]="loginDetailsRequest.confirmPassword"
+                        <label for="profile-confirmPass">Confirm Password <span class="required">*</span></label>
+                        <input id="profile-confirmPass" [formControl]="confirmPassControl"
                             pInputText type="password" />
                         <div *ngIf="confirmPassControl.touched && !passwordsMatch" class="text-danger">
                             <small class="error">Passwords do not match.</small>
@@ -52,7 +52,7 @@
         </div>
     </div>
     <ng-template pTemplate="footer">
-        <button pButton icon="pi pi-check" (click)="updateLoginDetails()" label="Submit" class="p-button"></button>
+        <button pButton icon="pi pi-check" (click)="updateLoginDetails()" [disabled]="!canUpdatePassword" label="Submit" class="p-button"></button>
     </ng-template>
 </p-dialog>
 
@@ -64,8 +64,8 @@
                 <div class="p-formgrid grid col-12">
 
                     <div class="field col-6">
-                        <label>Name <span class="required">*</span></label>
-                        <input [formControl]="nameControl" [(ngModel)]="updateRequest.name" pInputText type="text" />
+                        <label for="profile-name">Name <span class="required">*</span></label>
+                        <input id="profile-name" [formControl]="nameControl" pInputText type="text" />
                         <div *ngIf="nameControl.invalid && nameControl.touched" class="text-danger">
                             <small *ngIf="nameControl.errors?.required" class="error">
                                 Please enter your name.
@@ -84,8 +84,8 @@
 
 
                     <div class="field col-6">
-                        <label>Surname <span class="required">*</span></label>
-                        <input [formControl]="surnameControl" [(ngModel)]="updateRequest.surname" pInputText
+                        <label for="profile-surname">Surname <span class="required">*</span></label>
+                        <input id="profile-surname" [formControl]="surnameControl" pInputText
                             type="text" />
                         <div *ngIf="surnameControl.invalid && surnameControl.touched" class="text-danger">
                             <small *ngIf="surnameControl.errors?.required" class="error">
@@ -105,10 +105,10 @@
 
 
                     <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                        <label>Title <span class="required">*</span></label>
-                        <p-autoComplete [formControl]="titleControl" [(ngModel)]="updateRequest.title"
+                        <label for="profile-title">Title <span class="required">*</span></label>
+                        <p-autoComplete inputId="profile-title" [formControl]="titleControl"
                             [forceSelection]="true" [suggestions]="filteredTitleOptions"
-                            (completeMethod)="filterOptions($event, titleOptions, 'filteredTitleOptions')" field="label"
+                            (completeMethod)="filterOptions($event, titleOptions, 'filteredTitleOptions')" optionLabel="label" optionValue="value"
                             [dropdown]="true">
                         </p-autoComplete>
                         <div *ngIf="titleControl.invalid && titleControl.touched" class="error">
@@ -117,11 +117,11 @@
                     </div>
 
                     <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                        <label>Gender <span class="required">*</span></label>
-                        <p-autoComplete [formControl]="genderControl" [(ngModel)]="updateRequest.gender"
+                        <label for="profile-gender">Gender <span class="required">*</span></label>
+                        <p-autoComplete inputId="profile-gender" [formControl]="genderControl"
                             [forceSelection]="true" [suggestions]="filteredGenderOptions"
                             (completeMethod)="filterOptions($event, genderOptions, 'filteredGenderOptions')"
-                            field="label" [dropdown]="true">
+                            optionLabel="label" optionValue="value" [dropdown]="true">
                         </p-autoComplete>
                         <div *ngIf="genderControl.invalid && genderControl.touched" class="error">
                             Please select the gender.
@@ -130,8 +130,8 @@
 
 
                     <div class="field col-6">
-                        <label>ID Number <span class="required">*</span></label>
-                        <input [(ngModel)]="updateRequest.idNumber" [formControl]="idNumberControl" pInputText
+                        <label for="profile-idNumber">ID Number <span class="required">*</span></label>
+                        <input id="profile-idNumber" [formControl]="idNumberControl" pInputText
                             type="text" />
                         <div *ngIf="idNumberControl.invalid && idNumberControl.touched" class="text-danger">
                             <small *ngIf="idNumberControl.errors?.required" class="error">
@@ -142,8 +142,8 @@
 
 
                     <div class="field col-6">
-                        <label>Email <span class="required">*</span></label>
-                        <input [(ngModel)]="updateRequest.email" [formControl]="emailControl" pInputText type="email" />
+                        <label for="profile-email">Email <span class="required">*</span></label>
+                        <input id="profile-email" [formControl]="emailControl" pInputText type="email" />
                         <div *ngIf="emailControl.invalid && emailControl.touched" class="text-danger">
                             <small *ngIf="emailControl.errors?.required" class="error">
                                 Please enter email.
@@ -155,8 +155,8 @@
                     </div>
 
                     <div class="field col-6">
-                        <label>Cell Number <span class="required">*</span></label>
-                        <input [formControl]="cellNumberControl" [(ngModel)]="updateRequest.cellNumber" pInputText
+                        <label for="profile-cellNumber">Cell Number <span class="required">*</span></label>
+                        <input id="profile-cellNumber" [formControl]="cellNumberControl" pInputText
                             type="text" />
                         <div *ngIf="cellNumberControl.invalid && cellNumberControl.touched" class="text-danger">
                             <small *ngIf="cellNumberControl.errors?.required" class="error">
@@ -179,7 +179,7 @@
         </div>
     </div>
     <ng-template pTemplate="footer">
-        <button pButton icon="pi pi-check" (click)="saveData()" label="Submit" class="p-button"></button>
+        <button pButton icon="pi pi-check" (click)="saveData()" [disabled]="!isFormValid() || savingProfile" label="Submit" class="p-button"></button>
     </ng-template>
 </p-dialog>
 
@@ -217,7 +217,7 @@
 
 
                         <button pButton pRipple type="button" class="p-button mr-2 mb-2" style="margin-left: auto;"
-                            pTooltip="Edit Profile" (click)="displayProfileDetails=true"> Update</button>
+                            pTooltip="Edit Profile" (click)="openProfileDialog()" aria-label="Edit profile"> Update</button>
 
                     </div>
                 </ng-template>
@@ -348,7 +348,7 @@
 
 
                         <button pButton pRipple type="button" class="p-button mr-2 mb-2" style="margin-left: auto;"
-                            pTooltip="Edit login details" (click)="displayLoginDetails=true"> Update</button>
+                            pTooltip="Edit login details" (click)="openPasswordDialog()" aria-label="Edit login details"> Update</button>
 
                     </div>
                 </ng-template>

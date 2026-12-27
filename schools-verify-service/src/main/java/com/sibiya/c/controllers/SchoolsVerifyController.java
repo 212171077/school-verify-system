@@ -8,6 +8,7 @@ import javax.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.access.method.P;
 import org.springframework.web.bind.annotation.*;
 
 @CrossOrigin(origins = "*", maxAge = 3600)
@@ -22,6 +23,12 @@ public class SchoolsVerifyController {
 
   @GetMapping("/find_accredited_institutions")
   public ResponseEntity<Object> findAllInstitutions() {
+    return schoolVerifyService.findAccreditedInstitutions();
+  }
+
+  @GetMapping("/find_all_institutions")
+  @PreAuthorize("hasAnyRole('ADMIN','INV','SPVS')")
+  public ResponseEntity<Object> findAllInstitutionRecords() {
     return schoolVerifyService.findAllInstitutions();
   }
 
@@ -52,8 +59,8 @@ public class SchoolsVerifyController {
   }
 
   @GetMapping("/get_drop_down_options")
-  @PreAuthorize("hasRole('ADMIN')")
-  public List<DropDown> getDropDownOption(DropDownOptionsRequest request) {
+  @PreAuthorize("hasRole('ADMIN') or (hasRole('USER') and @lookupService.isSafeDropdown(#request.description))")
+  public List<DropDown> getDropDownOption(@P("request") DropDownOptionsRequest request) {
     return lookupService.getDropDownByEntityName(
         request.getDescription(), request.getSelectedValue());
   }
@@ -65,15 +72,15 @@ public class SchoolsVerifyController {
   }
 
   @PostMapping("/register_school")
-  @PreAuthorize("hasRole('ADMIN') or hasRole('INV') or hasRole('SPVS') or hasRole('USER')")
+  @PreAuthorize("hasAnyRole('ADMIN','INV','SPVS','USER') and @accountAccess.isSelf(#request.creatorUserID)")
   public ResponseEntity<MessageResponse> registerSchool(
-      @Valid @RequestBody RegisterInstitutionRequest request) {
+      @P("request") @Valid @RequestBody RegisterInstitutionRequest request) {
     return schoolVerifyService.registerSchool(request);
   }
 
-  @PreAuthorize("hasRole('USER')")
+  @PreAuthorize("hasAnyRole('ADMIN','USER') and @accountAccess.isSelfOrAdmin(#id)")
   @GetMapping("/find_tasks_by_user_id/{userId}")
-  public List<TaskResponse> findTasksByUserID(@PathVariable("userId") Long id) {
+  public List<TaskResponse> findTasksByUserID(@P("id") @PathVariable("userId") Long id) {
     return taskService.findUserTasks(id);
   }
 
@@ -83,15 +90,15 @@ public class SchoolsVerifyController {
     return schoolVerifyService.findInstitutionDetailsByUUId(uuid);
   }
 
-  @PreAuthorize("hasRole('ADMIN') or hasRole('INV') or hasRole('SPVS')")
+  @PreAuthorize("hasAnyRole('ADMIN','USER') and @accountAccess.isSelfOrAdmin(#id)")
   @GetMapping("/find_pending_institution/{userId}")
-  public ResponseEntity<Object> findPendingInstitution(@PathVariable("userId") String userId) {
-    return schoolVerifyService.findPendingInstitutions(userId);
+  public ResponseEntity<Object> findPendingInstitution(@P("id") @PathVariable("userId") Long id) {
+    return schoolVerifyService.findPendingInstitutions(String.valueOf(id));
   }
 
   @GetMapping("/get_lookup_data/{entityName}")
-  @PreAuthorize("hasRole('ADMIN')")
-  public List<LookupDataResponse> getDropDownOption(@PathVariable("entityName") String entityName) {
+  @PreAuthorize("hasRole('ADMIN') or (hasRole('SPVS') and #entityName == 'RejectReason')")
+  public List<LookupDataResponse> getDropDownOption(@P("entityName") @PathVariable("entityName") String entityName) {
     return lookupService.getLookupData(entityName);
   }
 
@@ -108,16 +115,16 @@ public class SchoolsVerifyController {
     return lookupService.saveLookupData(request);
   }
 
-  @PreAuthorize("hasRole('ADMIN') or hasRole('SPVS')")
+  @PreAuthorize("hasAnyRole('ADMIN','SPVS') and @accountAccess.isSelf(#request.userId)")
   @PostMapping("/approve_institution")
   public ResponseEntity<?> approveInstitution(
-      @Valid @RequestBody ApproveInstitutionRequest request) {
+      @P("request") @Valid @RequestBody ApproveInstitutionRequest request) {
     return schoolVerifyService.approveInstitution(request);
   }
 
-  @PreAuthorize("hasRole('ADMIN') or hasRole('SPVS')")
+  @PreAuthorize("hasAnyRole('ADMIN','SPVS') and @accountAccess.isSelf(#request.userId)")
   @PostMapping("/reject_institution")
-  public ResponseEntity<?> rejectInstitution(@Valid @RequestBody RejectInstitutionRequest request) {
+  public ResponseEntity<?> rejectInstitution(@P("request") @Valid @RequestBody RejectInstitutionRequest request) {
     return schoolVerifyService.rejectInstitution(request);
   }
 
@@ -127,10 +134,10 @@ public class SchoolsVerifyController {
     return schoolVerifyService.findAllReportedInstitutionDetails();
   }
 
-  @PreAuthorize("hasRole('ADMIN') or hasRole('SPVS') or hasRole('INV')")
+  @PreAuthorize("hasAnyRole('ADMIN','INV') and @accountAccess.isSelfOrAdmin(#id)")
   @GetMapping("/find_open_reported_institution/{userId}")
   public List<ReportedInstitutionDetails> findOpenReportedInstitution(
-      @PathVariable("userId") Long id) {
+      @P("id") @PathVariable("userId") Long id) {
     return schoolVerifyService.findByInvestigatorOpenInstitution(id);
   }
 
@@ -140,10 +147,10 @@ public class SchoolsVerifyController {
     return investigationService.saveInvestigation(request);
   }
 
-  @PreAuthorize("hasRole('ADMIN') or hasRole('INV') or hasRole('SPVS') or hasRole('USER')")
+  @PreAuthorize("hasAnyRole('ADMIN','INV') and @accountAccess.isSelfOrAdmin(#id)")
   @GetMapping("/find_my_open_incidents/{userId}")
   public List<ReportedIncidentsResponse> findMyOpenReportedIncidents(
-      @PathVariable("userId") Long id) {
+      @P("id") @PathVariable("userId") Long id) {
     return schoolVerifyService.findMyOpenReportedIncidents(id);
   }
 
@@ -167,7 +174,7 @@ public class SchoolsVerifyController {
   }
 
   @GetMapping("/get_dashboard_statistics")
-  @PreAuthorize("hasRole('ADMIN') or hasRole('INV') or hasRole('SPVS')")
+  @PreAuthorize("hasAnyRole('ADMIN','INV','SPVS','USER')")
   public DashboardStatisticsResponse getDashboardStatistics() {
     return schoolVerifyService.getDashboardStatistics();
   }

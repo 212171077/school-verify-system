@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.access.method.P;
 import org.springframework.web.bind.annotation.*;
 
 @AllArgsConstructor
@@ -19,8 +20,8 @@ public class UserController {
   private UserControllerService userControllerService;
 
   @GetMapping("/find_user_details_by_id/{id}")
-  @PreAuthorize("hasRole('USER')")
-  public ResponseEntity<?> findUserDetailsByID(@PathVariable("id") Long id) {
+  @PreAuthorize("hasRole('ADMIN') or (hasRole('USER') and @accountAccess.isSelf(#id))")
+  public ResponseEntity<?> findUserDetailsByID(@P("id") @PathVariable("id") Long id) {
     LOGGER.info("Finding user by ID: {}", id);
     return userControllerService.findUserByID(id);
   }
@@ -52,34 +53,34 @@ public class UserController {
   }
 
   @PostMapping("/update_user_details")
-  @PreAuthorize("hasRole('ADMIN') or hasRole('INV') or hasRole('SPVS') or hasRole('USER')")
+  @PreAuthorize("(hasRole('ADMIN') or hasRole('USER')) and @accountAccess.isSelfOrAdmin(#userDetails.id)")
   public ResponseEntity<?> updateUserDetails(
-      @Valid @RequestBody PersonalDetailsRequest userDetails) {
+      @P("userDetails") @Valid @RequestBody PersonalDetailsRequest userDetails) {
     return userControllerService.updateUser(userDetails);
   }
 
   @PostMapping("/update_address_details")
-  @PreAuthorize("hasRole('ADMIN') or hasRole('INV') or hasRole('SPVS') or hasRole('USER')")
+  @PreAuthorize("(hasRole('ADMIN') or hasRole('USER')) and @accountAccess.isSelfOrAdmin(#addressDetailsRequest.userId)")
   public ResponseEntity<?> updateAddressDetails(
-      @Valid @RequestBody AddressDetailsRequest addressDetailsRequest) {
+      @P("addressDetailsRequest") @Valid @RequestBody AddressDetailsRequest addressDetailsRequest) {
     return userControllerService.updateAddress(addressDetailsRequest);
   }
 
   @PostMapping("/change_password")
-  @PreAuthorize("hasRole('USER')")
-  public ResponseEntity<?> changePassword(@Valid @RequestBody ChangePassRequest changePassRequest) {
+  @PreAuthorize("hasRole('USER') and @accountAccess.isSelf(#changePassRequest.userId)")
+  public ResponseEntity<?> changePassword(@P("changePassRequest") @Valid @RequestBody ChangePassRequest changePassRequest) {
     return userControllerService.changePassword(changePassRequest);
   }
 
   @PostMapping("/update_password")
-  @PreAuthorize("hasRole('USER')")
-  public ResponseEntity<?> updatePassword(@Valid @RequestBody UpdatePassRequest changePassRequest) {
+  @PreAuthorize("hasRole('USER') and @accountAccess.isSelf(#changePassRequest.userId)")
+  public ResponseEntity<?> updatePassword(@P("changePassRequest") @Valid @RequestBody UpdatePassRequest changePassRequest) {
     return userControllerService.updatePassword(changePassRequest);
   }
 
   @PostMapping("/update_profile_image")
-  @PreAuthorize("hasRole('USER')")
-  public ResponseEntity<?> updateProfileImage(@Valid @RequestBody ProfileImgRequest request)
+  @PreAuthorize("hasRole('USER') and @accountAccess.isSelf(#request.userId)")
+  public ResponseEntity<?> updateProfileImage(@P("request") @Valid @RequestBody ProfileImgRequest request)
       throws Exception {
     return userControllerService.updateProfileImage(request);
   }

@@ -23,6 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Service
@@ -74,20 +75,26 @@ public class InstitutionService {
     }
 
     @CacheEvict(value = "institutionsCache", allEntries = true)
+    @Transactional(rollbackFor = Exception.class)
     public void createOrUpdateInstitution(
             RegisterInstitutionRequest request, ApprovalStatusEnum status) throws Exception {
 
         Institution institution = null;
 
 
-        User user = null;
+        // Recheck existence and duplicates at the async persistence boundary.
+        User user = userRepository.findByIdAndDeleted(request.getCreatorUserID(), false);
+        if (user == null) throw new IllegalArgumentException("Invalid school creator");
+        if (hasDuplicateNatEmis(request)) throw new IllegalArgumentException("NATEMIS already exists");
         if (request.getId() != null) {
             institution = repository.findById(request.getId());
+            if (institution == null || Boolean.TRUE.equals(institution.getDeleted())) {
+                throw new IllegalArgumentException("School not found");
+            }
         }
 
         boolean createTask = false;
         if (institution == null) {
-            user = userRepository.findByIdAndDeleted(request.getCreatorUserID(), false);
             createTask = true;
             institution = new Institution();
             institution.setCreatorUser(user);
@@ -102,12 +109,12 @@ public class InstitutionService {
             institution.setSupervisor(getSupervisor());
         }
 
-        institution.setCreateDate(new Date());
+        if (institution.getCreateDate() == null) institution.setCreateDate(new Date());
         institution.setLastUpdateDate(new Date());
         institution.setLastUpdateUser(user);
         institution.setOfficialInstitutionName(request.getOfficialInstitutionName());
         institution.setDataYear(request.getDataYear());
-        institution.setNatEmis(request.getNatEmis());
+        institution.setNatEmis(request.getNatEmis().trim());
         institution.setInstStatusEnum(InstStatusEnum.fromString(request.getInstStatus()));
         institution.setProvinceLookup(provinceRepository.findByDescription(request.getProvince()));
         institution.setSectorLookup(sectorRepository.findByDescription(request.getSector()));
@@ -157,6 +164,15 @@ public class InstitutionService {
         }
     }
 
+    public boolean hasDuplicateNatEmis(RegisterInstitutionRequest request) {
+        return repository.findByNatEmisIgnoreCaseAndDeleted(request.getNatEmis().trim(), false).stream()
+                .anyMatch(school -> !school.getId().equals(request.getId()));
+    }
+
+    public Institution findByUuid(String uuid) {
+        return repository.findByUuidAndDeleted(uuid, false);
+    }
+
     public Institution findById(Long id) {
         return repository.findById(id);
     }
@@ -182,7 +198,7 @@ public class InstitutionService {
         User user = null;
         Optional<Role> supervisorRole = Optional.ofNullable(roleRepository.findByCode("ROLE_SPVS"));
         if (supervisorRole.isPresent()) {
-            List<UserRole> userRoleList = userRoleRepository.findByRole(supervisorRole.get());
+            List<UserRole> userRoleList = userRoleRepository.findAssignableByRole(supervisorRole.get());
             if (userRoleList != null && !userRoleList.isEmpty()) {
                 long count = repository.countBySupervisorAndDeleted(userRoleList.get(0).getUser(), false);
                 user = userRoleList.get(0).getUser();

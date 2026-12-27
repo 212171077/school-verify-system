@@ -1,6 +1,6 @@
 
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormsModule, NgForm, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -44,7 +44,9 @@ import { SchoolsVerifyService } from 'src/app/services/schools-verify.service';
 export class AddSchoolComponent implements OnInit {
 
 
+  @ViewChild("stepForm") private stepForm?: NgForm;
   currentStep: number;
+  saving = false;
   institution: any = {};
   // Dropdown options start
   dataYearOptions: any[] = [];
@@ -128,13 +130,17 @@ export class AddSchoolComponent implements OnInit {
   }
 
 
-  nextStep() {
-    this.updateFormValidity(this.currentStep, true);
+  nextStep(form: NgForm) {
+    this.updateFormValidity(this.currentStep, form.valid);
+    if (!form.valid) {
+      form.control.markAllAsTouched();
+      return;
+    }
     if (this.currentStep < 5) this.currentStep++;
-    
   }
 
-  prevStep() {
+  prevStep(form: NgForm) {
+    this.updateFormValidity(this.currentStep, form.valid);
     if (this.currentStep > 1) this.currentStep--;
   }
 
@@ -147,25 +153,41 @@ export class AddSchoolComponent implements OnInit {
   }
 
   goToStep(step: number): void {
-    if (this.isStepValid(step)) {
+    if (step === this.currentStep || this.saving) return;
+    if (this.stepForm) this.updateFormValidity(this.currentStep, this.stepForm.valid);
+    // Previously completed steps can be revisited, but never skip an incomplete step.
+    if (step < this.currentStep || (this.isStepValid(step) &&
+        Array.from({length: step - 1}, (_, i) => i + 1).every(i => this.isStepValid(i)))) {
       this.currentStep = step;
     } else {
-      alert('Please complete all required fields before proceeding.');
+      this.messageService.add({key: 'tst', severity: 'warn', summary: 'Incomplete form',
+        detail: 'Please complete all required fields before proceeding.'});
     }
   }
 
-  registerSchool() {
-    console.log('Registering school with data:', JSON.stringify(this.institution));
-  
+  registerSchool(event: MouseEvent, form: NgForm) {
+    if (this.saving) return;
+    this.updateFormValidity(this.currentStep, form.valid);
+    const incomplete = [1, 2, 3, 4, 5].find(step => !this.isStepValid(step));
+    if (incomplete) {
+      form.control.markAllAsTouched();
+      this.currentStep = incomplete;
+      this.messageService.add({key: 'tst', severity: 'warn', summary: 'Incomplete form',
+        detail: 'Please complete all required fields before registering.'});
+      return;
+    }
+
     this.confirmationService.confirm({
       key: "confirm2",
-      target: event.target,
+      target: event.currentTarget,
       message: "Are you sure that all the information is correct?",
       icon: "pi pi-exclamation-triangle",
       accept: () => {
+        this.saving = true;
         this.schoolsVerifyService.registerSchool(this.institution)
           .subscribe(
             (response) => {
+              this.saving = false;
               this.messageService.add({
                 key: "tst",
                 severity: "success",
@@ -175,8 +197,9 @@ export class AddSchoolComponent implements OnInit {
               this.clearData();
             },
             (error) => {
+              this.saving = false;
               console.error("Error: ", error);
-              let errorMssg = error.error.message;
+              let errorMssg = error?.error?.message;
               if (errorMssg == null || errorMssg == undefined) {
                 errorMssg =
                   "Sorry, our service is currently unavailable. Our team is working to fix the issue. Please try again later.";

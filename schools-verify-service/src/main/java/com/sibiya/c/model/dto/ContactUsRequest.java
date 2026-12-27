@@ -26,6 +26,7 @@ public class ContactUsRequest {
   @Email(message = "Please enter a valid email address")
   private String email;
 
+  @NotBlank(message = "Please enter a cell number")
   @Pattern(
       regexp = "^(\\+27|0)[6-8]\\d{8}$",
       message = "Please enter a valid South African cell number")

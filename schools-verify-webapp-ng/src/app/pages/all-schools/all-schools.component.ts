@@ -9,7 +9,7 @@ import { SchoolsViewComponent } from '../schools-view/schools-view.component';
 })
 export class AllSchoolsComponent {
 configs = {
-    serviceName: "/find_accredited_institutions",
+    serviceName: "/find_all_institutions",
     tableTitle: "All Schools",
     deleteEnabled: false,
     updateEnabled: false,

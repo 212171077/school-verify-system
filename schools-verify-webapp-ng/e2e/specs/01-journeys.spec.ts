@@ -41,7 +41,7 @@ for(const target of [
  {route:'add-school',heading:'Add School'},
 ]){
  test(target.heading+' renders seeded data',async({page,signIn})=>{
-  await signIn();await open(page,'dashboard/pages/'+target.route);
+  await signIn(['my-reported-schools','my-incidents'].includes(target.route)?'investigator':'admin');await open(page,'dashboard/pages/'+target.route);
   await expect(page.getByRole('heading',{name:target.heading,exact:true})).toBeVisible();
   if(target.row){await page.getByPlaceholder('Search Keyword').fill(target.row);await expect(page.locator('p-table tbody').getByText(target.row,{exact:false}).first()).toBeVisible();}
   if(target.route==='add-school') await expect(page.getByRole('button',{name:'Save and Continue'})).toBeDisabled();
