@@ -28,7 +28,14 @@ cleanup() {
   code=$?
   trap - EXIT INT TERM
   if (( started )); then
+    "${compose[@]}" ps --all > "$logdir/containers.log" 2>&1 || true
     "${compose[@]}" logs --no-color > "$logdir/stack.log" 2>&1 || true
+    if (( code != 0 )); then
+      echo "Isolated stack failed. Container status and recent logs:" >&2
+      cat "$logdir/containers.log" >&2
+      tail -n 80 "$logdir/stack.log" >&2
+      echo "Full diagnostics: $logdir/{startup,readiness,containers,stack}.log" >&2
+    fi
     if ! "${compose[@]}" down -v --remove-orphans; then
       echo "Cleanup failed for isolated project $E2E_COMPOSE_PROJECT. Run: docker compose --env-file e2e-live/compose.env -p $E2E_COMPOSE_PROJECT -f docker-compose.e2e.yml down -v --remove-orphans" >&2
       if [[ "$code" == 0 ]]; then code=1; fi
@@ -50,7 +57,7 @@ fi
 started=1
 "${compose[@]}" up --build -d 2>&1 | tee "$logdir/startup.log"
 echo "Waiting for seeded application and Mailpit readiness..."
-node e2e-live/wait-ready.mjs
+node e2e-live/wait-ready.mjs 2>&1 | tee "$logdir/readiness.log"
 cd schools-verify-webapp-ng
 if [[ ! -x node_modules/.bin/playwright ]]; then npm ci; fi
 if [[ -z "${E2E_CHROMIUM_EXECUTABLE:-}" ]]; then npx playwright install chromium; fi
