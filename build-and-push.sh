@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Build and push helper for School Verify combined image
 # Usage:
-#   ./scripts/push-image.sh [tag]
+#   ./scripts/build-and-push.sh [tag]
 # Examples:
-#   ./scripts/push-image.sh            -> builds and pushes :latest
-#   ./scripts/push-image.sh 1.0.0      -> builds and pushes :1.0.0
+#   ./scripts/build-and-push.sh            -> builds and pushes :latest
+#   ./scripts/build-and-push.sh 1.0.0      -> builds and pushes :1.0.0
 #
 # Environment overrides:
 #   DOCKER_USER - Docker Hub username (defaults to 212171077)

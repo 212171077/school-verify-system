@@ -14,6 +14,21 @@ Run `ng generate component component-name` to generate a new component. You can 
 
 Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
 
+## Deployment TLS
+
+Both Docker deployment paths use `config/cert.pem`, `config/chain.pem`,
+`config/fullchain.pem` (leaf certificate followed by the CA bundle), and
+`config/privkey.pem`. Standalone Spring Boot uses
+`../schools-verify-service/src/main/resources/keystore/keystore.p12` with alias
+`tertiaryverify` and its existing configured password; the Docker profile keeps
+TLS termination in Nginx.
+The certificate renewed in October 2026 covers only
+`tertiaryverify.dedicated.co.za` and expires on 9 May 2027. The Nginx certificate
+directory named `schoolverify.dedicated.co.za` is only a storage path, not an
+additional certified hostname.
+Do not commit private keys or keystores. Rebuild and redeploy containers, or
+repackage and restart the standalone backend, after renewal.
+
 ## Running unit tests
 
 Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
