@@ -1,0 +1,86 @@
+:host {
+    display: block;
+    font-family: 'Inter UI', Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.sv-exception {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 1.25rem;
+    background: var(--sv-bg, #F5F7FA);
+    color: var(--sv-text, #173349);
+}
+
+.exception-card {
+    width: min(100%, 29rem);
+    padding: clamp(1.4rem, 5vw, 2.5rem);
+    text-align: center;
+    border: 1px solid var(--sv-border, #E2E8F0);
+    border-radius: var(--sv-radius, 12px);
+    background: var(--sv-surface, #FFFFFF);
+    box-shadow: 0 8px 40px rgba(23, 51, 73, .065);
+}
+
+.exception-brand {
+    width: min(11rem, 65%);
+    height: auto;
+    margin-bottom: 1.7rem;
+}
+
+.exception-icon {
+    display: grid;
+    place-items: center;
+    width: 3.65rem;
+    height: 3.65rem;
+    margin: 0 auto 1rem;
+    border-radius: 1rem;
+    background: var(--sv-primary-soft, #E6F3FA);
+    color: var(--sv-primary, #086DA5);
+    font-size: 1.55rem;
+}
+
+.exception-icon.denied {
+    background: #FFF1DC;
+    color: #9B5712;
+}
+
+.exception-icon.failure {
+    background: #FEEDEA;
+    color: #9E4A3A;
+}
+
+.exception-card h1 {
+    margin: 0 0 .6rem;
+    font-size: clamp(1.45rem, 3.5vw, 1.85rem);
+    font-weight: 700;
+    letter-spacing: -.035em;
+    line-height: 1.2;
+}
+
+.exception-card p {
+    margin: 0 auto 1.6rem;
+    color: var(--sv-muted, #60758A);
+    line-height: 1.55;
+    max-width: 22rem;
+}
+
+.exception-actions {
+    display: grid;
+    gap: .75rem;
+}
+
+.exception-actions button,
+.exception-actions a {
+    min-height: 44px;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.exception-actions a:not(.p-button) {
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    color: var(--sv-primary, #086DA5);
+}

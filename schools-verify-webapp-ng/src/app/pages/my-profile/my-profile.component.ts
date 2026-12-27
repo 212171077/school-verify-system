@@ -118,6 +118,16 @@ export class MyProfileComponent implements OnInit {
     this.displayLoginDetails = true;
   }
 
+  focusDialogField(id: string): void {
+    // PrimeNG's default delayed focus can steal focus while the user is typing.
+    // Only transfer focus if it is still outside the dialog after it opens.
+    const input = this.elementRef.nativeElement.querySelector('#' + id) as HTMLElement | null;
+    const dialog = input?.closest('[role="dialog"]');
+    if (dialog && !dialog.contains(input.ownerDocument.activeElement)) {
+      input.focus();
+    }
+  }
+
   private resetPasswordFields() {
     this.oldPassControl.reset();
     this.newPassControl.reset();

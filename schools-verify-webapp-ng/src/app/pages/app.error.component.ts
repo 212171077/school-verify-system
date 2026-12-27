@@ -4,6 +4,7 @@ import { Component } from '@angular/core';
     standalone: false,
   selector: 'app-error',
   templateUrl: './app.error.component.html',
+  styleUrls: ['./app.exception.shared.scss']
 })
 export class AppErrorComponent {
 

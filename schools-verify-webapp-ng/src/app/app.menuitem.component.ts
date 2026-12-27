@@ -1,207 +1,133 @@
-import {ChangeDetectorRef, Component, Input, OnDestroy, OnInit} from '@angular/core';
-import {NavigationEnd, Router} from '@angular/router';
-import {animate, state, style, transition, trigger} from '@angular/animations';
-import {Subscription} from 'rxjs';
-import {filter} from 'rxjs/operators';
-import {MenuService} from './app.menu.service';
-import {AppMainComponent} from './app.main.component';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { IsActiveMatchOptions, NavigationEnd, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
+import { AppMainComponent } from './app.main.component';
+
+interface NavigationItem {
+    label: string;
+    icon?: string;
+    routerLink?: any[];
+    url?: string;
+    target?: string;
+    items?: NavigationItem[];
+    visible?: boolean;
+    disabled?: boolean;
+    preventExact?: boolean;
+    command?: (event: {originalEvent: Event; item: NavigationItem}) => void;
+}
 
 @Component({
     standalone: false,
-    /* tslint:disable:component-selector */
     selector: '[app-menuitem]',
-    /* tslint:enable:component-selector */
     template: `
-		<ng-container>
-			<div *ngIf="root && item.visible !== false" class="layout-menuitem-root-text">{{item.label}}</div>
-			<a [attr.href]="item.url" (click)="itemClick($event)" *ngIf="(!item.routerLink || item.items) && item.visible !== false" (mouseenter)="onMouseEnter()"
-			   (keydown.enter)="itemClick($event)" [attr.target]="item.target" [attr.tabindex]="0" [ngClass]="item.class" pRipple>
-				<i [ngClass]="item.icon" class="layout-menuitem-icon"></i>
-				<span class="layout-menuitem-text">{{item.label}}</span>
-				<i class="pi pi-fw pi-angle-down layout-submenu-toggler" *ngIf="item.items"></i>
-			</a>
-			<a (click)="itemClick($event)" (mouseenter)="onMouseEnter()" *ngIf="(item.routerLink && !item.items) && item.visible !== false"
-			   [routerLink]="item.routerLink" routerLinkActive="active-menuitem-routerlink"
-			   [routerLinkActiveOptions]="{exact: !item.preventExact}" [attr.target]="item.target" [attr.tabindex]="0" [ngClass]="item.class" pRipple>
-				<i [ngClass]="item.icon" class="layout-menuitem-icon"></i>
-				<span class="layout-menuitem-text">{{item.label}}</span>
-				<i class="pi pi-fw pi-angle-down layout-submenu-toggler" *ngIf="item.items"></i>
-			</a>
-			<div class="layout-menu-tooltip" *ngIf="item.visible !== false">
-				<div class="layout-menu-tooltip-arrow"></div>
-				<div class="layout-menu-tooltip-text">{{item.label}}</div>
-			</div>
-			<ul *ngIf="((item.items && root) || (item.items && active)) && item.visible !== false"
-				[@children]="(root ? 'visible' : active ? 'visibleAnimated' : 'hiddenAnimated')">
-				<ng-template ngFor let-child let-i="index" [ngForOf]="item.items">
-					<li app-menuitem [item]="child" [index]="i" [parentKey]="key" [class]="child.badgeClass"></li>
-				</ng-template>
-			</ul>
-		</ng-container>
+        <ng-container *ngIf="item.visible !== false">
+            <ng-container *ngIf="root && item.items?.length; else navigationItem">
+                <div class="sv-nav-section">{{item.label}}</div>
+                <ul class="sv-nav-group">
+                    <li app-menuitem *ngFor="let child of item.items; let i = index"
+                        [item]="child" [index]="i" [parentKey]="key"></li>
+                </ul>
+            </ng-container>
+            <ng-template #navigationItem>
+                <ng-container *ngIf="item.items?.length; else leaf">
+                    <button type="button" class="sv-nav-link sv-nav-toggle"
+                            [class.sv-nav-parent-active]="containsActiveRoute(item)"
+                            [attr.aria-expanded]="active" [disabled]="item.disabled"
+                            [attr.aria-controls]="'sv-nav-group-' + key" (click)="toggle()">
+                        <i [ngClass]="navigationIcon(item)" class="sv-nav-icon" aria-hidden="true"></i>
+                        <span>{{item.label}}</span>
+                        <i class="pi pi-chevron-down sv-nav-chevron" aria-hidden="true"></i>
+                    </button>
+                    <ul *ngIf="active" class="sv-nav-group sv-nav-nested" [id]="'sv-nav-group-' + key">
+                        <li app-menuitem *ngFor="let child of item.items; let i = index"
+                            [item]="child" [index]="i" [parentKey]="key"></li>
+                    </ul>
+                </ng-container>
+                <ng-template #leaf>
+                    <a *ngIf="item.routerLink; else external" class="sv-nav-link"
+                       [routerLink]="item.disabled ? null : item.routerLink"
+                       [class.active-menuitem-routerlink]="containsActiveRoute(item)"
+                       [attr.aria-current]="containsActiveRoute(item) ? 'page' : null"
+                       [attr.aria-disabled]="item.disabled ? 'true' : null" (click)="select($event)">
+                        <i [ngClass]="navigationIcon(item)" class="sv-nav-icon" aria-hidden="true"></i>
+                        <span>{{item.label}}</span>
+                    </a>
+                    <ng-template #external>
+                        <a *ngIf="item.url || item.command" class="sv-nav-link"
+                           [attr.href]="item.disabled ? null : item.url" [attr.target]="item.target"
+                           [attr.aria-disabled]="item.disabled ? 'true' : null" (click)="select($event)">
+                            <i [ngClass]="navigationIcon(item)" class="sv-nav-icon" aria-hidden="true"></i>
+                            <span>{{item.label}}</span>
+                        </a>
+                    </ng-template>
+                </ng-template>
+            </ng-template>
+        </ng-container>
     `,
-    host: {
-        '[class.layout-root-menuitem]': 'root',
-        '[class.active-menuitem]': 'active'
-    },
-    animations: [
-        trigger('children', [
-            state('void', style({
-                height: '0px'
-            })),
-            state('hiddenAnimated', style({
-                height: '0px'
-            })),
-            state('visibleAnimated', style({
-                height: '*'
-            })),
-            state('visible', style({
-                height: '*',
-                'z-index': 100
-            })),
-            state('hidden', style({
-                height: '0px',
-                'z-index': '*'
-            })),
-            transition('visibleAnimated => hiddenAnimated', animate('400ms cubic-bezier(0.86, 0, 0.07, 1)')),
-            transition('hiddenAnimated => visibleAnimated', animate('400ms cubic-bezier(0.86, 0, 0.07, 1)')),
-            transition('void => visibleAnimated, visibleAnimated => void',
-                animate('400ms cubic-bezier(0.86, 0, 0.07, 1)'))
-        ])
-    ]
+    host: { '[class.sv-nav-root]': 'root' }
 })
 export class AppMenuitemComponent implements OnInit, OnDestroy {
-
-    @Input() item: any;
-
+    @Input() item: NavigationItem;
     @Input() index: number;
-
-    @Input() root: boolean;
-
+    @Input() root = false;
     @Input() parentKey: string;
-
     active = false;
-
-    menuSourceSubscription: Subscription;
-
-    menuResetSubscription: Subscription;
-
     key: string;
+    private navigationSubscription: Subscription;
 
-    constructor(public appMain: AppMainComponent, public router: Router, private cd: ChangeDetectorRef, private menuService: MenuService) {
-        this.menuSourceSubscription = this.menuService.menuSource$.subscribe(key => {
-            // deactivate current active menu
-            if (this.active && this.key !== key && key.indexOf(this.key) !== 0) {
-                this.active = false;
-            }
-        });
+    constructor(public appMain: AppMainComponent, public router: Router) {}
 
-        this.menuResetSubscription = this.menuService.resetSource$.subscribe(() => {
-            this.active = false;
-        });
-
-        this.router.events.pipe(filter(event => event instanceof NavigationEnd))
-            .subscribe(params => {
-                if (this.appMain.isHorizontal() || this.appMain.isSlim()) {
-                    this.active = false;
-                } else {
-                    if (this.item.routerLink) {
-                        this.updateActiveStateFromRoute();
-                    } else {
-                        this.active = false;
-                    }
-                }
+    ngOnInit(): void {
+        this.key = this.parentKey ? this.parentKey + '-' + this.index : String(this.index);
+        this.active = this.containsActiveRoute(this.item);
+        this.navigationSubscription = this.router.events.pipe(filter(event => event instanceof NavigationEnd))
+            .subscribe(() => {
+                if (this.containsActiveRoute(this.item)) this.active = true;
             });
     }
 
-    ngOnInit() {
-        if (!(this.appMain.isHorizontal() || this.appMain.isSlim()) && this.item.routerLink) {
-            this.updateActiveStateFromRoute();
+    containsActiveRoute(item: NavigationItem): boolean {
+        if (item.routerLink?.length) {
+            const options: IsActiveMatchOptions = {
+                paths: item.preventExact ? 'subset' : 'exact',
+                queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored'
+            };
+            if (this.router.isActive(this.router.createUrlTree(item.routerLink), options)) return true;
         }
-
-        this.key = this.parentKey ? this.parentKey + '-' + this.index : String(this.index);
+        return !!item.items?.some(child => this.containsActiveRoute(child));
     }
 
-    updateActiveStateFromRoute() {
-        this.active = this.router.isActive(this.item.routerLink[0], !this.item.items && !this.item.preventExact);
+    navigationIcon(item: NavigationItem): string {
+        const route = Array.isArray(item.routerLink) ? item.routerLink.join('/') : '';
+        if (route === '/dashboard') return 'pi pi-home';
+        if (route.endsWith('/my-profile')) return 'pi pi-user';
+        if (route.endsWith('/add-school')) return 'pi pi-plus-circle';
+        if (route.endsWith('/all-schools')) return 'pi pi-building';
+        if (route.endsWith('/user-management')) return 'pi pi-users';
+        if (route.includes('/lookups/')) return 'pi pi-sliders-h';
+        if (item.label?.toLowerCase() === 'lookups') return 'pi pi-list';
+        if (route.endsWith('/my-reported-schools') || route.endsWith('/all-reported-schools')) return 'pi pi-flag';
+        if (route.endsWith('/my-incidents') || route.endsWith('/all-reported-incidents')) return 'pi pi-exclamation-triangle';
+        return item.icon || 'pi pi-circle';
     }
 
-    itemClick(event: Event) {
-        // avoid processing disabled items
+    toggle(): void { this.active = !this.active; }
+
+    select(event: Event): void {
         if (this.item.disabled) {
             event.preventDefault();
             return;
         }
-
-        // navigate with hover in horizontal mode
-        if (this.root) {
-            this.appMain.menuHoverActive = !this.appMain.menuHoverActive;
-        }
-
-        // notify other items
-        this.menuService.onMenuStateChange(this.key);
-
-        // execute command
-        if (this.item.command) {
-            this.item.command({originalEvent: event, item: this.item});
-        }
-
-        // toggle active state
-        if (this.item.items) {
-            this.active = !this.active;
-        } else {
-            // activate item
-            this.active = true;
-
-            // reset horizontal menu
-            if (this.appMain.isHorizontal() || this.appMain.isSlim()) {
-                this.menuService.reset();
-                this.appMain.menuHoverActive = false;
-            }
-
-            this.appMain.staticMenuMobileActive = false;
-
-            const ink = this.getInk(event.currentTarget);
-            if (ink) {
-                this.removeClass(ink, 'p-ink-active');
-            }
+        this.item.command?.({ originalEvent: event, item: this.item });
+        const fromDrawer = this.appMain.staticMenuMobileActive;
+        this.appMain.hideOverlayMenu();
+        if (fromDrawer) {
+            requestAnimationFrame(() => document.getElementById('sv-main-content')?.focus());
         }
     }
 
-    getInk(el) {
-        // tslint:disable-next-line:prefer-for-of
-        for (let i = 0; i < el.children.length; i++) {
-            if (typeof el.children[i].className === 'string' && el.children[i].className.indexOf('p-ink') !== -1) {
-                return el.children[i];
-            }
-        }
-        return null;
-    }
-
-    removeClass(element, className) {
-        if (element.classList) {
-            element.classList.remove(className);
-        }
-        else {
-            element.className = element.className.replace(new RegExp('(^|\\b)' + className.split(' ').join('|') + '(\\b|$)', 'gi'), ' ');
-        }
-    }
-
-    onMouseEnter() {
-        // activate item on hover
-        if (this.root && this.appMain.menuHoverActive &&
-            (this.appMain.isHorizontal() || this.appMain.isSlim()) && this.appMain.isDesktop()) {
-            this.menuService.onMenuStateChange(this.key);
-            this.active = true;
-        }
-    }
-
-    ngOnDestroy() {
-        if (this.menuSourceSubscription) {
-            this.menuSourceSubscription.unsubscribe();
-        }
-
-        if (this.menuResetSubscription) {
-            this.menuResetSubscription.unsubscribe();
-        }
+    ngOnDestroy(): void {
+        this.navigationSubscription?.unsubscribe();
     }
 }

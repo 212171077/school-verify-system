@@ -1,26 +1,18 @@
-<div class="layout-wrapper" [ngClass]="{'layout-horizontal': app.layoutMode === 'horizontal',
-    'layout-overlay': app.layoutMode === 'overlay',
-    'layout-static': app.layoutMode === 'static',
-    'layout-slim': app.layoutMode === 'slim',
-    'layout-menu-light': app.lightMenu === true,
-    'layout-menu-dark': app.lightMenu === false,
-    'layout-overlay-active': overlayMenuActive,
-    'layout-mobile-active': staticMenuMobileActive,
-    'layout-static-inactive': staticMenuDesktopInactive,
-    'layout-rtl': app.isRTL,
-    'p-input-filled': app.inputStyle === 'filled',
-    'p-ripple-disabled': !app.ripple}" [class]="app.topbarColor" (click)="onLayoutClick()">
+<div class="sv-shell"
+     [class.sv-nav-collapsed]="staticMenuDesktopInactive"
+     [class.sv-nav-open]="staticMenuMobileActive"
+     (click)="onLayoutClick()">
+    <a class="sv-skip-link" href="#sv-main-content" (click)="focusMain($event)">Skip to main content</a>
     <app-topbar></app-topbar>
-
     <app-menu></app-menu>
-    <app-right-menu></app-right-menu>
 
-    <div class="layout-main">
-        <div class="layout-content">
+    <div class="layout-main sv-main" [attr.inert]="staticMenuMobileActive ? '' : null">
+        <main id="sv-main-content" class="layout-content sv-content" tabindex="-1">
             <router-outlet></router-outlet>
-        </div>
-        <app-config></app-config>
+        </main>
         <app-footer></app-footer>
     </div>
-    <div class="layout-content-mask"></div>
+
+    <button *ngIf="staticMenuMobileActive" type="button" class="sv-nav-mask"
+            aria-label="Close navigation" (click)="closeNavigationFromBackdrop($event)"></button>
 </div>

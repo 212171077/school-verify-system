@@ -1,8 +1,5 @@
-<p-menubar [model]="tieredItems">
-    <ng-template pTemplate="end">
-        <span class="p-input-icon-right">
-
-        </span>
-    </ng-template>
-</p-menubar>
-<br/>
+@if (tieredItems?.length) {
+    <nav class="sv-lookup-nav" aria-label="Lookup navigation">
+        <p-menubar [model]="tieredItems"></p-menubar>
+    </nav>
+}

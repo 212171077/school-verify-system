@@ -12,12 +12,12 @@ export async function lookupCrud(page:Page,spec:typeof lookups[number],tag:strin
  await search.fill(original);
  let row=page.locator('p-table tbody tr').filter({hasText:original});
  await expect(row).toBeVisible();assertDb?.(original,1);
- await row.locator('button:has(.pi-database)').click();
+ await row.getByRole('button',{name:'Edit lookup',exact:true}).click();
  await inputs.nth(0).fill(revised);await submit.click();
  await search.fill(revised);
  row=page.locator('p-table tbody tr').filter({hasText:revised});
  await expect(row).toBeVisible();assertDb?.(revised,1);assertDb?.(original,0);
- await row.locator('button:has(.pi-trash)').click();
+ await row.getByRole('button',{name:'Delete lookup',exact:true}).click();
  await page.getByRole('alertdialog').last().getByRole('button',{name:'Yes'}).click();
  await expect(row).toHaveCount(0);assertDb?.(revised,0);
 }

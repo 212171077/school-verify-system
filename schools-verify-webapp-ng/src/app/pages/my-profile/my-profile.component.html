@@ -1,413 +1,218 @@
 <p-dialog header="Update Login Details" [(visible)]="displayLoginDetails" modal="modal" showEffect="fade"
-    [style]="{width: '50vw'}" [breakpoints]="{'960px': '75vw'}">
-    <div class="grid">
-        <div class="col-12">
-            <div class="p-fluid">
-                <div class="p-formgrid grid col-12">
-
-                    <div class="col-12 md:col-12">
-                        <div class="grid">
-                            <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                                style="margin-top: 5px;">
-                                <label style="font-weight: lighter;">Username: </label>
-                                <label style="font-weight: bold;">{{ user?.username }}</label>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="field col-12">
-                        <label for="profile-oldPass">Old Password <span class="required">*</span></label>
-                        <input id="profile-oldPass" [formControl]="oldPassControl" pInputText
-                            type="password" />
-
-                    </div>
-
-                    <div class="field col-12">
-                        <label for="profile-newPass">New Password <span class="required">*</span></label>
-                        <input id="profile-newPass" [formControl]="newPassControl" pInputText
-                            type="password" />
-                        <div *ngIf="newPassControl.invalid && newPassControl.touched" class="text-danger">
-                            <small *ngIf="newPassControl.errors?.required" class="error">
-                                Please enter a new password.
-                            </small>
-                            <small *ngIf="newPassControl.errors?.pattern" class="error">
-                                Password must be at least 8 characters, include uppercase, lowercase, digit, and special
-                                character.
-                            </small>
-                        </div>
-                    </div>
-
-                    <div class="field col-12">
-                        <label for="profile-confirmPass">Confirm Password <span class="required">*</span></label>
-                        <input id="profile-confirmPass" [formControl]="confirmPassControl"
-                            pInputText type="password" />
-                        <div *ngIf="confirmPassControl.touched && !passwordsMatch" class="text-danger">
-                            <small class="error">Passwords do not match.</small>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
-        </div>
+    [focusOnShow]="false" (onShow)="focusDialogField('profile-oldPass')"
+    [style]="{width: '30rem', maxWidth: 'calc(100vw - 2rem)'}" [breakpoints]="{'640px': 'calc(100vw - 2rem)'}">
+  <p class="dialog-description">Choose a strong password to protect your account.</p>
+  <p class="username-summary"><span>Username</span><strong>{{ user?.username }}</strong></p>
+  <div class="profile-form password-form">
+    <div class="profile-field">
+      <label for="profile-oldPass">Old Password <span class="required">*</span></label>
+      <input id="profile-oldPass" autocomplete="current-password" [formControl]="oldPassControl" pInputText
+      type="password" />
     </div>
-    <ng-template pTemplate="footer">
+    <div class="profile-field">
+      <label for="profile-newPass">New Password <span class="required">*</span></label>
+      <input id="profile-newPass" autocomplete="new-password" [formControl]="newPassControl" pInputText
+      type="password" />
+      <div *ngIf="newPassControl.invalid && newPassControl.touched" class="text-danger">
+      <small *ngIf="newPassControl.errors?.required" class="error">
+      Please enter a new password.
+      </small>
+      <small *ngIf="newPassControl.errors?.pattern" class="error">
+      Password must be at least 8 characters, include uppercase, lowercase, digit, and special
+      character.
+      </small>
+      </div>
+    </div>
+    <div class="profile-field">
+      <label for="profile-confirmPass">Confirm Password <span class="required">*</span></label>
+      <input id="profile-confirmPass" autocomplete="new-password" [formControl]="confirmPassControl"
+      pInputText type="password" />
+      <div *ngIf="confirmPassControl.touched && !passwordsMatch" class="text-danger">
+      <small class="error">Passwords do not match.</small>
+      </div>
+    </div>
+  </div>
+<ng-template pTemplate="footer">
+    <div class="dialog-actions">
+      <button pButton label="Cancel" type="button" severity="secondary" [outlined]="true" (click)="displayLoginDetails=false"></button>
         <button pButton icon="pi pi-check" (click)="updateLoginDetails()" [disabled]="!canUpdatePassword" label="Submit" class="p-button"></button>
-    </ng-template>
+        </div>
+  </ng-template>
 </p-dialog>
 
 <p-dialog header="Update Personal Info" [(visible)]="displayProfileDetails" modal="modal" showEffect="fade"
-    [style]="{width: '50vw'}" [breakpoints]="{'960px': '75vw'}">
-    <div class="grid">
-        <div class="col-12">
-            <div class="p-fluid">
-                <div class="p-formgrid grid col-12">
-
-                    <div class="field col-6">
-                        <label for="profile-name">Name <span class="required">*</span></label>
-                        <input id="profile-name" [formControl]="nameControl" pInputText type="text" />
-                        <div *ngIf="nameControl.invalid && nameControl.touched" class="text-danger">
-                            <small *ngIf="nameControl.errors?.required" class="error">
-                                Please enter your name.
-                            </small>
-                            <small *ngIf="nameControl.errors?.minlength" class="error">
-                                Name should be at least 2 characters.
-                            </small>
-                            <small *ngIf="nameControl.errors?.maxlength" class="error">
-                                Name should not exceed 50 characters.
-                            </small>
-                            <small *ngIf="nameControl.errors?.pattern" class="error">
-                                Please enter a valid name (at least one letter, not only digits).
-                            </small>
-                        </div>
-                    </div>
-
-
-                    <div class="field col-6">
-                        <label for="profile-surname">Surname <span class="required">*</span></label>
-                        <input id="profile-surname" [formControl]="surnameControl" pInputText
-                            type="text" />
-                        <div *ngIf="surnameControl.invalid && surnameControl.touched" class="text-danger">
-                            <small *ngIf="surnameControl.errors?.required" class="error">
-                                Please enter your surname.
-                            </small>
-                            <small *ngIf="surnameControl.errors?.minlength" class="error">
-                                Surname should be at least 2 characters.
-                            </small>
-                            <small *ngIf="surnameControl.errors?.maxlength" class="error">
-                                Surname should not exceed 50 characters.
-                            </small>
-                            <small *ngIf="surnameControl.errors?.pattern" class="error">
-                                Please enter a valid surname (at least one letter, not only digits).
-                            </small>
-                        </div>
-                    </div>
-
-
-                    <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                        <label for="profile-title">Title <span class="required">*</span></label>
-                        <p-autoComplete inputId="profile-title" [formControl]="titleControl"
-                            [forceSelection]="true" [suggestions]="filteredTitleOptions"
-                            (completeMethod)="filterOptions($event, titleOptions, 'filteredTitleOptions')" optionLabel="label" optionValue="value"
-                            [dropdown]="true" appendTo="body" dropdownAriaLabel="Choose title">
-                        </p-autoComplete>
-                        <div *ngIf="titleControl.invalid && titleControl.touched" class="error">
-                            Please select the title.
-                        </div>
-                    </div>
-
-                    <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                        <label for="profile-gender">Gender <span class="required">*</span></label>
-                        <p-autoComplete inputId="profile-gender" [formControl]="genderControl"
-                            [forceSelection]="true" [suggestions]="filteredGenderOptions"
-                            (completeMethod)="filterOptions($event, genderOptions, 'filteredGenderOptions')"
-                            optionLabel="label" optionValue="value" [dropdown]="true" appendTo="body" dropdownAriaLabel="Choose gender">
-                        </p-autoComplete>
-                        <div *ngIf="genderControl.invalid && genderControl.touched" class="error">
-                            Please select the gender.
-                        </div>
-                    </div>
-
-
-                    <div class="field col-6">
-                        <label for="profile-idNumber">ID Number <span class="required">*</span></label>
-                        <input id="profile-idNumber" [formControl]="idNumberControl" pInputText
-                            type="text" />
-                        <div *ngIf="idNumberControl.invalid && idNumberControl.touched" class="text-danger">
-                            <small *ngIf="idNumberControl.errors?.required" class="error">
-                                Please enter ID number.
-                            </small>
-                        </div>
-                    </div>
-
-
-                    <div class="field col-6">
-                        <label for="profile-email">Email <span class="required">*</span></label>
-                        <input id="profile-email" [formControl]="emailControl" pInputText type="email" />
-                        <div *ngIf="emailControl.invalid && emailControl.touched" class="text-danger">
-                            <small *ngIf="emailControl.errors?.required" class="error">
-                                Please enter email.
-                            </small>
-                            <small *ngIf="emailControl.errors?.email" class="error">
-                                Please enter a valid email address.
-                            </small>
-                        </div>
-                    </div>
-
-                    <div class="field col-6">
-                        <label for="profile-cellNumber">Cell Number <span class="required">*</span></label>
-                        <input id="profile-cellNumber" [formControl]="cellNumberControl" pInputText
-                            type="text" />
-                        <div *ngIf="cellNumberControl.invalid && cellNumberControl.touched" class="text-danger">
-                            <small *ngIf="cellNumberControl.errors?.required" class="error">
-                                Please enter your cell number.
-                            </small>
-                            <small *ngIf="cellNumberControl.errors?.pattern" class="error">
-                                Cell number must be exactly 10 digits.
-                            </small>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
-            <div *ngIf="!isFormValid()" class="error-message">
-                <i class="pi pi-info-circle"></i>
-                Please ensure all required fields are filled out before proceeding.
-            </div>
-
-        </div>
+    [focusOnShow]="false" (onShow)="focusDialogField('profile-name')"
+    [style]="{width: '44rem', maxWidth: 'calc(100vw - 2rem)'}" [breakpoints]="{'640px': 'calc(100vw - 2rem)'}">
+  <p class="dialog-description">Keep your personal and contact details up to date.</p>
+  <div class="profile-form">
+    <div class="profile-field">
+      <label for="profile-name">Name <span class="required">*</span></label>
+      <input id="profile-name" [formControl]="nameControl" pInputText type="text" />
+      <div *ngIf="nameControl.invalid && nameControl.touched" class="text-danger">
+      <small *ngIf="nameControl.errors?.required" class="error">
+      Please enter your name.
+      </small>
+      <small *ngIf="nameControl.errors?.minlength" class="error">
+      Name should be at least 2 characters.
+      </small>
+      <small *ngIf="nameControl.errors?.maxlength" class="error">
+      Name should not exceed 50 characters.
+      </small>
+      <small *ngIf="nameControl.errors?.pattern" class="error">
+      Please enter a valid name (at least one letter, not only digits).
+      </small>
+      </div>
     </div>
-    <ng-template pTemplate="footer">
+    <div class="profile-field">
+      <label for="profile-surname">Surname <span class="required">*</span></label>
+      <input id="profile-surname" [formControl]="surnameControl" pInputText
+      type="text" />
+      <div *ngIf="surnameControl.invalid && surnameControl.touched" class="text-danger">
+      <small *ngIf="surnameControl.errors?.required" class="error">
+      Please enter your surname.
+      </small>
+      <small *ngIf="surnameControl.errors?.minlength" class="error">
+      Surname should be at least 2 characters.
+      </small>
+      <small *ngIf="surnameControl.errors?.maxlength" class="error">
+      Surname should not exceed 50 characters.
+      </small>
+      <small *ngIf="surnameControl.errors?.pattern" class="error">
+      Please enter a valid surname (at least one letter, not only digits).
+      </small>
+      </div>
+    </div>
+    <div class="profile-field">
+      <label for="profile-title">Title <span class="required">*</span></label>
+      <p-autoComplete inputId="profile-title" [formControl]="titleControl"
+      [forceSelection]="true" [suggestions]="filteredTitleOptions"
+      (completeMethod)="filterOptions($event, titleOptions, 'filteredTitleOptions')" optionLabel="label" optionValue="value"
+      [dropdown]="true" appendTo="body" dropdownAriaLabel="Choose title">
+      </p-autoComplete>
+      <div *ngIf="titleControl.invalid && titleControl.touched" class="error">
+      Please select the title.
+      </div>
+    </div>
+    <div class="profile-field">
+      <label for="profile-gender">Gender <span class="required">*</span></label>
+      <p-autoComplete inputId="profile-gender" [formControl]="genderControl"
+      [forceSelection]="true" [suggestions]="filteredGenderOptions"
+      (completeMethod)="filterOptions($event, genderOptions, 'filteredGenderOptions')"
+      optionLabel="label" optionValue="value" [dropdown]="true" appendTo="body" dropdownAriaLabel="Choose gender">
+      </p-autoComplete>
+      <div *ngIf="genderControl.invalid && genderControl.touched" class="error">
+      Please select the gender.
+      </div>
+    </div>
+    <div class="profile-field">
+      <label for="profile-idNumber">ID Number <span class="required">*</span></label>
+      <input id="profile-idNumber" [formControl]="idNumberControl" pInputText
+      type="text" />
+      <div *ngIf="idNumberControl.invalid && idNumberControl.touched" class="text-danger">
+      <small *ngIf="idNumberControl.errors?.required" class="error">
+      Please enter ID number.
+      </small>
+      </div>
+    </div>
+    <div class="profile-field">
+      <label for="profile-email">Email <span class="required">*</span></label>
+      <input id="profile-email" [formControl]="emailControl" pInputText type="email" />
+      <div *ngIf="emailControl.invalid && emailControl.touched" class="text-danger">
+      <small *ngIf="emailControl.errors?.required" class="error">
+      Please enter email.
+      </small>
+      <small *ngIf="emailControl.errors?.email" class="error">
+      Please enter a valid email address.
+      </small>
+      </div>
+    </div>
+    <div class="profile-field">
+      <label for="profile-cellNumber">Cell Number <span class="required">*</span></label>
+      <input id="profile-cellNumber" [formControl]="cellNumberControl" pInputText
+      type="text" />
+      <div *ngIf="cellNumberControl.invalid && cellNumberControl.touched" class="text-danger">
+      <small *ngIf="cellNumberControl.errors?.required" class="error">
+      Please enter your cell number.
+      </small>
+      <small *ngIf="cellNumberControl.errors?.pattern" class="error">
+      Cell number must be exactly 10 digits.
+      </small>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="!isFormValid()" class="error-message">
+    <i class="pi pi-info-circle" aria-hidden="true"></i> Please ensure all required fields are filled out before proceeding.
+  </div>
+<ng-template pTemplate="footer">
+    <div class="dialog-actions">
+      <button pButton label="Cancel" type="button" severity="secondary" [outlined]="true" (click)="displayProfileDetails=false"></button>
         <button pButton icon="pi pi-check" (click)="saveData()" [disabled]="!isFormValid() || savingProfile" label="Submit" class="p-button"></button>
-    </ng-template>
+        </div>
+  </ng-template>
 </p-dialog>
 
+<section id="mainForm" class="profile-page">
+  <p-toast key="tst" [baseZIndex]="99999"></p-toast>
+  <header class="page-heading">
+    <h4>My Profile</h4>
+    <p>Manage your personal information and account security.</p>
+  </header>
 
-<div class="grid" id="mainForm">
-    <p-toast key="tst" [baseZIndex]="99999"></p-toast>
-    <div class="col-12">
-        <div class="card">
-            <h4>My Profile</h4>
-            <p-panel header="" [toggleable]="false">
-                <ng-template pTemplate="header">
-                    <div class="flex align-items-center justify-content-between text-primary"
-                        style="gap: 1rem; width: 100%;">
-                        <div class="flex align-items-center" style="gap: 1rem;">
-                            <div style="position: relative; display: flex; align-items: center;">
-                                <img *ngIf="user?.image" [src]="'data:image/png;base64,' + user?.image"
-                                    alt="Profile Image" class="profile-header-img mr-2"
-                                    style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 3px solid #fff;" />
-                                <span *ngIf="!user?.image" class="pi pi-user mr-2"
-                                    style="font-size: 2rem; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #e3f2fd; border: 3px solid #1976d2;"></span>
-                                <!-- Upload Button -->
-                                <label for="profileImageInput" class="upload-btn"
-                                    style="position: absolute; bottom: -8px; right: -8px; cursor: pointer;">
-                                    <span class="pi pi-camera"
-                                        style="font-size: 1.2rem; background: #1976d2; color: #fff; border-radius: 50%; padding: 0.35em;"></span>
-                                    <input id="profileImageInput" type="file" accept="image/*"
-                                        (change)="onProfileImageChange($event)" style="display: none;" />
-                                </label>
-                                <!-- Spinner -->
-                                <span *ngIf="uploadingImage" class="pi pi-spin pi-spinner image-upload-spinner"
-                                    style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 2rem; color: #1976d2; background: #fff; border-radius: 50%; padding: 0.3em;"></span>
-                            </div>
-                            <span class="font-bold text-lg">My personal details</span>
-                        </div>
-
-
-                        <button pButton pRipple type="button" class="p-button mr-2 mb-2" style="margin-left: auto;"
-                            pTooltip="Edit Profile" [disabled]="loading || loadingProfileOptions" (click)="openProfileDialog()" aria-label="Edit profile"> Update</button>
-
-                    </div>
-                </ng-template>
-                <div class="p-fluid">
-                    <div class="p-formgrid grid col-12">
-                        <div class="grid p-fluid" style="margin: 10px;width: 100%;">
-
-                            <div class="col-12 md:col-6">
-                                <div class="grid">
-                                    <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                                        style="margin-top: 5px;">
-                                        <label style="font-weight: lighter;">Title: </label>
-                                        <label style="font-weight: bold;">{{ user?.title }}</label>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-12 md:col-6">
-                                <div class="grid">
-                                    <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                                        style="margin-top: 5px;">
-                                        <label style="font-weight: lighter;">Name: </label>
-                                        <label style="font-weight: bold;">{{ user?.name }}</label>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-12 md:col-6">
-                                <div class="grid">
-                                    <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                                        style="margin-top: 5px;">
-                                        <label style="font-weight: lighter;">Surname: </label>
-                                        <label style="font-weight: bold;">{{ user?.surname }}</label>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-12 md:col-6">
-                                <div class="grid">
-                                    <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                                        style="margin-top: 5px;">
-                                        <label style="font-weight: lighter;">ID Number: </label>
-                                        <label style="font-weight: bold;">{{ user?.rsaId }}</label>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-12 md:col-6">
-                                <div class="grid">
-                                    <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                                        style="margin-top: 5px;">
-                                        <label style="font-weight: lighter;">Gender: </label>
-                                        <label style="font-weight: bold;">{{ user?.gender }}</label>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-12 md:col-6">
-                                <div class="grid">
-                                    <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                                        style="margin-top: 5px;">
-                                        <label style="font-weight: lighter;">Cell Number: </label>
-                                        <label style="font-weight: bold;">{{ user?.cellNumber }}</label>
-                                    </div>
-                                </div>
-                            </div>
-
-
-                            <div class="col-12 md:col-6">
-                                <div class="grid">
-                                    <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                                        style="margin-top: 5px;">
-                                        <label style="font-weight: lighter;">Email: </label>
-                                        <label style="font-weight: bold;">{{ user?.email }}</label>
-                                    </div>
-                                </div>
-                            </div>
-
-
-
-                            <div class="col-12 md:col-6">
-                                <div class="grid">
-                                    <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                                        style="margin-top: 5px;">
-                                        <label style="font-weight: lighter;">Date created: </label>
-                                        <label style="font-weight: bold;">{{ user?.createDate | date:
-                                            'MM/dd/yyyy'}}</label>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-12 md:col-12">
-                                <div class="grid">
-                                    <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                                        style="margin-top: 5px;">
-                                        <label style="font-weight: lighter;">User Roles: </label>
-                                        <ng-container *ngIf="user?.roles?.length; else noRoles">
-                                            <ng-container *ngFor="let role of user.roles">
-                                                <span class="role-chip">{{ role.description || role }}</span>
-                                            </ng-container>
-                                        </ng-container>
-                                        <ng-template #noRoles>
-                                            <span class="text-muted">No roles assigned</span>
-                                        </ng-template>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-
-                    </div>
-                </div>
-            </p-panel>
-            <br />
-            <p-panel header="" [toggleable]="false">
-                <ng-template pTemplate="header">
-                    <div class="flex align-items-center justify-content-between text-primary"
-                        style="gap: 1rem; width: 100%;">
-                        <div class="flex align-items-center" style="gap: 1rem;">
-                            <div style="position: relative; display: flex; align-items: center;">
-
-                                <span class="pi pi-lock mr-2"
-                                    style="font-size: 2rem; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #e3f2fd; border: 3px solid #fff;"></span>
-
-                            </div>
-                            <span class="font-bold text-lg">My login details</span>
-                        </div>
-
-
-                        <button pButton pRipple type="button" class="p-button mr-2 mb-2" style="margin-left: auto;"
-                            pTooltip="Edit login details" (click)="openPasswordDialog()" aria-label="Edit login details"> Update</button>
-
-                    </div>
-                </ng-template>
-                <div class="p-fluid">
-                    <div class="p-formgrid grid col-12">
-                        <div class="grid p-fluid" style="margin: 10px;width: 100%;">
-
-                            <div class="col-12 md:col-6">
-                                <div class="grid">
-                                    <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                                        style="margin-top: 5px;">
-                                        <label style="font-weight: lighter;">Username: </label>
-                                        <label style="font-weight: bold;">{{ user?.username }}</label>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-12 md:col-6">
-                                <div class="grid">
-                                    <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                                        style="margin-top: 5px;">
-                                        <label style="font-weight: lighter;">Password: </label>
-                                        <label style="font-weight: bold;">****************</label>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-12 md:col-6">
-                                <div class="grid">
-                                    <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                                        style="margin-top: 5px;">
-                                        <label style="font-weight: lighter;">Last Login: </label>
-                                        <label style="font-weight: bold;">
-                                            {{ user?.lastLoginDate ? (user.lastLoginDate | date: 'MM/dd/yyyy') :
-                                            'Never logged in' }}
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-12 md:col-6">
-                                <div class="grid">
-                                    <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                                        style="margin-top: 5px;">
-                                        <label style="font-weight: lighter;">Status: </label>
-                                        <span class="role-chip">{{ user?.status}}</span>
-                                    </div>
-                                </div>
-                            </div>
-
-
-
-                        </div>
-
-
-                    </div>
-                </div>
-            </p-panel>
-
+  <section class="profile-card">
+    <header class="card-heading">
+      <div class="identity">
+        <div class="avatar-wrap">
+          <img *ngIf="user?.image" [src]="'data:image/png;base64,' + user?.image" alt="Profile Image" class="profile-header-img">
+          <span *ngIf="!user?.image" class="pi pi-user profile-header-img avatar-placeholder" aria-hidden="true"></span>
+          <label for="profileImageInput" class="upload-btn" title="Change profile photo">
+            <span class="pi pi-camera" aria-hidden="true"></span>
+            <input id="profileImageInput" type="file" accept="image/*" (change)="onProfileImageChange($event)" aria-label="Change profile photo">
+          </label>
+          <span *ngIf="uploadingImage" class="pi pi-spin pi-spinner image-upload-spinner" role="status" aria-label="Uploading profile image"></span>
         </div>
-    </div>
-</div>
+        <div class="identity-text">
+          <h5>My personal details</h5>
+          <p>{{ user?.name }} {{ user?.surname }}</p>
+        </div>
+      </div>
+      <button pButton pRipple type="button" severity="secondary" [outlined]="true" icon="pi pi-pencil"
+        [disabled]="loading || loadingProfileOptions" (click)="openProfileDialog()" aria-label="Edit profile"> Update</button>
+    </header>
+    <dl class="profile-details">
+      <div class="detail-item"><dt>Title:</dt><dd>{{ (user?.title) ?? "—" }}</dd></div>
+      <div class="detail-item"><dt>Name:</dt><dd>{{ (user?.name) ?? "—" }}</dd></div>
+      <div class="detail-item"><dt>Surname:</dt><dd>{{ (user?.surname) ?? "—" }}</dd></div>
+      <div class="detail-item"><dt>ID Number:</dt><dd>{{ (user?.rsaId) ?? "—" }}</dd></div>
+      <div class="detail-item"><dt>Gender:</dt><dd>{{ (user?.gender) ?? "—" }}</dd></div>
+      <div class="detail-item"><dt>Cell Number:</dt><dd>{{ (user?.cellNumber) ?? "—" }}</dd></div>
+      <div class="detail-item"><dt>Email:</dt><dd>{{ (user?.email) ?? "—" }}</dd></div>
+      <div class="detail-item"><dt>Date created:</dt><dd>{{ (user?.createDate | date: 'MM/dd/yyyy') ?? "—" }}</dd></div>
+      <div class="detail-item detail-wide">
+        <dt>User Roles:</dt>
+        <dd>
+          <ng-container *ngIf="user?.roles?.length; else noRoles">
+            <span *ngFor="let role of user.roles" class="role-chip">{{ role.description || role }}</span>
+          </ng-container>
+          <ng-template #noRoles><span class="text-muted">No roles assigned</span></ng-template>
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="profile-card">
+    <header class="card-heading">
+      <div class="identity">
+        <span class="pi pi-lock security-icon" aria-hidden="true"></span>
+        <div class="identity-text"><h5>My login details</h5><p>Manage your password and sign-in information.</p></div>
+      </div>
+      <button pButton pRipple type="button" severity="secondary" [outlined]="true" icon="pi pi-pencil"
+        (click)="openPasswordDialog()" aria-label="Edit login details"> Update</button>
+    </header>
+    <dl class="profile-details">
+      <div class="detail-item"><dt>Username:</dt><dd>{{ user?.username || '—' }}</dd></div>
+      <div class="detail-item"><dt>Password:</dt><dd>****************</dd></div>
+      <div class="detail-item"><dt>Last Login:</dt><dd>{{ user?.lastLoginDate ? (user.lastLoginDate | date: 'MM/dd/yyyy') : 'Never logged in' }}</dd></div>
+      <div class="detail-item"><dt>Status:</dt><dd><span class="role-chip" [class.status-active]="user?.status?.toLowerCase() === 'active'" [class.status-inactive]="user?.status?.toLowerCase() === 'in_active' || user?.status?.toLowerCase() === 'inactive' || user?.status?.toLowerCase() === 'in active'">{{ user?.status || '—' }}</span></dd></div>
+    </dl>
+  </section>
+</section>

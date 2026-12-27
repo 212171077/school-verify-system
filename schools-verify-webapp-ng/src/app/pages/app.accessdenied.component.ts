@@ -4,6 +4,7 @@ import { Component } from '@angular/core';
     standalone: false,
   selector: 'app-accessdenied',
   templateUrl: './app.accessdenied.component.html',
+  styleUrls: ['./app.exception.shared.scss']
 })
 export class AppAccessdeniedComponent {
 

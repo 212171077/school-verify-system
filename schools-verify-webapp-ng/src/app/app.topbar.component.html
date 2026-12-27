@@ -1,125 +1,88 @@
-<style>
-    @keyframes shake {
+<header class="sv-topbar" aria-label="Application header">
+    <div class="sv-topbar-leading">
+        <button id="sv-navigation-button" type="button" class="sv-icon-button layout-menu-button"
+                aria-label="Toggle navigation" aria-controls="sv-primary-navigation"
+                [attr.aria-expanded]="appMain.navigationOpen" (click)="appMain.onMenuButtonClick($event)">
+            <i class="pi pi-bars" aria-hidden="true"></i>
+        </button>
 
-        0%,
-        100% {
-            transform: translateX(0);
-        }
+        <a class="sv-brand" routerLink="/dashboard" aria-label="School Verify dashboard">
+            <img id="topbar-logo" src="assets/layout/images/logo-black.png" alt="School Verify" />
+        </a>
+    </div>
 
-        10%,
-        30%,
-        50%,
-        70%,
-        90% {
-            transform: translateX(-2px) rotate(0deg);
-        }
-
-        20%,
-        40%,
-        60%,
-        80% {
-            transform: translateX(2px) rotate(0deg);
-        }
-    }
-
-    .shake-animation {
-        animation: shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
-    }
-
-    .online-dot {
-        position: absolute;
-        bottom: 6px;
-        left: 32px;
-        width: 12px;
-        height: 12px;
-        background: #4caf50;
-        border: 2px solid #fff;
-        border-radius: 50%;
-        z-index: 2;
-        box-shadow: 0 0 0 2px #e0e0e0;
-    }
-</style>
-<script>
-    // Show "Logout" text on wider screens
-    window.addEventListener('resize', function () {
-        var logoutText = document.querySelector('.logout-text');
-        if (logoutText) {
-            logoutText.style.display = window.innerWidth >= 600 ? 'inline' : 'none';
-        }
-    });
-    // Initial check
-    var logoutText = document.querySelector('.logout-text');
-    if (logoutText) {
-        logoutText.style.display = window.innerWidth >= 600 ? 'inline' : 'none';
-    }
-</script>
-
-<div class="layout-topbar">
-
-    <a class="layout-right-panel-button layout-topbar-icon logout-btn" (click)="logOut()" href="#" pTooltip="Sign Out"
-        tooltipPosition="bottom"
-        style="display: flex; align-items: center; gap: 0.5em; color: #fff; font-weight: 500; transition: background 0.2s, color 0.2s; padding: 0.4em 1em; border-radius: 20px; background: transparent;"
-        onmouseover="this.style.background='#e57373'; this.style.color='#fff';"
-        onmouseout="this.style.background='transparent'; this.style.color='#fff';">
-        <i class="pi pi-sign-out"></i>
-    </a>
-
-    <a href="#" class="layout-menu-button layout-topbar-icon" (click)="appMain.onMenuButtonClick($event)">
-        <i class="pi pi-bars"></i>
-    </a>
-
-    <a href="#" class="layout-topbar-logo">
-        <img id="topbar-logo" src="assets/layout/images/logo-white.png" alt="roma-layout"
-            style="width: 150px; height: 50px; object-fit: contain; margin-left: 1rem;" />
-    </a>
-
-    <span class="layout-topbar-search">
-
-    </span>
-
-    <ul class="topbar-menu">
-        <li class="user-profile" [ngClass]="{'active-topmenuitem fadeInDown': appMain.topbarUserMenuActive}">
-            <a href="#/dashboard/pages/my-profile" *ngIf="!app.inlineUser" style="position: relative;">
-                <img *ngIf="!user?.image" src="assets/layout/images/profile.png" alt="roma-layout"
-                    style="border-radius: 50%; object-fit: cover; border: 3px solid #ffffff; width: 36px; height: 36px;" />
-
-                <img *ngIf="user?.image" [src]="'data:image/png;base64,' + user?.image" alt="Profile Image"
-                    class="profile-header-img mr-2"
-                    style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 3px solid #ffffff;" />
-
-                <!-- Online green dot -->
-                <span class="online-dot"></span>
-
-                <div class="layout-profile-userinfo">
-                    <span class="layout-profile-name">{{user?.name}} {{user?.surname}}</span>
-                    <span class="layout-profile-role">{{user?.mainRole}}</span>
+    <div class="sv-topbar-actions">
+        <div class="sv-topbar-popover-anchor">
+            <a id="sv-tasks-button" href="#" role="button" class="sv-icon-button layout-topbar-icon"
+               aria-label="Tasks" [attr.aria-expanded]="appMain.topbarNotificationMenuActive"
+               aria-controls="sv-tasks-panel"
+               (click)="appMain.onTopbarNotificationMenuButtonClick($event)"
+               (keydown.space)="appMain.onTopbarNotificationMenuButtonClick($event)">
+                <i class="pi pi-bell" aria-hidden="true"></i>
+                <span *ngIf="totalTasks" class="sv-task-badge" [attr.aria-label]="totalTasks + ' assigned tasks'">{{totalTasks > 99 ? '99+' : totalTasks}}</span>
+            </a>
+            <section *ngIf="appMain.topbarNotificationMenuActive" id="sv-tasks-panel"
+                     class="sv-topbar-popover sv-tasks-popover" aria-label="Your tasks"
+                     (click)="$event.stopPropagation()">
+                <div class="sv-popover-heading">
+                    <div>
+                        <h2>Your tasks</h2>
+                        <p>Assigned work awaiting your attention.</p>
+                    </div>
+                    <span class="sv-task-total">{{totalTasks}}</span>
                 </div>
-            </a>
-        </li>
-
-
-
-        <li [ngClass]="{'active-topmenuitem fadeInDown': appMain.topbarNotificationMenuActive}">
-            <a href="#" class="layout-topbar-icon" (click)="appMain.onTopbarNotificationMenuButtonClick($event)">
-                <i class="topbar-icon pi pi-bell mr-4 p-text-secondary" pBadge style="font-size: 2rem;color: white;"
-                    value="{{totalTasks}}" [ngClass]="{ 'shake-animation': animateShake }"></i>
-            </a>
-
-            <ul *ngIf="totalTasks > 0" class="fadeInDown">
-                <div *ngFor="let task of tasks">
-                    <li role="menuitem">
-                        <a [href]="task.url">
-                            <img src="{{task.image}}" alt="">
-                            <div class="topbar-menu-info">
-                                <span class="topbar-menu-name">{{ task.description }}</span>
-                                <span class="topbar-menu-role">{{ task.objective }}</span>
-                            </div>
+                <p *ngIf="tasksLoading" class="sv-popover-empty">Loading your tasks…</p>
+                <p *ngIf="!tasksLoading && !totalTasks && !tasksFailed" class="sv-popover-empty">You're all caught up. No open tasks.</p>
+                <p *ngIf="tasksFailed" class="sv-popover-empty">Tasks are temporarily unavailable.</p>
+                <ul *ngIf="totalTasks" class="sv-task-list">
+                    <li *ngFor="let task of tasks">
+                        <a [href]="task.url" (click)="appMain.closeTasks()">
+                            <span class="sv-task-icon"><i class="pi pi-check-square" aria-hidden="true"></i></span>
+                            <span class="sv-task-copy">
+                                <strong>{{task.description}}</strong>
+                                <small *ngIf="task.objective">{{task.objective}}</small>
+                            </span>
+                            <i class="pi pi-chevron-right" aria-hidden="true"></i>
                         </a>
                     </li>
+                </ul>
+            </section>
+        </div>
+
+        <div class="sv-topbar-popover-anchor sv-account">
+            <button id="sv-account-button" type="button" class="sv-account-button"
+                    aria-label="Account menu" [attr.aria-expanded]="appMain.topbarUserMenuActive"
+                    aria-controls="sv-account-panel" (click)="appMain.onTopbarUserMenuButtonClick($event)">
+                <span class="sv-avatar">
+                    <img *ngIf="user?.image" [src]="'data:image/jpeg;base64,' + user.image" alt="" />
+                    <span *ngIf="!user?.image" aria-hidden="true">{{initials}}</span>
+                </span>
+                <span class="sv-account-summary">
+                    <strong>{{displayName}}</strong>
+                    <small>{{displayRole}}</small>
+                </span>
+                <i class="pi pi-chevron-down sv-account-chevron" aria-hidden="true"></i>
+            </button>
+            <section *ngIf="appMain.topbarUserMenuActive" id="sv-account-panel"
+                     class="sv-topbar-popover sv-account-popover" aria-label="Your account"
+                     (click)="$event.stopPropagation()">
+                <div class="sv-popover-heading">
+                    <div>
+                        <h2>{{displayName}}</h2>
+                        <p>{{displayRole}}</p>
+                    </div>
                 </div>
-            </ul>
+                <a routerLink="/dashboard/pages/my-profile" class="sv-account-link" (click)="appMain.topbarUserMenuActive = false">
+                    <i class="pi pi-user" aria-hidden="true"></i>
+                    <span>My Profile</span>
+                    <i class="pi pi-chevron-right" aria-hidden="true"></i>
+                </a>
+            </section>
+        </div>
 
-        </li>
-
-    </ul>
-</div>
+        <button type="button" class="sv-icon-button logout-btn" aria-label="Sign Out" (click)="logOut()">
+            <i class="pi pi-sign-out" aria-hidden="true"></i>
+            <span class="sv-signout-label">Sign out</span>
+        </button>
+    </div>
+</header>
