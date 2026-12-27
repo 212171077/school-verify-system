@@ -36,7 +36,7 @@ jobs:
       - name: Install Playwright dependencies
         working-directory: schools-verify-webapp-ng
         run: |
-          npm ci
+          node e2e/ensure-deps.mjs
           npx playwright install --with-deps chromium
       - name: Test readiness checks
         run: node --test e2e-live/wait-ready.test.mjs
