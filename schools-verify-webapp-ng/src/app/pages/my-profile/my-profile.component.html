@@ -109,7 +109,7 @@
                         <p-autoComplete inputId="profile-title" [formControl]="titleControl"
                             [forceSelection]="true" [suggestions]="filteredTitleOptions"
                             (completeMethod)="filterOptions($event, titleOptions, 'filteredTitleOptions')" optionLabel="label" optionValue="value"
-                            [dropdown]="true">
+                            [dropdown]="true" appendTo="body" dropdownAriaLabel="Choose title">
                         </p-autoComplete>
                         <div *ngIf="titleControl.invalid && titleControl.touched" class="error">
                             Please select the title.
@@ -121,7 +121,7 @@
                         <p-autoComplete inputId="profile-gender" [formControl]="genderControl"
                             [forceSelection]="true" [suggestions]="filteredGenderOptions"
                             (completeMethod)="filterOptions($event, genderOptions, 'filteredGenderOptions')"
-                            optionLabel="label" optionValue="value" [dropdown]="true">
+                            optionLabel="label" optionValue="value" [dropdown]="true" appendTo="body" dropdownAriaLabel="Choose gender">
                         </p-autoComplete>
                         <div *ngIf="genderControl.invalid && genderControl.touched" class="error">
                             Please select the gender.
@@ -217,7 +217,7 @@
 
 
                         <button pButton pRipple type="button" class="p-button mr-2 mb-2" style="margin-left: auto;"
-                            pTooltip="Edit Profile" (click)="openProfileDialog()" aria-label="Edit profile"> Update</button>
+                            pTooltip="Edit Profile" [disabled]="loading || loadingProfileOptions" (click)="openProfileDialog()" aria-label="Edit profile"> Update</button>
 
                     </div>
                 </ng-template>

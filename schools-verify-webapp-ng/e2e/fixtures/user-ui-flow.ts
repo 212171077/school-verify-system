@@ -2,11 +2,25 @@ import { expect, Page } from '@playwright/test';
 
 async function chooseAutocomplete(page:Page,id:string,value:string){
  const input=page.locator('#'+id);
- // A profile field may already contain the target; filling the identical value
- // doesn't consistently dispatch a new autocomplete search.
- await input.clear();
- await input.fill(value);
- await page.getByRole('option',{name:value,exact:true}).click();
+ // Bring the field into the middle of the scrollable mobile dialog before
+ // opening its overlay; scrolling a parent after opening dismisses PrimeNG.
+ await input.evaluate(element=>element.scrollIntoView({block:'center',inline:'nearest'}));
+ await expect(input).toHaveAttribute('aria-expanded','false');
+ // Re-select an existing value using the actual dropdown button. Clearing a
+ // pre-filled input schedules a separate delayed hide that can race the search.
+ if(await input.inputValue()===value){
+  await input.locator('..').locator('button.p-autocomplete-dropdown').click();
+ }else{
+  await input.fill(value);
+ }
+ await expect(input).toHaveAttribute('aria-expanded','true');
+ const listId=await input.getAttribute('aria-controls');
+ expect(listId).toBeTruthy();
+ const option=page.locator('[id="'+listId+'"]').getByRole('option',{name:value,exact:true});
+ await option.click();
+ await expect(input).toHaveValue(value);
+ await expect(input).toHaveAttribute('aria-expanded','false');
+ await expect(option).toBeHidden();
 }
 async function toggleRole(page:Page,selector:string,name:string){
  const multiselect=page.locator(selector);
@@ -107,7 +121,9 @@ export async function exerciseOwnProfile(page:Page,project:string,oldPassword:st
  const updated=page.waitForResponse(r=>r.url().endsWith('/api/user/update_user_details')&&r.request().method()==='POST');
  await expect(profileSubmit).toBeEnabled();
  await profileSubmit.click();
- expect((await updated).status()).toBe(200);
+ const profileResponse=await updated;
+ expect(profileResponse.status()).toBe(200);
+ expect(profileResponse.request().postDataJSON()).toMatchObject({title:{option:'Test Title'},gender:{option:'Test Gender'}});
  await expect(profile).toBeHidden();
  await expect(page.getByText(surname,{exact:true})).toBeVisible();
 

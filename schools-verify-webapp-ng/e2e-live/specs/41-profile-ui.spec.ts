@@ -30,6 +30,8 @@ test('ordinary user updates own profile, changes password and uploads image thro
  await exerciseOwnProfile(page,tag,password,newPassword);
  expect(db('SELECT surname FROM users WHERE email='+sql(email))).toBe('ProfileUpdated'+tag);
  expect(db('SELECT cell_number FROM users WHERE email='+sql(email))).toBe('0720000000');
+ expect(db('SELECT t.description FROM users u JOIN title t ON u.title_id=t.id WHERE u.email='+sql(email))).toBe('Test Title');
+ expect(db('SELECT g.description FROM users u JOIN gender g ON u.gender_id=g.id WHERE u.email='+sql(email))).toBe('Test Gender');
  expect(db('SELECT COUNT(*) FROM users WHERE email='+sql(email)+' AND image IS NOT NULL')).toBe('1');
  const after=await loginApi(request,alias,newPassword);
  expect(after.id).toBe(before.id);

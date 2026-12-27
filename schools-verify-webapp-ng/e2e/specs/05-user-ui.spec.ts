@@ -17,7 +17,21 @@ test('an ordinary user receives their own role, can update their profile and is 
  expect(session.roles).toEqual(['ROLE_USER']);
  const menu=await page.evaluate(()=>sessionStorage.getItem('userMenus'));
  expect(menu).not.toContain('user-management');
- await open(page,'dashboard/pages/my-profile');
+ // Hold the gender lookup while personal details and title load. A user must
+ // not be able to open an edit form whose required lookup options are missing.
+ let releaseGender!:()=>void;
+ const genderGate=new Promise<void>(resolve=>{releaseGender=resolve;});
+ await page.route(url=>url.pathname.endsWith('/get_drop_down_options')&&url.searchParams.get('description')==='Gender',async route=>{
+  await genderGate;
+  await route.fallback();
+ });
+ try{
+  await open(page,'dashboard/pages/my-profile');
+  await expect(page.getByText('profile-'+tag+'@example.invalid',{exact:true}).first()).toBeVisible();
+  await expect(page.getByRole('button',{name:'Edit profile',exact:true})).toBeDisabled({timeout:3000});
+ }finally{
+  releaseGender();
+ }
  await exerciseOwnProfile(page,tag,password,'ChangedProfile123@');
  // This is a deliberate unauthorized route visit rather than reliance on a hidden menu.
  await open(page,'dashboard/pages/user-management');

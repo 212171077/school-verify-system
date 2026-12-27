@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, ElementRef, OnInit } from '@angular/core';
 import { ReactiveFormsModule, FormsModule, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { finalize, forkJoin } from 'rxjs';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { AutoCompleteModule } from 'primeng/autocomplete';
 import { ButtonModule } from 'primeng/button';
@@ -55,6 +56,8 @@ export class MyProfileComponent implements OnInit {
   displayProfileDetails: boolean = false;
   savingProfile = false;
   savingPassword = false;
+  loadingProfileOptions = true;
+  private profileOptionsLoaded = false;
 
   titleOptions: any[] = [];
   filteredTitleOptions: any[] = [];
@@ -172,7 +175,11 @@ export class MyProfileComponent implements OnInit {
   }
 
   openProfileDialog() {
-    if (this.loading || !this.user) return;
+    if (this.loading || !this.user || this.loadingProfileOptions) return;
+    if (!this.profileOptionsLoaded) {
+      this.initDropdownOptionsData(true);
+      return;
+    }
     this.populateProfileForm();
     this.displayProfileDetails = true;
   }
@@ -265,20 +272,30 @@ export class MyProfileComponent implements OnInit {
 
   }
 
-  initDropdownOptionsData() {
-    this.loadDropdown('Title', 'titleOptions');
-    this.loadDropdown('Gender', 'genderOptions');
-
-  }
-
-  loadDropdown(description: string, targetProperty: string): void {
-    this.schoolsVerifyService.getDropDownOptions(description).subscribe(options => {
-      // Map DropDown[] to { label, value } format
-      const formatted = options.map(o => ({
-        label: o.option,
-        value: o.option
-      }));
-      (this as any)[targetProperty] = formatted;
+  initDropdownOptionsData(openAfterLoad = false) {
+    this.loadingProfileOptions = true;
+    forkJoin({
+      titles: this.schoolsVerifyService.getDropDownOptions('Title'),
+      genders: this.schoolsVerifyService.getDropDownOptions('Gender')
+    }).pipe(finalize(() => this.loadingProfileOptions = false)).subscribe({
+      next: ({ titles, genders }) => {
+        this.titleOptions = titles.map(o => ({ label: o.option, value: o.option }));
+        this.genderOptions = genders.map(o => ({ label: o.option, value: o.option }));
+        this.profileOptionsLoaded = true;
+        if (openAfterLoad && this.user) {
+          this.populateProfileForm();
+          this.displayProfileDetails = true;
+        }
+      },
+      error: () => {
+        this.profileOptionsLoaded = false;
+        this.messageService.add({
+          key: 'tst',
+          severity: 'error',
+          summary: 'Unable to load profile options',
+          detail: 'Select Update to try again.'
+        });
+      }
     });
   }
 
