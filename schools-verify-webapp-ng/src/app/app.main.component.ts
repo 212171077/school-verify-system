@@ -1,9 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { PrimeNGConfig } from 'primeng/api';
+import { PrimeNG } from 'primeng/config';
 import { MenuService } from './app.menu.service';
 import {AppComponent} from './app.component';
 
 @Component({
+    standalone: false,
     selector: 'app-main',
     templateUrl: './app.main.component.html',
 })
@@ -43,7 +44,7 @@ export class AppMainComponent {
 
     inlineUserMenuActive = false;
 
-    constructor(private menuService: MenuService, private primengConfig: PrimeNGConfig, public app: AppComponent) { }
+    constructor(private menuService: MenuService, private primengConfig: PrimeNG, public app: AppComponent) { }
 
     onLayoutClick() {
         if (!this.userMenuClick) {
@@ -158,7 +159,7 @@ export class AppMainComponent {
 
     onRippleChange(event) {
         this.app.ripple = event.checked;
-        this.primengConfig = event.checked;
+        this.primengConfig.ripple.set(event.checked);
     }
 
     isHorizontal() {

@@ -1,7 +1,7 @@
 # Stage 1: Compile and Build Angular codebase
 
-# Use Node.js v18 LTS
-FROM node:20 AS build
+# Use Node.js v22 LTS
+FROM node:22 AS build
 
 # Set the working directory
 WORKDIR /usr/src/app
@@ -10,7 +10,7 @@ WORKDIR /usr/src/app
 COPY ./ .
 
 # Install dependencies
-RUN npm install --force
+RUN npm ci
 
 # Generate the build of the application
 RUN npm run build

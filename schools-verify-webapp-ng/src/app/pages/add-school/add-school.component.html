@@ -139,8 +139,8 @@
               <!-- Registration Date -->
               <div class="col-12 mb-2 lg:col-6 lg:mb-0">
                 <label>Registration Date <span class="required">*</span></label>
-                <p-calendar [(ngModel)]="institution.registrationDate" name="registrationDate" showIcon="true"
-                  dateFormat="yy-mm-dd" required #registrationDate="ngModel"></p-calendar>
+                <p-datepicker [(ngModel)]="institution.registrationDate" name="registrationDate" showIcon="true"
+                  dateFormat="yy-mm-dd" required #registrationDate="ngModel"></p-datepicker>
                 <div *ngIf="registrationDate.invalid && registrationDate.touched" class="error">
                   Please select a valid Registration Date.
                 </div>
@@ -432,7 +432,7 @@
 
             <div class="col-12 mb-2 lg:col-12 lg:mb-0">
               <label>Postal Address <span class="required">*</span></label>
-              <textarea pInputTextarea [(ngModel)]="institution.postAddress" name="postAddress" rows="5" required
+              <textarea pTextarea [(ngModel)]="institution.postAddress" name="postAddress" rows="5" required
                 #postAddress="ngModel"></textarea>
               <div *ngIf="postAddress.invalid && postAddress.touched" class="error">Postal Address is required.</div>
             </div>
@@ -550,7 +550,7 @@
 
         <div class="step-navigation">
           <button pButton label="Previous" (click)="prevStep()" [disabled]="currentStep === 1"></button>
-          <p-confirmPopup key="confirm2"></p-confirmPopup>
+          <p-confirmpopup key="confirm2"></p-confirmpopup>
           <button pButton label="Register School" (click)="registerSchool()" [disabled]="!form.valid"></button>
         </div>
       </form>

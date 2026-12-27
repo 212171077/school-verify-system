@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 @Component({
+    standalone: false,
   selector: 'app-topbar',
   templateUrl: './app.topbar.component.html'
 })

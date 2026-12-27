@@ -20,7 +20,7 @@
                     <label for="password"
                         style="font-weight: bold; display: block; margin-bottom: 5px;">Password</label>
                     <div class="login-input">
-                        <input id="password" pPassword type="password" [(ngModel)]="password"
+                        <input id="password" pPassword [feedback]="false" type="password" [(ngModel)]="password"
                             style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
                     </div>
                 </div>

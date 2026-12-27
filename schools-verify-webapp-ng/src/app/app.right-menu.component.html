@@ -1,6 +1,5 @@
 <div class="layout-right-panel" [ngClass]="{'layout-right-panel-active': appMain.rightPanelMenuActive}" (click)="appMain.rightMenuClick = true">
-    <p-tabView>
-        <p-tabPanel header="Status">
+    <p-tabs value="0"><p-tablist><p-tab value="0">Status</p-tab><p-tab value="1">Messages</p-tab></p-tablist><p-tabpanels><p-tabpanel value="0">
             <div class="status-title">
                 <span>Datacenter Status</span>
                 <i class="pi pi-download"></i>
@@ -49,8 +48,7 @@
                 <span class="percentage-1">65</span><span class="percentage-2">/88</span> 
                 Servers Online
             </div>
-        </p-tabPanel>
-        <p-tabPanel header="Messages">
+        </p-tabpanel><p-tabpanel value="1">
             <div class="messages-title">
                 <span>November 13, 2018</span>
             </div>
@@ -80,6 +78,5 @@
                 <span class="time col-4">08:50 GMT+03:00</span>
                 <span class="message-2 col-8">We are investigating reports of elevated error rates.</span>
             </div>
-        </p-tabPanel>
-    </p-tabView>
+        </p-tabpanel></p-tabpanels></p-tabs>
 </div>

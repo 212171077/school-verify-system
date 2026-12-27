@@ -18,6 +18,6 @@ export async function lookupCrud(page:Page,spec:typeof lookups[number],tag:strin
  row=page.locator('p-table tbody tr').filter({hasText:revised});
  await expect(row).toBeVisible();assertDb?.(revised,1);assertDb?.(original,0);
  await row.locator('button:has(.pi-trash)').click();
- await page.locator('.p-confirm-popup:visible').last().getByRole('button',{name:'Yes'}).click();
+ await page.getByRole('alertdialog').last().getByRole('button',{name:'Yes'}).click();
  await expect(row).toHaveCount(0);assertDb?.(revised,0);
 }

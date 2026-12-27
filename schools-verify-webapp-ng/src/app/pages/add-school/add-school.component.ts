@@ -6,12 +6,12 @@ import { ActivatedRoute } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { AutoCompleteModule } from 'primeng/autocomplete';
 import { ButtonModule } from 'primeng/button';
-import { CalendarModule } from 'primeng/calendar';
+import { DatePickerModule } from 'primeng/datepicker';
 import { ConfirmPopupModule } from 'primeng/confirmpopup';
 import { DialogModule } from 'primeng/dialog';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
-import { InputTextareaModule } from 'primeng/inputtextarea';
+import { TextareaModule } from 'primeng/textarea';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { ToastModule } from 'primeng/toast';
@@ -31,9 +31,9 @@ import { SchoolsVerifyService } from 'src/app/services/schools-verify.service';
     DialogModule,
     ReactiveFormsModule,
     ToastModule,
-    DropdownModule,
-    CalendarModule,
-    InputTextareaModule,
+    SelectModule,
+    DatePickerModule,
+    TextareaModule,
     AutoCompleteModule,
     ToastModule,
     ConfirmPopupModule,

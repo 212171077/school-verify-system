@@ -30,13 +30,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: npm
           cache-dependency-path: schools-verify-webapp-ng/package-lock.json
       - name: Install Playwright dependencies
         working-directory: schools-verify-webapp-ng
         run: |
-          npm ci --force
+          npm ci
           npx playwright install --with-deps chromium
       - name: Build and test isolated monorepo stack
         run: ./run-e2e-live-tests.sh --headless

@@ -4,6 +4,7 @@ import { SchoolsVerifyService } from '../services/schools-verify.service';
 import { MessageService } from 'primeng/api';
 
 @Component({
+    standalone: false,
   selector: 'app-login',
   templateUrl: './app.login.component.html',
   providers: [MessageService]

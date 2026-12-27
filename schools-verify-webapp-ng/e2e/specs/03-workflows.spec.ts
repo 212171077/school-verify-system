@@ -18,13 +18,13 @@ test('school registration first step enables only after all required fields',asy
  for(const [key,value] of Object.entries({dataYear:String(new Date().getFullYear()),instStatus:'Open',sector:'Test Sector',typeDoE:'Test TypeDoE',phasePED:'Test PhasePED',specialisation:'Test Specialisation'})){
   await page.locator('p-autoComplete[name="'+key+'"] input').fill(value);await page.getByRole('option',{name:value,exact:true}).click();
  }
- await page.locator('p-calendar[name="registrationDate"] button').click();
+ await page.locator('p-datepicker[name="registrationDate"] button').click();
  await page.locator('.p-datepicker:visible .p-datepicker-today span[data-date]').click();
  await expect(next).toBeEnabled();await next.click();await expect(page.locator('input[name="paypointNo"]')).toBeVisible();
 });
 test('supervisor approval sends school and task identifiers',async({page,signIn,calls})=>{
  await signIn('supervisor');await open(page,'dashboard/pages/school-approval?uuid=e2e-seed-school&task-id=12');
  await page.getByRole('button',{name:'Approve School'}).click();
- await page.locator('.p-confirm-popup:visible').last().getByRole('button',{name:'Yes'}).click();
+ await page.getByRole('alertdialog').last().getByRole('button',{name:'Yes'}).click();
  await expect.poll(()=>calls.find(c=>c.path.endsWith('/approve_institution'))?.data.institutionId).toBe(1);
 });

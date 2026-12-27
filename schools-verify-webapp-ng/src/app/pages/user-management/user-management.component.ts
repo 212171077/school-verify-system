@@ -4,12 +4,12 @@ import { ReactiveFormsModule, FormsModule, FormControl, Validators } from '@angu
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { AutoCompleteModule } from 'primeng/autocomplete';
 import { ButtonModule } from 'primeng/button';
-import { CalendarModule } from 'primeng/calendar';
+import { DatePickerModule } from 'primeng/datepicker';
 import { ConfirmPopupModule } from 'primeng/confirmpopup';
 import { DialogModule } from 'primeng/dialog';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
-import { InputTextareaModule } from 'primeng/inputtextarea';
+import { TextareaModule } from 'primeng/textarea';
 import { PanelModule } from 'primeng/panel';
 import { Table, TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
@@ -39,9 +39,9 @@ interface Role {
     TagModule,
     DialogModule,
     ReactiveFormsModule,
-    DropdownModule,
-    CalendarModule,
-    InputTextareaModule,
+    SelectModule,
+    DatePickerModule,
+    TextareaModule,
     AutoCompleteModule,
     ConfirmPopupModule,
     MultiSelectModule

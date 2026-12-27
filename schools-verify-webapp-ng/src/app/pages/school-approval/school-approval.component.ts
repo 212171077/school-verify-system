@@ -15,7 +15,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { SchoolsVerifyService } from 'src/app/services/schools-verify.service';
 import { ListboxModule } from 'primeng/listbox';
 import { FormsModule } from '@angular/forms';
-import { co } from '@fullcalendar/core/internal-common';
 import { SchoolDetailsViewComponent } from '../school-details-view/school-details-view.component';
 
 @Component({

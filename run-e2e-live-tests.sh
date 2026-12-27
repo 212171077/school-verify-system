@@ -52,7 +52,7 @@ started=1
 echo "Waiting for seeded application and Mailpit readiness..."
 node e2e-live/wait-ready.mjs
 cd schools-verify-webapp-ng
-if [[ ! -x node_modules/.bin/playwright ]]; then npm ci --force; fi
+if [[ ! -x node_modules/.bin/playwright ]]; then npm ci; fi
 if [[ -z "${E2E_CHROMIUM_EXECUTABLE:-}" ]]; then npx playwright install chromium; fi
 set +e
 npx playwright test --config e2e-live/playwright.live.config.ts "${args[@]}"

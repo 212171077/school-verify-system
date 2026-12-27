@@ -13,14 +13,13 @@ import {AvatarGroupModule} from 'primeng/avatargroup';
 import {BadgeModule} from 'primeng/badge';
 import {BreadcrumbModule} from 'primeng/breadcrumb';
 import {ButtonModule} from 'primeng/button';
-import {CalendarModule} from 'primeng/calendar';
+import {DatePickerModule} from 'primeng/datepicker';
 import {CardModule} from 'primeng/card';
 import {CarouselModule} from 'primeng/carousel';
 import {CascadeSelectModule} from 'primeng/cascadeselect';
 import {ChartModule} from 'primeng/chart';
 import {CheckboxModule} from 'primeng/checkbox';
 import {ChipModule} from 'primeng/chip';
-import {ChipsModule} from 'primeng/chips';
 import {ConfirmDialogModule} from 'primeng/confirmdialog';
 import {ConfirmPopupModule} from 'primeng/confirmpopup';
 import {ColorPickerModule} from 'primeng/colorpicker';
@@ -28,7 +27,7 @@ import {ContextMenuModule} from 'primeng/contextmenu';
 import {DataViewModule} from 'primeng/dataview';
 import {DialogModule} from 'primeng/dialog';
 import {DividerModule} from 'primeng/divider';
-import {DropdownModule} from 'primeng/dropdown';
+import {SelectModule} from 'primeng/select';
 import {FieldsetModule} from 'primeng/fieldset';
 import {FileUploadModule} from 'primeng/fileupload';
 import {GalleriaModule} from 'primeng/galleria';
@@ -36,9 +35,9 @@ import {ImageModule} from 'primeng/image';
 import {InplaceModule} from 'primeng/inplace';
 import {InputNumberModule} from 'primeng/inputnumber';
 import {InputMaskModule} from 'primeng/inputmask';
-import {InputSwitchModule} from 'primeng/inputswitch';
+import {ToggleSwitchModule} from 'primeng/toggleswitch';
 import {InputTextModule} from 'primeng/inputtext';
-import {InputTextareaModule} from 'primeng/inputtextarea';
+import {TextareaModule} from 'primeng/textarea';
 import {InputGroupModule} from 'primeng/inputgroup';
 import {InputGroupAddonModule} from 'primeng/inputgroupaddon';
 import {KnobModule} from 'primeng/knob';
@@ -46,12 +45,11 @@ import {ListboxModule} from 'primeng/listbox';
 import {MegaMenuModule} from 'primeng/megamenu';
 import {MenuModule} from 'primeng/menu';
 import {MenubarModule} from 'primeng/menubar';
-import {MessagesModule} from 'primeng/messages';
 import {MessageModule} from 'primeng/message';
 import {MultiSelectModule} from 'primeng/multiselect';
 import {OrderListModule} from 'primeng/orderlist';
 import {OrganizationChartModule} from 'primeng/organizationchart';
-import {OverlayPanelModule} from 'primeng/overlaypanel';
+import {PopoverModule} from 'primeng/popover';
 import {PaginatorModule} from 'primeng/paginator';
 import {PanelModule} from 'primeng/panel';
 import {PanelMenuModule} from 'primeng/panelmenu';
@@ -64,16 +62,14 @@ import {RippleModule} from 'primeng/ripple';
 import {ScrollPanelModule} from 'primeng/scrollpanel';
 import {ScrollTopModule} from 'primeng/scrolltop';
 import {SelectButtonModule} from 'primeng/selectbutton';
-import {SidebarModule} from 'primeng/sidebar';
+import {DrawerModule} from 'primeng/drawer';
 import {SkeletonModule} from 'primeng/skeleton';
-import {SlideMenuModule} from 'primeng/slidemenu';
 import {SliderModule} from 'primeng/slider';
 import {SplitButtonModule} from 'primeng/splitbutton';
 import {SplitterModule} from 'primeng/splitter';
-import {StepsModule} from 'primeng/steps';
-import {TabMenuModule} from 'primeng/tabmenu';
+import {StepperModule} from 'primeng/stepper';
 import {TableModule} from 'primeng/table';
-import {TabViewModule} from 'primeng/tabview';
+import {TabsModule} from 'primeng/tabs';
 import {TagModule} from 'primeng/tag';
 import {TerminalModule} from 'primeng/terminal';
 import {TieredMenuModule} from 'primeng/tieredmenu';
@@ -84,7 +80,7 @@ import {ToolbarModule} from 'primeng/toolbar';
 import {TooltipModule} from 'primeng/tooltip';
 import {TreeModule} from 'primeng/tree';
 import {TreeTableModule} from 'primeng/treetable';
-import {VirtualScrollerModule} from 'primeng/virtualscroller';
+import {ScrollerModule} from 'primeng/scroller';
 import {FullCalendarModule} from '@fullcalendar/angular';
 
 import {AppComponent} from './app.component';
@@ -137,6 +133,11 @@ import {PhotoService} from './demo/service/photoservice';
 import {ProductService} from './demo/service/productservice';
 import {IconService} from './demo/service/iconservice';
 import { MessageService } from 'primeng/api';
+import { providePrimeNG } from 'primeng/config';
+import Aura from '@primeuix/themes/aura';
+import { definePreset } from '@primeuix/themes';
+
+const SchoolTheme = definePreset(Aura, { semantic: { primary: { 50: '{sky.50}', 100: '{sky.100}', 200: '{sky.200}', 300: '{sky.300}', 400: '{sky.400}', 500: '{sky.500}', 600: '{sky.600}', 700: '{sky.700}', 800: '{sky.800}', 900: '{sky.900}', 950: '{sky.950}' } } });
 import { AddSchoolComponent } from './pages/add-school/add-school.component';
 import { SchoolsVerifyService } from './services/schools-verify.service';
 import { IncidentsViewComponent } from './pages/incidents-view/incidents-view.component';
@@ -156,14 +157,14 @@ import { IncidentsViewComponent } from './pages/incidents-view/incidents-view.co
         BadgeModule,
         BreadcrumbModule,
         ButtonModule,
-        CalendarModule,
+        DatePickerModule,
         CardModule,
         CarouselModule,
         CascadeSelectModule,
         ChartModule,
         CheckboxModule,
         ChipModule,
-        ChipsModule,
+
         ConfirmDialogModule,
         FullCalendarModule,
         ConfirmPopupModule,
@@ -172,7 +173,7 @@ import { IncidentsViewComponent } from './pages/incidents-view/incidents-view.co
         DataViewModule,
         DialogModule,
         DividerModule,
-        DropdownModule,
+        SelectModule,
         FieldsetModule,
         FileUploadModule,
         GalleriaModule,
@@ -180,9 +181,9 @@ import { IncidentsViewComponent } from './pages/incidents-view/incidents-view.co
         InplaceModule,
         InputNumberModule,
         InputMaskModule,
-        InputSwitchModule,
+        ToggleSwitchModule,
         InputTextModule,
-        InputTextareaModule,
+        TextareaModule,
         InputGroupModule,
         InputGroupAddonModule,
         KnobModule,
@@ -191,11 +192,11 @@ import { IncidentsViewComponent } from './pages/incidents-view/incidents-view.co
         MenuModule,
         MenubarModule,
         MessageModule,
-        MessagesModule,
+
         MultiSelectModule,
         OrderListModule,
         OrganizationChartModule,
-        OverlayPanelModule,
+        PopoverModule,
         PaginatorModule,
         PanelModule,
         PanelMenuModule,
@@ -208,16 +209,16 @@ import { IncidentsViewComponent } from './pages/incidents-view/incidents-view.co
         ScrollPanelModule,
         ScrollTopModule,
         SelectButtonModule,
-        SidebarModule,
+        DrawerModule,
         SkeletonModule,
-        SlideMenuModule,
+
         SliderModule,
         SplitButtonModule,
         SplitterModule,
-        StepsModule,
+        StepperModule,
         TableModule,
-        TabMenuModule,
-        TabViewModule,
+
+        TabsModule,
         TagModule,
         TerminalModule,
         TimelineModule,
@@ -228,9 +229,9 @@ import { IncidentsViewComponent } from './pages/incidents-view/incidents-view.co
         TooltipModule,
         TreeModule,
         TreeTableModule,
-        VirtualScrollerModule,
+        ScrollerModule,
         ReactiveFormsModule,
-        StepsModule,
+        StepperModule,
         CommonModule,
         
     ],
@@ -279,6 +280,7 @@ import { IncidentsViewComponent } from './pages/incidents-view/incidents-view.co
         
     ],
     providers: [
+        providePrimeNG({ ripple: true, theme: { preset: SchoolTheme, options: { darkModeSelector: false } } }),
         {provide: LocationStrategy, useClass: HashLocationStrategy},
         CountryService, CustomerService, EventService, IconService, NodeService,
         PhotoService, ProductService, MenuService, MessageService,SchoolsVerifyService
