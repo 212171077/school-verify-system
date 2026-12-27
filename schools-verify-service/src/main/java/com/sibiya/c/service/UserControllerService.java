@@ -28,6 +28,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @AllArgsConstructor
 @Service
@@ -439,6 +440,7 @@ public class UserControllerService {
     }
   }
 
+  @Transactional(readOnly = true)
   public ResponseEntity<?> findAllUsers() {
     try {
       return ResponseEntity.ok(findAllUserDetails());

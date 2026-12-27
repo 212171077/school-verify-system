@@ -99,7 +99,7 @@ export const lookups = [
     "route": "sector",
     "heading": "Sector",
     "entity": "Sector",
-    "table": "Sector"
+    "table": "sector"
   },
   {
     "route": "specialisation",

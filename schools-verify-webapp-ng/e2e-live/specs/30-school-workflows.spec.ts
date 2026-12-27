@@ -19,9 +19,14 @@ test('public reporting persists school and tracks reference (SV-004)',async({req
  const tag=info.project.name, name='E2E New Report '+tag;
  const res=await request.post('/api/schools-verify/report_bogus_institution',{data:{instName:name,instKnownAs:'Test',additionalInfo:'Synthetic report',userName:'Synthetic',userSurname:'Reporter',userEmail:'public-'+tag+'@example.invalid',userCellNumber:'0710000000',instAddressLine1:'10 Test Road',instAddressLine2:'Campus',instAddressLine3:'',instSuburb:'Test Suburb',instPostalCode:'1234',cityName:'Test TownCity'}});
  expect(res.status()).toBe(200);
- test.fail(true,'SV-004: report creation omits the required deleted flag (async request is accepted but insert fails)');
- await expect.poll(()=>db('SELECT COUNT(*) FROM reported_institutions WHERE institution_name='+sql(name))).toBe('1');
+ await expect.poll(()=>db('SELECT COUNT(*) FROM reported_institutions WHERE deleted=0 AND investigator_id IS NOT NULL AND ref_number IS NOT NULL AND institution_name='+sql(name)),{timeout:30000}).toBe('1');
  const ref=db('SELECT ref_number FROM reported_institutions WHERE institution_name='+sql(name));expect(ref).toBeTruthy();
+ await expect.poll(()=>mailCount('public-'+tag+'@example.invalid','Investigation Notification - Reference Number: '+ref),{timeout:30000}).toBeGreaterThan(0);
+ const admin=await loginApi(request,'admin');
+ await expect.poll(async()=>{
+  const reports=await getApi(request,'schools-verify/find_all_reported_institution',admin.token);
+  return reports.some((report:any)=>report.refNumber===ref && report.institutionName===name);
+ },{timeout:15000}).toBeTruthy();
  await open(page,'');await page.locator('#referenceNumber').fill(ref);await page.getByRole('button',{name:'Check Status'}).click();
  await expect(page.locator('.p-dialog:visible')).toContainText(name);
 });
@@ -34,7 +39,6 @@ test('investigator retrieves assigned school reports and incidents',async({reque
 });
 for(const target of [
  {route:'all-schools',heading:'All Schools',row:'E2e Seed School'},
- {route:'user-management',heading:'Registered Users',row:'Admin'},
  {route:'my-profile',heading:'My Profile'},
  {route:'all-reported-schools',heading:'All Reported Schools',row:'E2e Report desktop'},
  {route:'all-reported-incidents',heading:'All Reported Incidents',row:'Synthetic incident desktop'},
@@ -43,6 +47,27 @@ for(const target of [
  await signIn('admin');await open(page,'dashboard/pages/'+target.route);
  await expect(page.getByRole('heading',{name:target.heading,exact:true})).toBeVisible();
  if(target.row){await page.getByPlaceholder('Search Keyword').fill(target.row);await expect(page.locator('p-table tbody').getByText(target.row,{exact:false}).first()).toBeVisible();}
+});
+test('Registered Users loads real service data',async({page,request,signIn})=>{
+ // The password-reset journey has already exercised the user list in a different
+ // persistence context. Repeated reads must never reuse detached lazy roles.
+ const admin=await loginApi(request,'admin');
+ for(let i=0;i<2;i++){
+  const users=await getApi(request,'user/find_all_user_details',admin.token);
+  expect(users.find((user:any)=>user.email==='admin@example.invalid')?.roles)
+   .toEqual(expect.arrayContaining([expect.objectContaining({name:'ROLE_ADMIN'})]));
+ }
+ await signIn('admin');
+ const [userResponse,rolesResponse]=await Promise.all([
+  page.waitForResponse(r=>r.url().endsWith('/api/user/find_all_user_details')),
+  page.waitForResponse(r=>r.url().endsWith('/api/user/find_all_roles')),
+  open(page,'dashboard/pages/user-management'),
+ ]);
+ expect(userResponse.status()).toBe(200);
+ expect(rolesResponse.status()).toBe(200);
+ await expect(page.getByRole('heading',{name:'Registered Users',exact:true})).toBeVisible();
+ await page.getByPlaceholder('Search Keyword').fill('Admin');
+ await expect(page.locator('p-table tbody').getByText('admin@example.invalid',{exact:true})).toBeVisible();
 });
 test('registration persists school instead of merely acknowledging async request (SV-003)',async({request},info)=>{
  const session=await loginApi(request,'admin'),name='E2E Registration '+info.project.name;
@@ -53,10 +78,15 @@ test('registration persists school instead of merely acknowledging async request
  addressLine1:'Test Road',addressLine2:'Campus',addressLine3:'Test',addressLine4:'Test',postCode:'1234',addrInit:'Test AddrInit',addressee:'Test Addreessee',
  townshipVillage:'Test TownshipVillage',townCity:'Test TownCity',postAddress:'Test',section:'SECTION_21',noFeeSchool:'NO',sectionFunction:'Test',quantile:'1',nodalArea:'Test',allocation:'Test',
  telNum:'0110000000',learners:100,educators:10,demarcationFrom:'Test Province',demarcationTo:'Test Province',oldNatEmis:'',newNatEmis:'',urbanRuralEnum:'URBAN'};
+ const previousMailCount=await mailCount('supervisor@example.invalid','Approve registered school');
  const response=await postApi(request,'schools-verify/register_school',session.token,data);
  expect(response.status()).toBe(200);
- test.fail(true,'SV-003: supervisor lookup uses SPVS instead of ROLE_SPVS');
- await expect.poll(()=>db('SELECT COUNT(*) FROM institution WHERE official_institution_name='+sql(name)),{timeout:10000}).toBe('1');
+ await expect.poll(()=>db('SELECT COUNT(*) FROM institution WHERE deleted=0 AND official_institution_name='+sql(name)),{timeout:30000}).toBe('1');
+ const id=Number(db('SELECT id FROM institution WHERE official_institution_name='+sql(name)));
+ const supervisor=Number(db("SELECT id FROM users WHERE email='supervisor@example.invalid'"));
+ expect(db('SELECT supervisor_user_id FROM institution WHERE id='+id)).toBe(String(supervisor));
+ await expect.poll(()=>db('SELECT COUNT(*) FROM task WHERE class_id='+id+' AND user_id='+supervisor+' AND completed=0 AND deleted=0'),{timeout:30000}).toBe('1');
+ await expect.poll(()=>mailCount('supervisor@example.invalid','Approve registered school'),{timeout:30000}).toBeGreaterThan(previousMailCount);
 });
 test('investigation feedback persists for both report types',async({request},info)=>{
  const session=await loginApi(request,'investigator'),tag=info.project.name;

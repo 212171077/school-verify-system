@@ -20,7 +20,6 @@ import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -38,7 +37,7 @@ public class UserService {
     private AsyncService asyncService;
 
 
-    @Cacheable("users")
+    // Do not cache JPA User entities: lazy roles may be detached in later requests.
     public List<User> findAllUser() {
         return repository.findByDeleted(false);
     }
@@ -69,14 +68,12 @@ public class UserService {
         }
     }
 
-    @CacheEvict(value = "users", allEntries = true)
     public void deleteUser(User user) {
         user.setDeleted(true);
         user.setStatus(UsersStatusEnum.IN_ACTIVE);
         repository.save(user);
     }
 
-    @CacheEvict(value = "users", allEntries = true)
     public void saveUser(User user) throws Exception {
 
         if (user.getId() == null) {

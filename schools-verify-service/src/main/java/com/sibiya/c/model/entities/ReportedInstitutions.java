@@ -95,7 +95,7 @@ public class ReportedInstitutions implements Serializable {
   private TownCity townCityLookup;
 
   @Column(name = "deleted", nullable = false, columnDefinition = ("boolean default false"))
-  private Boolean deleted;
+  private Boolean deleted = false;
 
   @OneToMany(
       mappedBy = "reportedInstitution",

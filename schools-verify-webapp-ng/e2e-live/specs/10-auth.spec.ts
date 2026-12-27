@@ -23,11 +23,18 @@ test('first login changes real password',async({page,request},info)=>{
  expect((await loginApi(request,alias,'ChangedPassword123@')).changePassword).toBe(false);
  await expect.poll(()=>mailCount(email(alias),'Password Updated Successfully'),{timeout:30000}).toBeGreaterThan(0);
 });
-test('password reset persists and sends captured email',async({page},info)=>{
+test('password reset persists and sends captured email',async({page,request},info)=>{
  const alias='reset-'+info.project.name,recipient=email(alias),id=info.project.name==='desktop'?'9001010000050':'9001010000060';
  const before=db('SELECT password FROM users WHERE email='+sql(recipient));
  await open(page,'login');await page.getByText('Forgot Password?',{exact:true}).click();await page.locator('#idNumber').fill(id);await page.locator('#email').fill(recipient);
  await page.getByRole('button',{name:'Submit'}).click();await expect.poll(()=>db('SELECT password FROM users WHERE email='+sql(recipient))).not.toBe(before);
  expect(db('SELECT change_password+0 FROM users WHERE email='+sql(recipient))).toBe('1');
  await expect.poll(()=>mailCount(recipient,'New Password for Your Account'),{timeout:30000}).toBeGreaterThan(0);
+ // Reset reads users in a separate request without accessing their lazy roles.
+ // An admin list immediately afterwards must still return valid role DTOs.
+ const admin=await loginApi(request,'admin');
+ const users=await getApi(request,'user/find_all_user_details',admin.token);
+ expect(users.find((user:any)=>user.email===recipient)?.changePassword).toBe(true);
+ expect(users.find((user:any)=>user.email==='admin@example.invalid')?.roles)
+  .toEqual(expect.arrayContaining([expect.objectContaining({name:'ROLE_ADMIN'})]));
 });

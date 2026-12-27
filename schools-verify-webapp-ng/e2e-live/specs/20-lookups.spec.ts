@@ -15,7 +15,6 @@ test('Reject Reason loads seeded records from real database',async({page,signIn}
 test('Reject Reason creation persists the record (SV-002)',async({request},info)=>{
  const session=await loginApi(request,'admin'), description='E2E Reject Reason '+info.project.name;
  const response=await postApi(request,'schools-verify/save_lookup_data',session.token,{entityName:'RejectReason',data:{description,code:'E2E'}});
- test.fail(true,'SV-002: generic create does not initialize the required deleted flag');
  expect(response.status()).toBe(200);
- expect(db('SELECT COUNT(*) FROM reject_reason WHERE description='+sql(description))).toBe('1');
+ expect(db('SELECT COUNT(*) FROM reject_reason WHERE deleted=0 AND description='+sql(description))).toBe('1');
 });

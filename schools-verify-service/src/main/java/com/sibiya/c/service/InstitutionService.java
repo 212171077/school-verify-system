@@ -180,7 +180,7 @@ public class InstitutionService {
 
     public User getSupervisor() throws Exception {
         User user = null;
-        Optional<Role> supervisorRole = Optional.ofNullable(roleRepository.findByCode("SPVS"));
+        Optional<Role> supervisorRole = Optional.ofNullable(roleRepository.findByCode("ROLE_SPVS"));
         if (supervisorRole.isPresent()) {
             List<UserRole> userRoleList = userRoleRepository.findByRole(supervisorRole.get());
             if (userRoleList != null && !userRoleList.isEmpty()) {

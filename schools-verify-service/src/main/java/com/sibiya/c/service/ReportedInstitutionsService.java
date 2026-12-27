@@ -52,7 +52,7 @@ public class ReportedInstitutionsService {
     return repository.findByRefNumber(refNum.trim());
   }
 
-  @CacheEvict(value = "institutionsCache", allEntries = true)
+  @CacheEvict(value = {"institutionsCache", "reported_institutions"}, allEntries = true)
   public void submitReportedInstitutions(ReportInstitutionRequest request) {
     log.info("Report Institution Request: {}", request);
     ReportedInstitutions reportedInstitutions = new ReportedInstitutions();
