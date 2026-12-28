@@ -5,7 +5,7 @@ export async function reviewPublicScreens(page: Page) {
   await page.goto('/#/');
   await expect(page.getByRole('heading', { name: 'Gauteng Department of Education' })).toBeVisible();
   await page.getByPlaceholder('Search by Keyword').fill('E2e Seed School');
-  await expect(page.locator('p-table tbody').getByText(/E2e Seed School/i).first()).toBeVisible();
+  await expect(page.locator('.school-card-grid').getByText(/E2e Seed School/i).first()).toBeVisible();
   // The privacy card must share the same left and right edges as the
   // search and contact cards, regardless of the current viewport.
   const privacyCard = page.locator('#dataPrivacy .privacy-card');
@@ -81,7 +81,7 @@ export async function reviewPublicNavigation(page: Page) {
     await menu.getByRole('link', { name, exact: true }).click();
     await expect(page).toHaveURL(new RegExp('/#/#' + id + '$'));
     await expect(page.getByRole('heading', { name: 'Gauteng Department of Education' })).toBeVisible();
-    await expect(page.locator('.directory-meta')).toContainText(/school records? available/);
+    await expect(page.locator('.directory-meta')).toContainText(/Showing \d+–\d+ of [\d,]+ schools?/);
     await expect(page.locator('#' + id).getByRole('heading').first()).toBeInViewport();
     if (mobile) await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   }

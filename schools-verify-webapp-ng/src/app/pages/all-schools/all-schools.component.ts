@@ -11,8 +11,6 @@ export class AllSchoolsComponent {
 configs = {
     serviceName: "/find_all_institutions",
     tableTitle: "All Schools",
-    deleteEnabled: false,
-    updateEnabled: false,
     buttonColumnSize: "15",
   };
 }

@@ -14,4 +14,5 @@ public class ApproveInstitutionRequest {
   @NotNull private Long userId;
   @NotNull private Long institutionId;
   @NotNull private Long taskId;
+  private Long reviewVersion;
 }

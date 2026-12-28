@@ -126,6 +126,7 @@ export class SchoolApprovalComponent implements OnInit {
               institutionId: this.schoolData.id,
               userId: this.schoolsVerifyService.getUserId(),
               taskId: this.taskId,
+              reviewVersion: this.schoolData.reviewVersion,
             }
           )
           .subscribe(
@@ -146,7 +147,7 @@ export class SchoolApprovalComponent implements OnInit {
                 key: "tst",
                 severity: "error",
                 summary: "Error",
-                detail: "Error approving school",
+                detail: error?.error?.message || "Error approving school",
               });
               this.approveLoading = false;
             }
@@ -182,6 +183,7 @@ export class SchoolApprovalComponent implements OnInit {
           institutionId: this.schoolData.id,
           rejectReasonIdList: this.selectedRejectReasons.map((reason: any) => reason.id),
           taskId: this.taskId,
+              reviewVersion: this.schoolData.reviewVersion,
         }
       )
       .subscribe(
@@ -203,7 +205,7 @@ export class SchoolApprovalComponent implements OnInit {
             key: "tst",
             severity: "error",
             summary: "Error",
-            detail: "Error rejecting school",
+            detail: error?.error?.message || "Error rejecting school",
           });
           this.displayDialog = false
           this.rejectLoading = false;

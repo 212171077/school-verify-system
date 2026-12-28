@@ -34,11 +34,11 @@ test('first login forces password change',async({page,calls})=>{
 });
 test('public school search filters results and opens details',async({page})=>{
  await open(page,'');const search=page.getByPlaceholder('Search by Keyword');await search.fill('E2e Seed School');
- const row=page.locator('p-table tbody tr').filter({hasText:'E2e Seed School'});await expect(row).toBeVisible();
+ const row=page.locator('.school-result-card').filter({hasText:'E2e Seed School'});await expect(row).toBeVisible();
  await captureSection(page.locator('#searchSchool'), 'Public school search results');
  await row.getByRole('button').click();await expect(page.locator('.p-dialog:visible')).toContainText('E2e Seed School');
  await capturePage(page, 'Public school details');
- await page.getByRole('button',{name:'Ok',exact:true}).click();await search.fill('not a school');await expect(row).toHaveCount(0);
+ await page.getByRole('button',{name:'Ok',exact:true}).click();await search.fill('not a school');await expect(row).toHaveCount(0);await expect(page.getByText('No schools found.',{exact:true})).toBeVisible();
 });
 test('public report status lookup',async({page})=>{
  await open(page,'');await page.locator('#referenceNumber').fill(reported.refNumber);

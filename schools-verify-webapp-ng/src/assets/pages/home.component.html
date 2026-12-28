@@ -3,109 +3,146 @@
   <app-public-header></app-public-header>
 
   <main>
-    <section class="hero">
+    <section class="hero" aria-labelledby="welcome-title">
       <div class="public-shell hero-layout">
         <div class="hero-copy">
-          <div class="hero-eyebrow"><span class="eyebrow-dot"></span> School verification portal</div>
-          <h1>Gauteng Department of Education</h1>
-          <p class="hero-lead">Trust begins with School Verify.</p>
-          <p class="hero-description">Protecting learners, empowering families. Search accredited school records in Gauteng, report a suspected bogus school and follow the progress of your report.</p>
-          <button type="button" class="hero-text-link" (click)="scrollToDiv('aboutUs')">Learn about School Verify <i class="pi pi-arrow-right" aria-hidden="true"></i></button>
+          <div class="hero-eyebrow"><span class="eyebrow-dot"></span> Welcome to School Verify</div>
+          <h1 id="welcome-title">Gauteng Department of Education</h1>
+          <p class="hero-lead">A school you can trust. A brighter future.</p>
+          <p class="hero-description">Whether you are choosing a school for your child or checking its accreditation, we are here to help you make informed decisions about education in Gauteng.</p>
+          <div class="hero-actions">
+            <button type="button" class="sv-button welcome-primary" (click)="startSchoolSearch()"><i class="pi pi-search" aria-hidden="true"></i> Find a school</button>
+            <button type="button" class="hero-text-link" (click)="scrollToDiv('aboutUs')">Learn about School Verify <i class="pi pi-arrow-right" aria-hidden="true"></i></button>
+          </div>
         </div>
         <div class="hero-verify" aria-hidden="true">
           <div class="hero-illustration">
-            <svg width="212" height="158" viewBox="0 0 212 158" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="37" y="28" width="137" height="108" rx="13" fill="#E6F5FB" stroke="#8DD0EC" stroke-width="2"/>
-              <path d="M53 63L104 35L155 63H53Z" fill="#086DA5"/>
-              <path d="M61 66H147M68 70V113M91 70V113M117 70V113M140 70V113M60 116H148" stroke="#086DA5" stroke-width="6" stroke-linecap="round"/>
-              <rect x="121" y="91" width="73" height="54" rx="13" fill="#173349" stroke="#A9DBEF" stroke-width="2"/>
-              <path d="M141 116L153 128L175 105" stroke="#E5F5FB" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="21" cy="55" r="8" fill="#A9DBEF"/><path d="M184 17H202M193 8V26" stroke="#A9DBEF" stroke-width="3" stroke-linecap="round"/>
-              <path d="M13 112L28 122M13 122L28 112" stroke="#A9DBEF" stroke-width="3" stroke-linecap="round"/>
+            <svg width="340" height="240" viewBox="0 0 340 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="175" cy="117" r="105" fill="#D9EFF8" fill-opacity=".75"/>
+              <circle cx="275" cy="45" r="26" fill="#F5DA99"/>
+              <path d="M21 198C70 182 94 199 131 198C177 197 220 177 320 194" stroke="#A9CDDA" stroke-width="3" stroke-linecap="round"/>
+              <rect x="91" y="84" width="159" height="98" rx="6" fill="#F9FCFE" stroke="#8CB7CA" stroke-width="2"/>
+              <path d="M77 85L170.5 35L264 85H77Z" fill="#2676A1" stroke="#F3FAFE" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="170.5" cy="68" r="10" fill="#F2D28B"/>
+              <path d="M170.5 62V68L175 70.5" stroke="#80601C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="151" y="128" width="39" height="54" rx="5" fill="#1E5676"/>
+              <path d="M170.5 130V181" stroke="#8CB7CA" stroke-width="2"/>
+              <g fill="#D8ECF5" stroke="#689CB6" stroke-width="2">
+                <rect x="106" y="101" width="30" height="29" rx="4"/><rect x="205" y="101" width="30" height="29" rx="4"/>
+                <rect x="106" y="140" width="30" height="25" rx="4"/><rect x="205" y="140" width="30" height="25" rx="4"/>
+              </g>
+              <path d="M83 182H256M146 190H195" stroke="#689CB6" stroke-width="4" stroke-linecap="round"/>
+              <path d="M39 179V137M25 153L39 135L54 153" stroke="#477B74" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="39" cy="126" r="19" fill="#79AB8B"/>
+              <path d="M300 179V145" stroke="#477B74" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="300" cy="136" r="15" fill="#79AB8B"/>
+              <circle cx="67" cy="172" r="11" fill="#AC694B"/>
+              <path d="M55 171C55 157 78 155 78 170L73 166C66 168 61 167 55 171Z" fill="#233D50"/>
+              <path d="M48 211V198C48 187 56 183 67 183C78 183 88 187 88 198V211H48Z" fill="#F2C96B" stroke="#E5B44E" stroke-width="2"/>
+              <path d="M56 188L67 200L78 188" stroke="#FAEAC7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="98" cy="178" r="9.5" fill="#D69B74"/>
+              <path d="M89 177C87 166 107 163 108 176L103 172C99 176 93 177 89 177Z" fill="#233D50"/>
+              <path d="M81 211V200C81 190 88 188 98 188C108 188 115 192 115 201V211H81Z" fill="#2676A1"/>
+              <path d="M86 196L94 207M110 196L103 207" stroke="#BFE0EF" stroke-width="2" stroke-linecap="round"/>
+              <path d="M257 119L287 130V151C287 173 272 188 257 197C242 188 227 173 227 151V130L257 119Z" fill="#173349" stroke="#F9FCFE" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M243 157L253 167L272 145" stroke="#D5F0DC" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="51" cy="63" r="5" fill="#F5DA99"/><path d="M292 79H306M299 72V86" stroke="#82B2C8" stroke-width="3" stroke-linecap="round"/>
             </svg>
           </div>
-          <p>Search • Verify • Stay informed</p>
+          <p>Discover. Verify. Feel confident.</p>
         </div>
       </div>
+    </section>
+
+    <section class="public-shell quick-actions" aria-label="School Verify services">
+      <button type="button" class="action-card" (click)="scrollToDiv('reportSchool')">
+        <span class="action-icon"><i class="pi pi-exclamation-circle" aria-hidden="true"></i></span>
+        <span><strong>Report a school</strong><span>Tell us about a suspected bogus school.</span></span><i class="pi pi-arrow-right action-arrow" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="action-card" (click)="scrollToDiv('checkStatus')">
+        <span class="action-icon"><i class="pi pi-file" aria-hidden="true"></i></span>
+        <span><strong>Track a report</strong><span>Follow your report with your reference number.</span></span><i class="pi pi-arrow-right action-arrow" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="action-card" (click)="navigateToTopAchievers()">
+        <span class="action-icon action-icon-gold"><i class="pi pi-star" aria-hidden="true"></i></span>
+        <span><strong>Top Achievers</strong><span>Celebrate Gauteng's outstanding learners.</span></span><i class="pi pi-arrow-right action-arrow" aria-hidden="true"></i>
+      </button>
     </section>
 
     <section class="public-shell search-section" id="searchSchool" aria-labelledby="search-title" [attr.aria-busy]="loading">
       <div class="search-panel">
         <div class="section-heading">
           <div><span class="section-kicker">School directory</span><h2 id="search-title">Search Schools in Gauteng</h2>
-            <p>Search by school name, province, phase PED or address.</p>
+            <p>Find accredited school records by name, province, school phase or address.</p>
           </div>
           <span class="directory-mark"><i class="pi pi-check-circle" aria-hidden="true"></i> Accredited school records</span>
         </div>
-        <label class="sr-only" for="schoolSearch">Search accredited schools</label>
-        <div class="search-box">
-          <i class="pi pi-search" aria-hidden="true"></i>
-          <input pInputText type="text" id="schoolSearch" [(ngModel)]="searchValue"
-            (input)="dt1.filterGlobal($any($event.target).value, 'contains')"
-            placeholder="Search by Keyword" class="search-input" />
-          <button *ngIf="searchValue" class="icon-button" type="button" aria-label="Clear search" (click)="clear(dt1)"><i class="pi pi-times" aria-hidden="true"></i></button>
+        <div class="directory-toolbar">
+          <label class="sr-only" for="schoolSearch">Search accredited schools</label>
+          <div class="search-box">
+            <i class="pi pi-search" aria-hidden="true"></i>
+            <input pInputText type="text" id="schoolSearch" [(ngModel)]="searchValue"
+              (input)="applyDirectoryFilters()" placeholder="Search by Keyword" class="search-input" />
+            <button *ngIf="searchValue" class="icon-button" type="button" aria-label="Clear search" (click)="clearSearch()"><i class="pi pi-times" aria-hidden="true"></i></button>
+          </div>
+          <button type="button" class="sv-button sv-button-secondary filter-toggle" (click)="showDirectoryFilters = !showDirectoryFilters"
+            [attr.aria-expanded]="showDirectoryFilters" aria-controls="directoryFilters">
+            <i class="pi pi-filter" aria-hidden="true"></i> Filters
+            <span class="filter-count" *ngIf="activeFilterCount">{{ activeFilterCount }}</span>
+            <i class="pi" [class.pi-chevron-down]="!showDirectoryFilters" [class.pi-chevron-up]="showDirectoryFilters" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="directory-filters" id="directoryFilters" *ngIf="showDirectoryFilters">
+          <div class="form-group"><label for="filterSchoolName">School name</label><input id="filterSchoolName" type="text" class="form-control" [(ngModel)]="directoryFilters.name" (input)="applyDirectoryFilters()" /></div>
+          <div class="form-group"><label for="filterProvince">Province</label><input id="filterProvince" type="text" class="form-control" [(ngModel)]="directoryFilters.province" (input)="applyDirectoryFilters()" /></div>
+          <div class="form-group"><label for="filterPhase">School phase</label><input id="filterPhase" type="text" class="form-control" [(ngModel)]="directoryFilters.phasePED" (input)="applyDirectoryFilters()" /></div>
+          <div class="form-group"><label for="filterAddress">Address</label><input id="filterAddress" type="text" class="form-control" [(ngModel)]="directoryFilters.address" (input)="applyDirectoryFilters()" /></div>
+          <button type="button" class="text-button clear-field-filters" (click)="clearDirectoryFilters()">Clear filters</button>
         </div>
         <div class="directory-meta">
-          <p *ngIf="!loading && !loadError">{{ institutions.length | number }} school {{ institutions.length === 1 ? 'record' : 'records' }} available</p>
+          <p aria-live="polite" *ngIf="!loading && !loadError && institutions.length > 0"><ng-container *ngIf="filteredInstitutions.length; else noMatchingSchools">Showing <strong>{{ firstRecord + 1 }}–{{ lastRecord }}</strong> of <strong>{{ filteredInstitutions.length | number }}</strong> {{ filteredInstitutions.length === 1 ? 'school' : 'schools' }}</ng-container><ng-template #noMatchingSchools>0 schools found</ng-template></p>
+          <p *ngIf="!loading && !loadError && institutions.length === 0" class="load-error" role="status">The school directory currently has no records. <button class="text-button" type="button" (click)="loadInstitutions()">Retry</button></p>
           <p *ngIf="loading">Loading school records…</p>
           <p *ngIf="loadError" class="load-error" role="alert">Could not load the school directory. <button class="text-button" type="button" (click)="loadInstitutions()">Retry</button></p>
           <p class="status-note"><i class="pi pi-info-circle" aria-hidden="true"></i> Operating status refers to whether a school is open or closed.</p>
         </div>
-        <details class="mobile-directory-filters">
-          <summary><i class="pi pi-filter" aria-hidden="true"></i> Filter by field</summary>
-          <div class="mobile-filters-grid">
-            <div class="form-group"><label for="mobileSchoolName">Name</label><input id="mobileSchoolName" type="text" class="form-control" [(ngModel)]="mobileFilters.name" (input)="dt1.filter(mobileFilters.name, 'name', 'contains')" /></div>
-            <div class="form-group"><label for="mobileProvince">Province</label><input id="mobileProvince" type="text" class="form-control" [(ngModel)]="mobileFilters.province" (input)="dt1.filter(mobileFilters.province, 'province', 'contains')" /></div>
-            <div class="form-group"><label for="mobilePhase">Phase PED</label><input id="mobilePhase" type="text" class="form-control" [(ngModel)]="mobileFilters.phasePED" (input)="dt1.filter(mobileFilters.phasePED, 'phasePED', 'contains')" /></div>
-            <div class="form-group"><label for="mobileAddress">Address</label><input id="mobileAddress" type="text" class="form-control" [(ngModel)]="mobileFilters.address" (input)="dt1.filter(mobileFilters.address, 'address', 'contains')" /></div>
-            <button type="button" class="sv-button sv-button-secondary small-button full-field" (click)="clear(dt1)">Clear filters</button>
+        <div *ngIf="!loading && !loadError && filteredInstitutions.length" class="school-card-grid" aria-label="School search results">
+          <article *ngFor="let institution of pageInstitutions" class="school-result-card">
+            <div class="school-card-header">
+              <span class="school-card-icon"><i class="pi pi-building" aria-hidden="true"></i></span>
+              <div class="school-card-identity">
+                <h3>{{ institution.name }}</h3>
+                <div class="school-card-tags"><span><i class="pi pi-map-marker" aria-hidden="true"></i>{{ institution.province || 'Province unavailable' }}</span><span><i class="pi pi-book" aria-hidden="true"></i>{{ institution.phasePED || 'Phase unavailable' }}</span></div>
+              </div>
+            </div>
+            <dl class="school-card-details">
+              <div><i class="pi pi-map" aria-hidden="true"></i><div><dt>Address</dt><dd>{{ institution.address || 'Not available' }}</dd></div></div>
+              <div><i class="pi pi-phone" aria-hidden="true"></i><div><dt>Telephone</dt><dd>{{ institution.telNum || 'Not available' }}</dd></div></div>
+            </dl>
+            <div class="school-card-action">
+              <span class="status-badge" [class.status-open]="institution.instStatus?.toLowerCase() === 'open'" [class.status-closed]="institution.instStatus?.toLowerCase() === 'closed'"><span class="status-dot"></span>{{ institution.instStatus || 'Unknown' }}</span>
+              <button type="button" class="sv-button sv-button-secondary school-detail-button" (click)="showSchoolInfoDialog(institution)">More Info <i class="pi pi-arrow-up-right" aria-hidden="true"></i></button>
+            </div>
+          </article>
+        </div>
+        <div *ngIf="loading || loadError || !filteredInstitutions.length" class="directory-empty">
+          <i class="pi" [class.pi-spin]="loading" [class.pi-spinner]="loading" [class.pi-search]="!loading" aria-hidden="true"></i>
+          <p>{{ loading ? 'Loading schools data. Please wait.' : loadError ? 'Unable to load school records.' : institutions.length === 0 ? 'School records are currently unavailable. Try again later.' : 'No schools found.' }}</p>
+        </div>
+        <div class="directory-pagination" *ngIf="!loading && !loadError && filteredInstitutions.length > pageSize">
+          <div class="directory-pagination-copy">
+            <span class="browse-icon"><i class="pi pi-list" aria-hidden="true"></i></span>
+            <div>
+              <strong *ngIf="remainingRecords > 0">{{ remainingRecords | number }} more {{ remainingRecords === 1 ? 'school' : 'schools' }} to explore</strong>
+              <strong *ngIf="remainingRecords === 0">You've reached the last page</strong>
+              <p>Page {{ pageNumber | number }} of {{ totalPages | number }} · {{ filteredInstitutions.length | number }} {{ activeFilterCount || searchValue.trim() ? 'matching schools' : 'schools available' }}</p>
+            </div>
           </div>
-        </details>
-        <section class="quick-actions" aria-label="School Verify services">
-              <button type="button" class="action-card" (click)="scrollToDiv('reportSchool')">
-                <span class="action-icon"><i class="pi pi-exclamation-circle" aria-hidden="true"></i></span>
-                <span><strong>Report a school</strong><span>Report a suspected bogus school.</span></span><i class="pi pi-arrow-right action-arrow" aria-hidden="true"></i>
-              </button>
-              <button type="button" class="action-card" (click)="scrollToDiv('checkStatus')">
-                <span class="action-icon"><i class="pi pi-file" aria-hidden="true"></i></span>
-                <span><strong>Track a report</strong><span>Check progress with your reference.</span></span><i class="pi pi-arrow-right action-arrow" aria-hidden="true"></i>
-              </button>
-              <button type="button" class="action-card" (click)="navigateToTopAchievers()">
-                <span class="action-icon action-icon-gold"><i class="pi pi-star" aria-hidden="true"></i></span>
-                <span><strong>Top Achievers</strong><span>Celebrate Gauteng's learners.</span></span><i class="pi pi-arrow-right action-arrow" aria-hidden="true"></i>
-              </button>
-            </section>
-        <p-table #dt1 [value]="institutions" dataKey="id" [rows]="12" [loading]="loading" [rowHover]="true"
-          styleClass="public-directory" [paginator]="true" [rowsPerPageOptions]="[12,25,50]"
-          [globalFilterFields]="['name', 'province', 'phasePED', 'address']" responsiveLayout="scroll"
-          [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first}–{last} of {totalRecords} schools">
-          <ng-template pTemplate="header">
-            <tr>
-              <th scope="col">School <p-columnFilter type="text" field="name" display="menu" placeholder="Search by name"></p-columnFilter></th>
-              <th scope="col">Province <p-columnFilter type="text" field="province" display="menu" placeholder="Search by province"></p-columnFilter></th>
-              <th scope="col">Phase PED <p-columnFilter type="text" field="phasePED" display="menu" placeholder="Search by phase PED"></p-columnFilter></th>
-              <th scope="col">Address <p-columnFilter type="text" field="address" display="menu" placeholder="Search by address"></p-columnFilter></th>
-              <th scope="col">Telephone</th>
-              <th scope="col">Operating status</th>
-              <th scope="col"><span class="sr-only">Actions</span></th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-institution>
-            <tr class="directory-row">
-              <td class="school-name-cell"><span class="school-symbol"><i class="pi pi-building" aria-hidden="true"></i></span><strong>{{ institution.name }}</strong></td>
-              <td><span class="mobile-field-label">Province</span>{{ institution.province || '—' }}</td>
-              <td><span class="mobile-field-label">Phase PED</span>{{ institution.phasePED || '—' }}</td>
-              <td class="school-address-cell"><span class="mobile-field-label">Address</span>{{ institution.address || '—' }}</td>
-              <td><span class="mobile-field-label">Telephone</span>{{ institution.telNum || '—' }}</td>
-              <td><span class="mobile-field-label">Operating status</span><span class="status-badge" [class.status-open]="institution.instStatus?.toLowerCase() === 'open'" [class.status-closed]="institution.instStatus?.toLowerCase() === 'closed'">{{ institution.instStatus || 'Unknown' }}</span></td>
-              <td class="school-action"><button type="button" class="sv-button sv-button-secondary small-button" (click)="showSchoolInfoDialog(institution)">More Info <i class="pi pi-arrow-up-right" aria-hidden="true"></i></button></td>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="emptymessage">
-            <tr class="directory-message"><td colspan="7"><i class="pi pi-search" aria-hidden="true"></i> {{ loadError ? 'Unable to load school records.' : 'No schools found.' }}</td></tr>
-          </ng-template>
-          <ng-template pTemplate="loadingbody"><tr class="directory-message"><td colspan="7">Loading schools data. Please wait.</td></tr></ng-template>
-        </p-table>
+          <div class="directory-page-buttons">
+            <button type="button" class="sv-button sv-button-secondary" [disabled]="firstRecord === 0" (click)="changeDirectoryPage(-1)"><i class="pi pi-chevron-left" aria-hidden="true"></i> Previous</button>
+            <button type="button" class="sv-button" [disabled]="remainingRecords === 0" (click)="changeDirectoryPage(1)">Next schools <i class="pi pi-chevron-right" aria-hidden="true"></i></button>
+          </div>
+        </div>
       </div>
     </section>
 

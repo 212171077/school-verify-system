@@ -138,7 +138,7 @@ test('public verification is visible without excessive scrolling and login stays
   await noPageOverflow(page);
   await capture(page, info, 'public-home');
   await search.fill('Sample Primary');
-  await expect(page.locator('p-table tbody tr').filter({ hasText: 'Sample Primary School' })).toBeVisible();
+  await expect(page.locator('.school-result-card').filter({ hasText: 'Sample Primary School' })).toBeVisible();
   await open(page, 'login');
   await inViewportWidth(page, page.locator('#username'));
   await inViewportWidth(page, page.locator('#password'));

@@ -9,6 +9,8 @@ import lombok.NoArgsConstructor;
 public class InstitutionDetails {
 
   private Long id;
+  private String approvalStatus;
+  private Long reviewVersion;
   private String name;
   private String dataYear;
   private String natEmis;
