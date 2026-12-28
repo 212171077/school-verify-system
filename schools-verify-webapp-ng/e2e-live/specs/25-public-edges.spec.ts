@@ -4,7 +4,8 @@ import {test,expect,open,db,sql,loginApi,getApi,mailCount} from '../fixtures/tes
 test('public school search no-match and invalid reference show accurate feedback',async({page})=>{
  await open(page,'');
  await page.getByPlaceholder('Search by Keyword').fill('non-existent-school-e2e');
- await expect(page.locator('p-table tbody tr').filter({hasText:'E2e Seed School'})).toHaveCount(0);
+ await expect(page.locator('.school-result-card').filter({hasText:'E2e Seed School'})).toHaveCount(0);
+ await expect(page.getByText('No schools found.',{exact:true})).toBeVisible();
  await page.locator('#referenceNumber').fill('NO-SUCH-REFERENCE-E2E');
  await page.getByRole('button',{name:'Check Status'}).click();
  const dialog=page.locator('.p-dialog:visible');

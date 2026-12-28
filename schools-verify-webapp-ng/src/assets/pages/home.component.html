@@ -77,62 +77,72 @@
           </div>
           <span class="directory-mark"><i class="pi pi-check-circle" aria-hidden="true"></i> Accredited school records</span>
         </div>
-        <label class="sr-only" for="schoolSearch">Search accredited schools</label>
-        <div class="search-box">
-          <i class="pi pi-search" aria-hidden="true"></i>
-          <input pInputText type="text" id="schoolSearch" [(ngModel)]="searchValue"
-            (input)="dt1.filterGlobal($any($event.target).value, 'contains')"
-            placeholder="Search by Keyword" class="search-input" />
-          <button *ngIf="searchValue" class="icon-button" type="button" aria-label="Clear search" (click)="clear(dt1)"><i class="pi pi-times" aria-hidden="true"></i></button>
+        <div class="directory-toolbar">
+          <label class="sr-only" for="schoolSearch">Search accredited schools</label>
+          <div class="search-box">
+            <i class="pi pi-search" aria-hidden="true"></i>
+            <input pInputText type="text" id="schoolSearch" [(ngModel)]="searchValue"
+              (input)="applyDirectoryFilters()" placeholder="Search by Keyword" class="search-input" />
+            <button *ngIf="searchValue" class="icon-button" type="button" aria-label="Clear search" (click)="clearSearch()"><i class="pi pi-times" aria-hidden="true"></i></button>
+          </div>
+          <button type="button" class="sv-button sv-button-secondary filter-toggle" (click)="showDirectoryFilters = !showDirectoryFilters"
+            [attr.aria-expanded]="showDirectoryFilters" aria-controls="directoryFilters">
+            <i class="pi pi-filter" aria-hidden="true"></i> Filters
+            <span class="filter-count" *ngIf="activeFilterCount">{{ activeFilterCount }}</span>
+            <i class="pi" [class.pi-chevron-down]="!showDirectoryFilters" [class.pi-chevron-up]="showDirectoryFilters" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="directory-filters" id="directoryFilters" *ngIf="showDirectoryFilters">
+          <div class="form-group"><label for="filterSchoolName">School name</label><input id="filterSchoolName" type="text" class="form-control" [(ngModel)]="directoryFilters.name" (input)="applyDirectoryFilters()" /></div>
+          <div class="form-group"><label for="filterProvince">Province</label><input id="filterProvince" type="text" class="form-control" [(ngModel)]="directoryFilters.province" (input)="applyDirectoryFilters()" /></div>
+          <div class="form-group"><label for="filterPhase">School phase</label><input id="filterPhase" type="text" class="form-control" [(ngModel)]="directoryFilters.phasePED" (input)="applyDirectoryFilters()" /></div>
+          <div class="form-group"><label for="filterAddress">Address</label><input id="filterAddress" type="text" class="form-control" [(ngModel)]="directoryFilters.address" (input)="applyDirectoryFilters()" /></div>
+          <button type="button" class="text-button clear-field-filters" (click)="clearDirectoryFilters()">Clear filters</button>
         </div>
         <div class="directory-meta">
-          <p *ngIf="!loading && !loadError && institutions.length > 0">{{ institutions.length | number }} school {{ institutions.length === 1 ? 'record' : 'records' }} available</p>
+          <p aria-live="polite" *ngIf="!loading && !loadError && institutions.length > 0"><ng-container *ngIf="filteredInstitutions.length; else noMatchingSchools">Showing <strong>{{ firstRecord + 1 }}–{{ lastRecord }}</strong> of <strong>{{ filteredInstitutions.length | number }}</strong> {{ filteredInstitutions.length === 1 ? 'school' : 'schools' }}</ng-container><ng-template #noMatchingSchools>0 schools found</ng-template></p>
           <p *ngIf="!loading && !loadError && institutions.length === 0" class="load-error" role="status">The school directory currently has no records. <button class="text-button" type="button" (click)="loadInstitutions()">Retry</button></p>
           <p *ngIf="loading">Loading school records…</p>
           <p *ngIf="loadError" class="load-error" role="alert">Could not load the school directory. <button class="text-button" type="button" (click)="loadInstitutions()">Retry</button></p>
           <p class="status-note"><i class="pi pi-info-circle" aria-hidden="true"></i> Operating status refers to whether a school is open or closed.</p>
         </div>
-        <details class="mobile-directory-filters">
-          <summary><i class="pi pi-filter" aria-hidden="true"></i> Filter by field</summary>
-          <div class="mobile-filters-grid">
-            <div class="form-group"><label for="mobileSchoolName">Name</label><input id="mobileSchoolName" type="text" class="form-control" [(ngModel)]="mobileFilters.name" (input)="dt1.filter(mobileFilters.name, 'name', 'contains')" /></div>
-            <div class="form-group"><label for="mobileProvince">Province</label><input id="mobileProvince" type="text" class="form-control" [(ngModel)]="mobileFilters.province" (input)="dt1.filter(mobileFilters.province, 'province', 'contains')" /></div>
-            <div class="form-group"><label for="mobilePhase">Phase PED</label><input id="mobilePhase" type="text" class="form-control" [(ngModel)]="mobileFilters.phasePED" (input)="dt1.filter(mobileFilters.phasePED, 'phasePED', 'contains')" /></div>
-            <div class="form-group"><label for="mobileAddress">Address</label><input id="mobileAddress" type="text" class="form-control" [(ngModel)]="mobileFilters.address" (input)="dt1.filter(mobileFilters.address, 'address', 'contains')" /></div>
-            <button type="button" class="sv-button sv-button-secondary small-button full-field" (click)="clear(dt1)">Clear filters</button>
+        <div *ngIf="!loading && !loadError && filteredInstitutions.length" class="school-card-grid" aria-label="School search results">
+          <article *ngFor="let institution of pageInstitutions" class="school-result-card">
+            <div class="school-card-header">
+              <span class="school-card-icon"><i class="pi pi-building" aria-hidden="true"></i></span>
+              <div class="school-card-identity">
+                <h3>{{ institution.name }}</h3>
+                <div class="school-card-tags"><span><i class="pi pi-map-marker" aria-hidden="true"></i>{{ institution.province || 'Province unavailable' }}</span><span><i class="pi pi-book" aria-hidden="true"></i>{{ institution.phasePED || 'Phase unavailable' }}</span></div>
+              </div>
+            </div>
+            <dl class="school-card-details">
+              <div><i class="pi pi-map" aria-hidden="true"></i><div><dt>Address</dt><dd>{{ institution.address || 'Not available' }}</dd></div></div>
+              <div><i class="pi pi-phone" aria-hidden="true"></i><div><dt>Telephone</dt><dd>{{ institution.telNum || 'Not available' }}</dd></div></div>
+            </dl>
+            <div class="school-card-action">
+              <span class="status-badge" [class.status-open]="institution.instStatus?.toLowerCase() === 'open'" [class.status-closed]="institution.instStatus?.toLowerCase() === 'closed'"><span class="status-dot"></span>{{ institution.instStatus || 'Unknown' }}</span>
+              <button type="button" class="sv-button sv-button-secondary school-detail-button" (click)="showSchoolInfoDialog(institution)">More Info <i class="pi pi-arrow-up-right" aria-hidden="true"></i></button>
+            </div>
+          </article>
+        </div>
+        <div *ngIf="loading || loadError || !filteredInstitutions.length" class="directory-empty">
+          <i class="pi" [class.pi-spin]="loading" [class.pi-spinner]="loading" [class.pi-search]="!loading" aria-hidden="true"></i>
+          <p>{{ loading ? 'Loading schools data. Please wait.' : loadError ? 'Unable to load school records.' : institutions.length === 0 ? 'School records are currently unavailable. Try again later.' : 'No schools found.' }}</p>
+        </div>
+        <div class="directory-pagination" *ngIf="!loading && !loadError && filteredInstitutions.length > pageSize">
+          <div class="directory-pagination-copy">
+            <span class="browse-icon"><i class="pi pi-list" aria-hidden="true"></i></span>
+            <div>
+              <strong *ngIf="remainingRecords > 0">{{ remainingRecords | number }} more {{ remainingRecords === 1 ? 'school' : 'schools' }} to explore</strong>
+              <strong *ngIf="remainingRecords === 0">You've reached the last page</strong>
+              <p>Page {{ pageNumber | number }} of {{ totalPages | number }} · {{ filteredInstitutions.length | number }} {{ activeFilterCount || searchValue.trim() ? 'matching schools' : 'schools available' }}</p>
+            </div>
           </div>
-        </details>
-        <p-table #dt1 [value]="institutions" dataKey="id" [rows]="12" [loading]="loading" [rowHover]="true"
-          styleClass="public-directory" [paginator]="true" [rowsPerPageOptions]="[12,25,50]"
-          [globalFilterFields]="['name', 'province', 'phasePED', 'address']" responsiveLayout="scroll"
-          [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first}–{last} of {totalRecords} schools">
-          <ng-template pTemplate="header">
-            <tr>
-              <th scope="col">School <p-columnFilter type="text" field="name" display="menu" placeholder="Search by name"></p-columnFilter></th>
-              <th scope="col">Province <p-columnFilter type="text" field="province" display="menu" placeholder="Search by province"></p-columnFilter></th>
-              <th scope="col">Phase PED <p-columnFilter type="text" field="phasePED" display="menu" placeholder="Search by phase PED"></p-columnFilter></th>
-              <th scope="col">Address <p-columnFilter type="text" field="address" display="menu" placeholder="Search by address"></p-columnFilter></th>
-              <th scope="col">Telephone</th>
-              <th scope="col">Operating status</th>
-              <th scope="col"><span class="sr-only">Actions</span></th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-institution>
-            <tr class="directory-row">
-              <td class="school-name-cell"><span class="school-symbol"><i class="pi pi-building" aria-hidden="true"></i></span><strong>{{ institution.name }}</strong></td>
-              <td><span class="mobile-field-label">Province</span>{{ institution.province || '—' }}</td>
-              <td><span class="mobile-field-label">Phase PED</span>{{ institution.phasePED || '—' }}</td>
-              <td class="school-address-cell"><span class="mobile-field-label">Address</span>{{ institution.address || '—' }}</td>
-              <td><span class="mobile-field-label">Telephone</span>{{ institution.telNum || '—' }}</td>
-              <td><span class="mobile-field-label">Operating status</span><span class="status-badge" [class.status-open]="institution.instStatus?.toLowerCase() === 'open'" [class.status-closed]="institution.instStatus?.toLowerCase() === 'closed'">{{ institution.instStatus || 'Unknown' }}</span></td>
-              <td class="school-action"><button type="button" class="sv-button sv-button-secondary small-button" (click)="showSchoolInfoDialog(institution)">More Info <i class="pi pi-arrow-up-right" aria-hidden="true"></i></button></td>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="emptymessage">
-            <tr class="directory-message"><td colspan="7"><i class="pi pi-search" aria-hidden="true"></i> {{ loadError ? 'Unable to load school records.' : institutions.length === 0 ? 'School records are currently unavailable. Try again later.' : 'No schools found.' }}</td></tr>
-          </ng-template>
-          <ng-template pTemplate="loadingbody"><tr class="directory-message"><td colspan="7">Loading schools data. Please wait.</td></tr></ng-template>
-        </p-table>
+          <div class="directory-page-buttons">
+            <button type="button" class="sv-button sv-button-secondary" [disabled]="firstRecord === 0" (click)="changeDirectoryPage(-1)"><i class="pi pi-chevron-left" aria-hidden="true"></i> Previous</button>
+            <button type="button" class="sv-button" [disabled]="remainingRecords === 0" (click)="changeDirectoryPage(1)">Next schools <i class="pi pi-chevron-right" aria-hidden="true"></i></button>
+          </div>
+        </div>
       </div>
     </section>
 

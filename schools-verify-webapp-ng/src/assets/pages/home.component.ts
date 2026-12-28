@@ -9,7 +9,6 @@ import { finalize } from 'rxjs';
 import { InstitutionDetails } from 'src/app/model/institution-details';
 import { ReportedInstitution } from 'src/app/model/reported-institution';
 import { SchoolsVerifyService } from 'src/app/services/schools-verify.service';
-import { Table, TableModule } from 'primeng/table';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
@@ -21,7 +20,6 @@ import { MessageService } from 'primeng/api';
   standalone: true,
   imports: [
     CommonModule,
-    TableModule,
     InputTextModule,
     ButtonModule,
     FormsModule,
@@ -39,7 +37,11 @@ export class HomeComponent {
   referenceNumber = '';
   institutions: InstitutionDetails[] = [];
   searchValue = '';
-  mobileFilters = { name: '', province: '', phasePED: '', address: '' };
+  directoryFilters = { name: '', province: '', phasePED: '', address: '' };
+  showDirectoryFilters = false;
+  filteredInstitutions: InstitutionDetails[] = [];
+  firstRecord = 0;
+  readonly pageSize = 6;
   loading = true;
   loadError = false;
   displaySchoolInfo = false;
@@ -104,18 +106,65 @@ export class HomeComponent {
     this.schoolsVerifyService.fetchAccreditedInstitutions().pipe(
       finalize(() => this.loading = false)
     ).subscribe({
-      next: data => this.institutions = data,
+      next: data => { this.institutions = data; this.applyDirectoryFilters(); },
       error: () => {
         this.loadError = true;
         this.institutions = [];
+        this.applyDirectoryFilters();
       }
     });
   }
 
-  clear(table: Table): void {
-    table.clear();
+  get activeFilterCount(): number {
+    return Object.values(this.directoryFilters).filter(value => value.trim()).length;
+  }
+
+  get pageInstitutions(): InstitutionDetails[] {
+    return this.filteredInstitutions.slice(this.firstRecord, this.firstRecord + this.pageSize);
+  }
+
+  applyDirectoryFilters(): void {
+    const fields = ['name', 'province', 'phasePED', 'address'] as const;
+    const match = (value: string | undefined, query: string) =>
+      (value || '').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+    this.filteredInstitutions = this.institutions.filter(school =>
+      fields.some(field => match(school[field], this.searchValue)) &&
+      fields.every(field => match(school[field], this.directoryFilters[field]))
+    );
+    this.firstRecord = 0;
+  }
+
+  clearSearch(): void {
     this.searchValue = '';
-    this.mobileFilters = { name: '', province: '', phasePED: '', address: '' };
+    this.applyDirectoryFilters();
+  }
+
+  clearDirectoryFilters(): void {
+    this.directoryFilters = { name: '', province: '', phasePED: '', address: '' };
+    this.applyDirectoryFilters();
+  }
+
+  get lastRecord(): number {
+    return Math.min(this.firstRecord + this.pageSize, this.filteredInstitutions.length);
+  }
+
+  get remainingRecords(): number {
+    return this.filteredInstitutions.length - this.lastRecord;
+  }
+
+  get pageNumber(): number {
+    return Math.floor(this.firstRecord / this.pageSize) + 1;
+  }
+
+  get totalPages(): number {
+    return Math.ceil(this.filteredInstitutions.length / this.pageSize);
+  }
+
+  changeDirectoryPage(direction: -1 | 1): void {
+    const next = this.firstRecord + direction * this.pageSize;
+    if (next < 0 || next >= this.filteredInstitutions.length) return;
+    this.firstRecord = next;
+    this.scrollToDiv('searchSchool');
   }
 
   scrollToDiv(id: string): void {

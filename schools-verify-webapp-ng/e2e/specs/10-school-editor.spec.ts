@@ -49,7 +49,8 @@ test('admin submits school edit for approval, handles conflicts and cancellation
   await expect(updated.getByRole('button',{name:'Edit school',exact:true})).toBeDisabled();
   await open(page,'');
   await page.getByPlaceholder('Search by Keyword').fill(newName);
-  await expect(page.locator('p-table tbody').getByText(newName,{exact:true})).toHaveCount(0);
+  await expect(page.locator('#searchSchool')).toHaveAttribute('aria-busy','false');
+  await expect(page.locator('.school-card-grid').getByText(newName,{exact:true})).toHaveCount(0);
   await open(page,'dashboard/pages/all-schools');
   await expect(updated.getByText('Pending approval')).toBeVisible();
   await updated.getByRole('button',{name:'Delete school',exact:true}).click();

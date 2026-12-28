@@ -22,7 +22,7 @@ export async function reviewPublicWelcome(page: Page) {
     document.documentElement.scrollWidth - document.documentElement.clientWidth,
     document.body.scrollWidth - document.documentElement.clientWidth
   ))).toBeLessThanOrEqual(2);
-  await expect(page.locator('.directory-meta')).toContainText(/school records? available/);
+  await expect(page.locator('.directory-meta')).toContainText(/Showing \d+–\d+ of [\d,]+ schools?/);
   await page.evaluate(async () => { await document.fonts.ready; });
   await test.info().attach('Public welcome — first screen', {
     body: await page.screenshot({ animations: 'disabled', scale: 'css' }), contentType: 'image/png'
@@ -31,7 +31,7 @@ export async function reviewPublicWelcome(page: Page) {
   await primary.click();
   await expect(search).toBeFocused();
   await search.fill('E2e Seed School');
-  await expect(page.locator('p-table tbody').getByText(/E2e Seed School/i).first()).toBeVisible();
+  await expect(page.locator('.school-card-grid').getByText(/E2e Seed School/i).first()).toBeVisible();
   await expect(search).toBeInViewport();
 
   await secondary.click();

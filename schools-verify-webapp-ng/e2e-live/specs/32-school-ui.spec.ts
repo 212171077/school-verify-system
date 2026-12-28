@@ -169,7 +169,8 @@ for (const decision of ['approve', 'reject'] as const) {
     await expect.poll(() => accredited(request, natEmis)).toBe(decision === 'approve');
     await open(page, '');
     await page.getByPlaceholder('Search by Keyword').fill(name);
-    const publicRow = page.locator('p-table tbody tr').filter({ hasText: new RegExp(name, "i") });
+    await expect(page.locator('#searchSchool')).toHaveAttribute('aria-busy','false');
+    const publicRow = page.locator('.school-result-card').filter({ hasText: new RegExp(name, "i") });
     if (decision === 'approve') {
       await expect(publicRow).toBeVisible();
     } else {
