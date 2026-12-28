@@ -351,7 +351,31 @@
 
     <section class="public-shell contact-section" id="contactUs" aria-labelledby="contact-title">
       <div class="surface contact-card">
-        <div><span class="section-kicker">Get in touch</span><h2 id="contact-title">Contact us</h2><p>Send us an enquiry. For a suspected bogus school, please use the reporting form above.</p><p class="privacy-note"><i class="pi pi-lock" aria-hidden="true"></i> <button class="text-button" type="button" (click)="scrollToDiv('dataPrivacy')">Data privacy policy</button></p></div>
+        <div class="contact-intro">
+          <div>
+            <span class="section-kicker">Get in touch</span>
+            <h2 id="contact-title">Contact us</h2>
+            <p>Send us an enquiry. For a suspected bogus school, please use the reporting form above.</p>
+            <p class="privacy-note"><i class="pi pi-lock" aria-hidden="true"></i> <button class="text-button" type="button" (click)="scrollToDiv('dataPrivacy')">Data privacy policy</button></p>
+          </div>
+          <div class="contact-illustration" aria-hidden="true">
+            <svg viewBox="0 0 240 180" fill="none" focusable="false" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="120" cy="90" r="79" fill="#edf5fa"/>
+              <circle cx="120" cy="90" r="62" stroke="#d4e7f2" stroke-width="1.5" stroke-dasharray="5 6"/>
+              <path d="M43 63h17M51.5 54.5v17M188 129h14M195 122v14" stroke="#a8cbdc" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="37" cy="113" r="4" fill="#c2dce9"/>
+              <circle cx="197" cy="51" r="5" fill="#d4e7f2"/>
+              <rect x="64" y="72" width="112" height="76" rx="10" fill="#d4e8f3"/>
+              <path d="m66 77 48-43a9 9 0 0 1 12 0l48 43v53H66V77Z" fill="#b9d9e9" stroke="#086da5" stroke-width="2.5" stroke-linejoin="round"/>
+              <rect x="85" y="47" width="70" height="75" rx="7" fill="white" stroke="#5ca1c4" stroke-width="2"/>
+              <path d="M99 64h23M99 76h42M99 88h32" stroke="#8ebbd2" stroke-width="3" stroke-linecap="round"/>
+              <path d="M66 77 120 113 174 77v61a10 10 0 0 1-10 10H76a10 10 0 0 1-10-10V77Z" fill="#f8fcff" stroke="#086da5" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="m67 144 42-38m64 38-42-38" stroke="#77aeca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="173" cy="54" r="18" fill="var(--sv-primary)"/>
+              <path d="m165 54 6 5 10-11" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
         <form class="contact-fields" [formGroup]="contactForm" (ngSubmit)="submitContact()">
           <div class="form-group"><label for="contactName">Full name</label><input id="contactName" formControlName="fullName" autocomplete="name" type="text" class="form-control" maxlength="100" /><div *ngIf="contactSubmitted && contactForm.controls.fullName.invalid" role="alert" class="error">Please enter a valid full name.</div></div>
           <div class="form-group"><label for="contactEmail">Email address</label><input id="contactEmail" formControlName="email" autocomplete="email" type="email" class="form-control" /><div *ngIf="contactSubmitted && contactForm.controls.email.invalid" role="alert" class="error">Please enter a valid email address.</div></div>

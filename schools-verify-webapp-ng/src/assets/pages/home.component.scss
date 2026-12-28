@@ -175,8 +175,11 @@ textarea.form-control { resize: vertical; min-height: 110px; }
 .about-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
 .about-card .action-icon { margin-bottom: 15px; }
 .about-card p { color: var(--sv-muted); margin: 0; font-size: 14px; }
-.contact-card { display: grid; grid-template-columns: minmax(180px, .72fr) minmax(0,1.4fr); gap: 35px; align-items: start; }
-.contact-card > div:first-child p { color: var(--sv-muted); }
+.contact-card { display: grid; grid-template-columns: minmax(180px, .72fr) minmax(0,1.4fr); gap: 35px; align-items: stretch; }
+.contact-intro { display: flex; flex-direction: column; min-width: 0; }
+.contact-intro p { color: var(--sv-muted); }
+.contact-illustration { flex: 1; display: grid; place-items: center; margin-top: 16px; }
+.contact-illustration svg { display: block; width: min(100%, 240px); height: auto; }
 .data-privacy-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px; align-items: start; color: var(--sv-text); font-size: 14px; line-height: 1.75; margin-top: 22px; }
 .privacy-column { min-width: 0; }
 .privacy-column + .privacy-column { border-left: 1px solid var(--sv-border); padding-left: 36px; }
@@ -243,6 +246,7 @@ textarea.form-control { resize: vertical; min-height: 110px; }
   .data-privacy-content { grid-template-columns: 1fr; gap: 22px; margin-top: 18px; }
   .privacy-column + .privacy-column { border-left: 0; border-top: 1px solid var(--sv-border); padding: 18px 0 0; }
   .contact-card { gap: 20px; }
+  .contact-illustration { display: none; }
   .surface { padding: 18px; }
   .school-card-grid { grid-template-columns: 1fr; gap: 10px; }
   .school-result-card { grid-template-columns: minmax(0,1fr); gap: 12px; padding: 15px; }
