@@ -355,8 +355,6 @@
           <div>
             <span class="section-kicker">Get in touch</span>
             <h2 id="contact-title">Contact us</h2>
-            <p>Send us an enquiry. For a suspected bogus school, please use the reporting form above.</p>
-            <p class="privacy-note"><i class="pi pi-lock" aria-hidden="true"></i> <button class="text-button" type="button" (click)="scrollToDiv('dataPrivacy')">Data privacy policy</button></p>
           </div>
           <div class="contact-illustration" aria-hidden="true">
             <svg viewBox="0 0 240 180" fill="none" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -374,6 +372,10 @@
               <circle cx="173" cy="54" r="18" fill="var(--sv-primary)"/>
               <path d="m165 54 6 5 10-11" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
+          </div>
+          <div class="contact-copy">
+            <p>Send us an enquiry. For a suspected bogus school, please use the reporting form above.</p>
+            <p class="privacy-note"><i class="pi pi-lock" aria-hidden="true"></i> <button class="text-button" type="button" (click)="scrollToDiv('dataPrivacy')">Data privacy policy</button></p>
           </div>
         </div>
         <form class="contact-fields" [formGroup]="contactForm" (ngSubmit)="submitContact()">

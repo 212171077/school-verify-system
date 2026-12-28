@@ -19,12 +19,16 @@ test('contact card fills desktop space with a decorative email illustration with
     if (width > 760) {
       await expect(illustration).toBeVisible();
       const svg = (await illustration.locator('svg').boundingBox())!;
+      const title = (await intro.getByRole('heading', { name: 'Contact us' }).boundingBox())!;
+      const description = (await intro.locator('.contact-copy > p').first().boundingBox())!;
       const privacy = (await intro.getByRole('button', { name: 'Data privacy policy' }).boundingBox())!;
       expect(b.x).toBeGreaterThan(a.x + a.width);
       expect(Math.abs(a.y - b.y)).toBeLessThanOrEqual(1);
       expect(Math.abs(a.y + a.height - b.y - b.height)).toBeLessThanOrEqual(1);
       expect(svg.width).toBeGreaterThan(120);
-      expect(svg.y).toBeGreaterThan(privacy.y + privacy.height);
+      expect(svg.y).toBeGreaterThanOrEqual(title.y + title.height);
+      expect(description.y).toBeGreaterThanOrEqual(svg.y + svg.height);
+      expect(privacy.y).toBeGreaterThan(description.y + description.height);
       expect(svg.x).toBeGreaterThanOrEqual(a.x);
       expect(svg.x + svg.width).toBeLessThanOrEqual(a.x + a.width + 1);
       expect(svg.y + svg.height).toBeLessThanOrEqual(a.y + a.height + 1);

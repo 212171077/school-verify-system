@@ -178,7 +178,8 @@ textarea.form-control { resize: vertical; min-height: 110px; }
 .contact-card { display: grid; grid-template-columns: minmax(180px, .72fr) minmax(0,1.4fr); gap: 35px; align-items: stretch; }
 .contact-intro { display: flex; flex-direction: column; min-width: 0; }
 .contact-intro p { color: var(--sv-muted); }
-.contact-illustration { flex: 1; display: grid; place-items: center; margin-top: 16px; }
+.contact-copy .privacy-note { margin-top: 12px; }
+.contact-illustration { flex: 1; display: grid; place-items: center; margin-block: 12px; }
 .contact-illustration svg { display: block; width: min(100%, 240px); height: auto; }
 .data-privacy-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px; align-items: start; color: var(--sv-text); font-size: 14px; line-height: 1.75; margin-top: 22px; }
 .privacy-column { min-width: 0; }
