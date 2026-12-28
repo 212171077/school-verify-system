@@ -12,7 +12,7 @@
 <app-school-editor *ngIf="editingSchoolId !== null" [schoolId]="editingSchoolId" (closed)="editingSchoolId = null" (saved)="schoolUpdated()"></app-school-editor>
 
 <p-toast key="tst" hideTransitionOptions="0ms" [baseZIndex]="99999"></p-toast>
-<p-confirmpopup key="confirm2"></p-confirmpopup>
+<p-confirmpopup key="confirm2" hideTransitionOptions="0ms"></p-confirmpopup>
 
 <section class="sv-surface sv-list-panel sv-school-list">
     <header class="sv-list-header">

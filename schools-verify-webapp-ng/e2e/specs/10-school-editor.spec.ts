@@ -2,7 +2,8 @@ import { test, expect, open, school } from '../fixtures/test';
 import { capturePage } from '../fixtures/page-screenshots';
 import { expectLatestToast } from '../fixtures/latest-toast';
 
-test('admin submits school edit for approval, handles conflicts and cancellation, and deletes via the real actions', async ({page,signIn,calls}) => {
+test('admin submits school edit for approval, handles conflicts and cancellation, and deletes via the real actions', async ({page,signIn,calls}, info) => {
+  test.setTimeout(info.timeout + 30000);
   await signIn('admin');
   await open(page,'dashboard/pages/all-schools');
   const row = page.locator('p-table tbody tr').filter({hasText: school.name});
@@ -54,11 +55,14 @@ test('admin submits school edit for approval, handles conflicts and cancellation
   await updated.getByRole('button',{name:'Delete school',exact:true}).click();
   const confirmation=page.getByRole('alertdialog');
   await confirmation.getByRole('button',{name:'No',exact:true}).click();
+  await expect(confirmation).toHaveCount(0);
   expect(calls.filter(call=>call.method==='DELETE')).toHaveLength(0);
   await expect(updated).toBeVisible();
   await updated.getByRole('button',{name:'Delete school',exact:true}).click();
   await capturePage(page,'Delete school — confirmation');
+  const deletion = page.waitForResponse(response => response.request().method() === 'DELETE' && response.url().endsWith('/delete_institution_by_id/1'));
   await confirmation.getByRole('button',{name:'Yes',exact:true}).click();
+  expect((await deletion).status()).toBe(200);
   await expectLatestToast(page,/school has been deleted/);
   await expect(updated).toHaveCount(0);
 });

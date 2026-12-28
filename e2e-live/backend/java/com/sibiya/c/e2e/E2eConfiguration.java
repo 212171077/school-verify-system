@@ -105,6 +105,8 @@ public class E2eConfiguration {
     deletedInvestigator.setDeleted(true);
     school("E2e Seed School","e2e-seed-school",ApprovalStatusEnum.APPROVED,admin,supervisor);
     for (String project:Arrays.asList("desktop","mobile")) {
+      // A legacy imported accredited record has no approval task or assigned supervisor.
+      school("E2e Imported Editor "+project, "e2e-imported-editor-"+project, ApprovalStatusEnum.ACTIVE,admin,null);
       Institution pending=school("E2e Pending "+project,"e2e-pending-"+project,ApprovalStatusEnum.PENDING_APPROVAL,admin,supervisor);
       Task task=new Task(); task.setDescription("Approve registered school"); task.setObjective("Review test school");
       task.setUrl("#/dashboard/pages/school-approval?uuid="+pending.getUuid()); task.setUser(supervisor);
