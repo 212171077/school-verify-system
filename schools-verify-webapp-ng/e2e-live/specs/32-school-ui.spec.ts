@@ -214,6 +214,11 @@ for (const kind of ['school', 'incident'] as const) {
     await search.fill(ref);
     const row = page.locator('p-table tbody tr').filter({ hasText: ref });
     await expect(row).toBeVisible();
+    const detailsButton = kind === 'school' ? 'View school details' : 'View incident details';
+    const detailsTitle = kind === 'school' ? 'Reported School Details' : 'Incident Details';
+    const readActions = [detailsButton, 'View investigator', "View reporter's details", 'View investigation history'];
+    const actionNames = () => row.locator('.sv-row-actions button').evaluateAll(buttons => buttons.map(button => button.getAttribute('aria-label')));
+    expect(await actionNames()).toEqual(['Provide investigation feedback', ...readActions]);
     await capturePage(page, kind === 'school' ? 'Pending reported schools' : 'Pending incidents');
     await inspectDialog(page, row, kind === 'school' ? 'View school details' : 'View incident details', kind === 'school' ? 'Reported School Details' : 'Incident Details', reportName);
     await inspectDialog(page, row, "View reporter's details", "Reporter's Details", reporter);
@@ -222,6 +227,14 @@ for (const kind of ['school', 'incident'] as const) {
 
     const feedback = page.getByRole('dialog', { name: 'Investigator Feedback', exact: true });
     await row.getByRole('button', { name: 'Provide investigation feedback' }).click();
+    await expect(feedback).toBeVisible();
+    await expect(feedback.locator('p-select')).toContainText('Submitted');
+    await feedback.getByRole('textbox', { name: 'Investigation feedback' }).fill('Abandoned edit');
+    await feedback.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(feedback).toBeHidden();
+    expect(db('SELECT COUNT(*) FROM investigation WHERE ' + feedbackColumn + '=' + id)).toBe('0');
+    await row.getByRole('button', { name: 'Provide investigation feedback' }).click();
+    await expect(feedback.getByRole('textbox', { name: 'Investigation feedback' })).not.toHaveValue('Abandoned edit');
     await feedback.locator('p-select').click();
     await page.getByRole('option', { name: 'Under Investigation', exact: true }).click();
     await feedback.getByRole('textbox', { name: 'Investigation feedback' }).fill('   ');
@@ -254,11 +267,17 @@ for (const kind of ['school', 'incident'] as const) {
     expect(db('SELECT status FROM ' + table + ' WHERE id=' + id)).toBe('3');
     expect(db('SELECT COUNT(*) FROM investigation WHERE ' + feedbackColumn + '=' + id + ' AND description=' + sql(final))).toBe('1');
 
-    // Closed reports leave the pending list but remain accessible in historical reporting.
+    // Closed reports leave the pending list but all four read actions remain
+    // available to the administrator in historical reporting, with no edit.
+    await signIn('admin');
     await open(page, 'dashboard/pages/' + (kind === 'school' ? 'all-reported-schools' : 'all-reported-incidents'));
     await page.getByPlaceholder('Search Keyword').fill(ref);
     await expect(row).toContainText('Closed');
+    expect(await actionNames()).toEqual(readActions);
     await capturePage(page, kind === 'school' ? 'All reported schools' : 'All incidents');
+    await inspectDialog(page, row, detailsButton, detailsTitle, reportName);
+    await inspectDialog(page, row, "View reporter's details", "Reporter's Details", reporter);
+    await inspectDialog(page, row, 'View investigator', "Investigator's Details", 'investigator@example.invalid');
     await row.getByRole('button', { name: 'View investigation history' }).click();
     const history = page.getByRole('dialog', { name: 'Investigator Feedback History' });
     await expect(history).toContainText(first);

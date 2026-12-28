@@ -15,5 +15,6 @@ public class RejectInstitutionRequest {
   @NotNull private Long userId;
   @NotNull private Long institutionId;
   @NotNull private Long taskId;
+  private Long reviewVersion;
   @NotNull private List<Long> rejectReasonIdList;
 }

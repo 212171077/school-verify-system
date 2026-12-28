@@ -1,3 +1,4 @@
+import { sessionHasRole } from 'src/app/utilities/session-role';
 import { LATEST_TOAST_PROVIDER } from 'src/app/services/latest-toast.service';
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
@@ -19,6 +20,7 @@ import { TagModule } from 'primeng/tag';
 import { ToastModule } from 'primeng/toast';
 import { TooltipModule } from 'primeng/tooltip';
 import { SchoolsVerifyService } from 'src/app/services/schools-verify.service';
+import { SchoolEditorComponent } from '../school-editor/school-editor.component';
 import { SchoolDetailsViewComponent } from '../school-details-view/school-details-view.component';
 
 @Component({
@@ -44,7 +46,8 @@ import { SchoolDetailsViewComponent } from '../school-details-view/school-detail
     TooltipModule,
     TextareaModule,
     ChipModule,
-    SchoolDetailsViewComponent
+    SchoolDetailsViewComponent,
+    SchoolEditorComponent
   ],
   templateUrl: './schools-view.component.html',
   styleUrl: './schools-view.component.scss',
@@ -59,6 +62,8 @@ export class SchoolsViewComponent implements OnInit {
   dataList: any;
   selectedSchool: any;
   title = "";
+  editingSchoolId: number | null = null;
+  canManageSchools = false;
 
   constructor(
     private schoolsVerifyService: SchoolsVerifyService,
@@ -68,6 +73,9 @@ export class SchoolsViewComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    // The backend is the authority; hide administrative mutation controls for
+    // read-only roles so they are not presented with actions they cannot use.
+    this.canManageSchools = sessionHasRole('ROLE_ADMIN');
     this.loadData();
   }
 
@@ -99,11 +107,35 @@ export class SchoolsViewComponent implements OnInit {
     this.router.navigate(['/dashboard/pages/add-school']);
   }
 
+  updateData(data: any): void {
+    if (this.canManageSchools && data?.id && !this.awaitingReview(data)) this.editingSchoolId = data.id;
+  }
+
+  awaitingReview(data: any): boolean {
+    return ['PENDING_APPROVAL', 'REGISTRATION_IN_PROGRESS', 'UPDATE_IN_PROGRESS'].includes(data?.approvalStatus);
+  }
+
+  accreditationLabel(data: any): string {
+    const labels: Record<string, string> = {
+      APPROVED: 'Approved', PROVISIONAL_APPROVED: 'Provisionally approved', ACTIVE: 'Accredited',
+      IN_ACTIVE: 'Accredited', PENDING_APPROVAL: 'Pending approval', UPDATE_IN_PROGRESS: 'Pending approval',
+      REGISTRATION_IN_PROGRESS: 'Registration pending', REJECTED: 'Rejected'
+    };
+    return labels[data?.approvalStatus] ?? 'Not recorded';
+  }
+
+  schoolUpdated(): void {
+    this.editingSchoolId = null;
+    this.messageService.add({key: 'tst', severity: 'success', summary: 'Submitted', detail: 'School update submitted for approval.'});
+    this.loadData();
+  }
+
   deleteSchool(event: Event, data: any) {
+    if (!this.canManageSchools) return;
 
     this.confirmationService.confirm({
       key: "confirm2",
-      target: event.target,
+      target: event.currentTarget,
       message: "Are you sure that you want delete this school?",
       icon: "pi pi-exclamation-triangle",
       accept: () => {
@@ -123,7 +155,7 @@ export class SchoolsViewComponent implements OnInit {
             },
             (error) => {
               console.error("Error: ", error);
-              let errorMssg = error.error.message;
+              let errorMssg = error?.error?.message;
               if (errorMssg == null || errorMssg == undefined) {
                 errorMssg =
                   "Sorry, our service is currently unavailable. Our team is working to fix the issue. Please try again later.";

@@ -126,6 +126,11 @@ export class HomeComponent {
     }
   }
 
+  startSchoolSearch(): void {
+    document.getElementById('schoolSearch')?.focus({ preventScroll: true });
+    this.scrollToDiv('searchSchool');
+  }
+
   navigateToTopAchievers(): void {
     this.router.navigate(['/top-achievers']);
   }

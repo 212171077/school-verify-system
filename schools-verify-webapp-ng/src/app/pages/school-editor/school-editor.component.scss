@@ -1,0 +1,20 @@
+.editor-intro { margin: 0 0 18px; color: var(--sv-muted, #526779); line-height: 1.5; }
+.editor-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; background: #f1f5f9; border-radius: 9px; margin-bottom: 20px; }
+.editor-tabs button { background: transparent; border: 1px solid transparent; border-radius: 7px; color: #365268; padding: 10px 12px; font: inherit; font-weight: 600; cursor: pointer; }
+.editor-tabs button.active { background: #fff; color: #065783; border-color: #dbe5ed; }
+.editor-tabs button:focus-visible { outline: 2px solid #086da5; }
+h3 { color: #173349; font-size: 17px; margin: 0 0 16px; }
+.editor-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 20px; }
+.editor-field { min-width: 0; display: grid; align-content: start; gap: 6px; }
+.editor-field label { font-weight: 600; color: #233d50; font-size: 13px; }
+.editor-field input { width: 100%; min-width: 0; height: 44px; }
+.editor-field p-select { min-width: 0; }
+.editor-error { color: #a32c27; background: #fdf0ee; padding: 12px; border-radius: 8px; margin: 18px 0 0; }
+.editor-state { display: flex; align-items: center; gap: 12px; min-height: 90px; }
+.lookup-error { color: #a32c27; font-size: 12px; }
+.lookup-error button { background: transparent; border: none; color: #086da5; cursor: pointer; text-decoration: underline; }
+@media(max-width: 640px) {
+  .editor-grid { grid-template-columns: 1fr; gap: 14px; }
+  .editor-tabs { flex-wrap: nowrap; overflow-x: auto; }
+  .editor-tabs button { white-space: nowrap; }
+}

@@ -3,37 +3,77 @@
   <app-public-header></app-public-header>
 
   <main>
-    <section class="hero">
+    <section class="hero" aria-labelledby="welcome-title">
       <div class="public-shell hero-layout">
         <div class="hero-copy">
-          <div class="hero-eyebrow"><span class="eyebrow-dot"></span> School verification portal</div>
-          <h1>Gauteng Department of Education</h1>
-          <p class="hero-lead">Trust begins with School Verify.</p>
-          <p class="hero-description">Protecting learners, empowering families. Search accredited school records in Gauteng, report a suspected bogus school and follow the progress of your report.</p>
-          <button type="button" class="hero-text-link" (click)="scrollToDiv('aboutUs')">Learn about School Verify <i class="pi pi-arrow-right" aria-hidden="true"></i></button>
+          <div class="hero-eyebrow"><span class="eyebrow-dot"></span> Welcome to School Verify</div>
+          <h1 id="welcome-title">Gauteng Department of Education</h1>
+          <p class="hero-lead">A school you can trust. A brighter future.</p>
+          <p class="hero-description">Whether you are choosing a school for your child or checking its accreditation, we are here to help you make informed decisions about education in Gauteng.</p>
+          <div class="hero-actions">
+            <button type="button" class="sv-button welcome-primary" (click)="startSchoolSearch()"><i class="pi pi-search" aria-hidden="true"></i> Find a school</button>
+            <button type="button" class="hero-text-link" (click)="scrollToDiv('aboutUs')">Learn about School Verify <i class="pi pi-arrow-right" aria-hidden="true"></i></button>
+          </div>
         </div>
         <div class="hero-verify" aria-hidden="true">
           <div class="hero-illustration">
-            <svg width="212" height="158" viewBox="0 0 212 158" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="37" y="28" width="137" height="108" rx="13" fill="#E6F5FB" stroke="#8DD0EC" stroke-width="2"/>
-              <path d="M53 63L104 35L155 63H53Z" fill="#086DA5"/>
-              <path d="M61 66H147M68 70V113M91 70V113M117 70V113M140 70V113M60 116H148" stroke="#086DA5" stroke-width="6" stroke-linecap="round"/>
-              <rect x="121" y="91" width="73" height="54" rx="13" fill="#173349" stroke="#A9DBEF" stroke-width="2"/>
-              <path d="M141 116L153 128L175 105" stroke="#E5F5FB" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="21" cy="55" r="8" fill="#A9DBEF"/><path d="M184 17H202M193 8V26" stroke="#A9DBEF" stroke-width="3" stroke-linecap="round"/>
-              <path d="M13 112L28 122M13 122L28 112" stroke="#A9DBEF" stroke-width="3" stroke-linecap="round"/>
+            <svg width="340" height="240" viewBox="0 0 340 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="175" cy="117" r="105" fill="#D9EFF8" fill-opacity=".75"/>
+              <circle cx="275" cy="45" r="26" fill="#F5DA99"/>
+              <path d="M21 198C70 182 94 199 131 198C177 197 220 177 320 194" stroke="#A9CDDA" stroke-width="3" stroke-linecap="round"/>
+              <rect x="91" y="84" width="159" height="98" rx="6" fill="#F9FCFE" stroke="#8CB7CA" stroke-width="2"/>
+              <path d="M77 85L170.5 35L264 85H77Z" fill="#2676A1" stroke="#F3FAFE" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="170.5" cy="68" r="10" fill="#F2D28B"/>
+              <path d="M170.5 62V68L175 70.5" stroke="#80601C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="151" y="128" width="39" height="54" rx="5" fill="#1E5676"/>
+              <path d="M170.5 130V181" stroke="#8CB7CA" stroke-width="2"/>
+              <g fill="#D8ECF5" stroke="#689CB6" stroke-width="2">
+                <rect x="106" y="101" width="30" height="29" rx="4"/><rect x="205" y="101" width="30" height="29" rx="4"/>
+                <rect x="106" y="140" width="30" height="25" rx="4"/><rect x="205" y="140" width="30" height="25" rx="4"/>
+              </g>
+              <path d="M83 182H256M146 190H195" stroke="#689CB6" stroke-width="4" stroke-linecap="round"/>
+              <path d="M39 179V137M25 153L39 135L54 153" stroke="#477B74" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="39" cy="126" r="19" fill="#79AB8B"/>
+              <path d="M300 179V145" stroke="#477B74" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="300" cy="136" r="15" fill="#79AB8B"/>
+              <circle cx="67" cy="172" r="11" fill="#AC694B"/>
+              <path d="M55 171C55 157 78 155 78 170L73 166C66 168 61 167 55 171Z" fill="#233D50"/>
+              <path d="M48 211V198C48 187 56 183 67 183C78 183 88 187 88 198V211H48Z" fill="#F2C96B" stroke="#E5B44E" stroke-width="2"/>
+              <path d="M56 188L67 200L78 188" stroke="#FAEAC7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="98" cy="178" r="9.5" fill="#D69B74"/>
+              <path d="M89 177C87 166 107 163 108 176L103 172C99 176 93 177 89 177Z" fill="#233D50"/>
+              <path d="M81 211V200C81 190 88 188 98 188C108 188 115 192 115 201V211H81Z" fill="#2676A1"/>
+              <path d="M86 196L94 207M110 196L103 207" stroke="#BFE0EF" stroke-width="2" stroke-linecap="round"/>
+              <path d="M257 119L287 130V151C287 173 272 188 257 197C242 188 227 173 227 151V130L257 119Z" fill="#173349" stroke="#F9FCFE" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M243 157L253 167L272 145" stroke="#D5F0DC" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="51" cy="63" r="5" fill="#F5DA99"/><path d="M292 79H306M299 72V86" stroke="#82B2C8" stroke-width="3" stroke-linecap="round"/>
             </svg>
           </div>
-          <p>Search • Verify • Stay informed</p>
+          <p>Discover. Verify. Feel confident.</p>
         </div>
       </div>
+    </section>
+
+    <section class="public-shell quick-actions" aria-label="School Verify services">
+      <button type="button" class="action-card" (click)="scrollToDiv('reportSchool')">
+        <span class="action-icon"><i class="pi pi-exclamation-circle" aria-hidden="true"></i></span>
+        <span><strong>Report a school</strong><span>Tell us about a suspected bogus school.</span></span><i class="pi pi-arrow-right action-arrow" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="action-card" (click)="scrollToDiv('checkStatus')">
+        <span class="action-icon"><i class="pi pi-file" aria-hidden="true"></i></span>
+        <span><strong>Track a report</strong><span>Follow your report with your reference number.</span></span><i class="pi pi-arrow-right action-arrow" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="action-card" (click)="navigateToTopAchievers()">
+        <span class="action-icon action-icon-gold"><i class="pi pi-star" aria-hidden="true"></i></span>
+        <span><strong>Top Achievers</strong><span>Celebrate Gauteng's outstanding learners.</span></span><i class="pi pi-arrow-right action-arrow" aria-hidden="true"></i>
+      </button>
     </section>
 
     <section class="public-shell search-section" id="searchSchool" aria-labelledby="search-title" [attr.aria-busy]="loading">
       <div class="search-panel">
         <div class="section-heading">
           <div><span class="section-kicker">School directory</span><h2 id="search-title">Search Schools in Gauteng</h2>
-            <p>Search by school name, province, phase PED or address.</p>
+            <p>Find accredited school records by name, province, school phase or address.</p>
           </div>
           <span class="directory-mark"><i class="pi pi-check-circle" aria-hidden="true"></i> Accredited school records</span>
         </div>
@@ -61,20 +101,6 @@
             <button type="button" class="sv-button sv-button-secondary small-button full-field" (click)="clear(dt1)">Clear filters</button>
           </div>
         </details>
-        <section class="quick-actions" aria-label="School Verify services">
-              <button type="button" class="action-card" (click)="scrollToDiv('reportSchool')">
-                <span class="action-icon"><i class="pi pi-exclamation-circle" aria-hidden="true"></i></span>
-                <span><strong>Report a school</strong><span>Report a suspected bogus school.</span></span><i class="pi pi-arrow-right action-arrow" aria-hidden="true"></i>
-              </button>
-              <button type="button" class="action-card" (click)="scrollToDiv('checkStatus')">
-                <span class="action-icon"><i class="pi pi-file" aria-hidden="true"></i></span>
-                <span><strong>Track a report</strong><span>Check progress with your reference.</span></span><i class="pi pi-arrow-right action-arrow" aria-hidden="true"></i>
-              </button>
-              <button type="button" class="action-card" (click)="navigateToTopAchievers()">
-                <span class="action-icon action-icon-gold"><i class="pi pi-star" aria-hidden="true"></i></span>
-                <span><strong>Top Achievers</strong><span>Celebrate Gauteng's learners.</span></span><i class="pi pi-arrow-right action-arrow" aria-hidden="true"></i>
-              </button>
-            </section>
         <p-table #dt1 [value]="institutions" dataKey="id" [rows]="12" [loading]="loading" [rowHover]="true"
           styleClass="public-directory" [paginator]="true" [rowsPerPageOptions]="[12,25,50]"
           [globalFilterFields]="['name', 'province', 'phasePED', 'address']" responsiveLayout="scroll"

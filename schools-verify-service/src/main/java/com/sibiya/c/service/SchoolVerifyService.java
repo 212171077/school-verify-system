@@ -169,12 +169,16 @@ public class SchoolVerifyService {
   private InstitutionDetails buildInstitutionDetails(Institution institution) {
     InstitutionDetails inst = new InstitutionDetails();
     inst.setId(institution.getId());
+    inst.setApprovalStatus(institution.getApprovalStatus() == null ? null : institution.getApprovalStatus().name());
+    if (institution.getApprovalStatus() == ApprovalStatusEnum.PENDING_APPROVAL && institution.getLastUpdateDate() != null) {
+      inst.setReviewVersion(institution.getLastUpdateDate().getTime());
+    }
     inst.setName(CommonUtil.convertToTitleCase(institution.getOfficialInstitutionName()));
     inst.setDataYear(Optional.ofNullable(institution.getDataYear()).orElse(EMPTY));
     inst.setNatEmis(Optional.ofNullable(institution.getNatEmis()).orElse(EMPTY));
-    inst.setInstStatus(
+    inst.setInstStatus(institution.getInstStatusEnum() == null ? EMPTY :
         CommonUtil.convertToTitleCase(institution.getInstStatusEnum().getDisplayName()));
-    inst.setStatusDescription(institution.getInstStatusEnum().getStatusDescription());
+    inst.setStatusDescription(institution.getInstStatusEnum() == null ? EMPTY : institution.getInstStatusEnum().getStatusDescription());
     inst.setImage(
         institution.getImage() == null || institution.getImage().isEmpty()
             ? "assets/images/institution.png"
@@ -272,13 +276,13 @@ public class SchoolVerifyService {
     inst.setTelNum(Optional.ofNullable(institution.getTelNum()).orElse(EMPTY));
     inst.setSection(
         CommonUtil.convertToTitleCase(
-            Optional.ofNullable(institution.getSection().getFriendlyName()).orElse(EMPTY)));
+            Optional.ofNullable(institution.getSection()).map(SectionEnum::getFriendlyName).orElse(EMPTY)));
     inst.setSectionFunction(Optional.ofNullable(institution.getSection21Funct()).orElse(EMPTY));
     inst.setQuantile(Optional.ofNullable(institution.getQuantile()).orElse(EMPTY));
     inst.setNodalArea(Optional.ofNullable(institution.getNodalArea()).orElse(EMPTY));
     inst.setRegistrationDate(convertDateToString(institution.getRegistrationDate()));
     inst.setNoFeeSchool(
-        Optional.ofNullable(institution.getNoFeeSchoolEnum().getFriendlyName()).orElse(EMPTY));
+        Optional.ofNullable(institution.getNoFeeSchoolEnum()).map(NoFeeSchoolEnum::getFriendlyName).orElse(EMPTY));
     inst.setAllocation(Optional.ofNullable(institution.getAllocation()).orElse(EMPTY));
     inst.setDemorcationFrom(
         CommonUtil.mapNullable(institution.getFemorcationFrom(), Province::getDescription));
@@ -287,22 +291,23 @@ public class SchoolVerifyService {
     inst.setOldNatEmis(Optional.ofNullable(institution.getOldNATEMIS()).orElse(EMPTY));
     inst.setNewNatEmis(Optional.ofNullable(institution.getNewNATEMIS()).orElse(EMPTY));
     inst.setUrbanRural(
-        Optional.ofNullable(institution.getUrbanRuralEnum().getFriendlyName()).orElse(EMPTY));
+        Optional.ofNullable(institution.getUrbanRuralEnum()).map(UrbanRuralEnum::getFriendlyName).orElse(EMPTY));
 
     inst.setAddressLine1(
-        Optional.ofNullable(institution.getAddress().getAddressLine1()).orElse(EMPTY));
+        Optional.ofNullable(institution.getAddress()).map(Address::getAddressLine1).orElse(EMPTY));
     inst.setAddressLine2(
-        Optional.ofNullable(institution.getAddress().getAddressLine2()).orElse(EMPTY));
+        Optional.ofNullable(institution.getAddress()).map(Address::getAddressLine2).orElse(EMPTY));
     inst.setAddressLine3(
-        Optional.ofNullable(institution.getAddress().getAddressLine3()).orElse(EMPTY));
+        Optional.ofNullable(institution.getAddress()).map(Address::getAddressLine3).orElse(EMPTY));
     inst.setAddressLine4(
-        Optional.ofNullable(institution.getAddress().getAddressLine4()).orElse(EMPTY));
-    inst.setPostCode(Optional.ofNullable(institution.getAddress().getPostCode()).orElse(EMPTY));
+        Optional.ofNullable(institution.getAddress()).map(Address::getAddressLine4).orElse(EMPTY));
+    inst.setPostCode(Optional.ofNullable(institution.getAddress()).map(Address::getPostCode).orElse(EMPTY));
     inst.setCreateDate(institution.getCreateDate());
     return inst;
   }
 
   public String buildAddressString(Address address) {
+    if (address == null) return EMPTY;
     StringBuilder addressStringBuilder = new StringBuilder();
     appendIfNotNull(addressStringBuilder, address.getAddressLine1());
     appendIfNotNull(addressStringBuilder, address.getAddressLine2());
@@ -439,18 +444,31 @@ public class SchoolVerifyService {
     }
     log.info("Received school registration request");
 
-    asyncService.registerSchool(request);
+    if (request.getId() == null) {
+      asyncService.registerSchool(request);
+    } else {
+      // Preserve the existing owner/admin API boundary, but no existing school
+      // can bypass re-approval by submitting its ID to the registration endpoint.
+      try {
+        institutionService.createOrUpdateInstitution(request, ApprovalStatusEnum.PENDING_APPROVAL);
+      } catch (ResponseStatusException ex) {
+        throw ex;
+      } catch (Exception ex) {
+        log.error("School update failed", ex);
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Could not submit the school update");
+      }
+    }
 
     return ResponseEntity.ok(
         com.sibiya.c.payload.common.MessageResponse.builder()
             .success(true)
-            .message("School registered")
+            .message(request.getId() == null ? "School registered" : "School update submitted for approval")
             .build());
   }
 
   @Transactional
   public ResponseEntity<?> approveInstitution(@Valid ApproveInstitutionRequest request) {
-    Institution institution = requirePendingSchool(request.getInstitutionId(), request.getTaskId(), request.getUserId());
+    Institution institution = requirePendingSchool(request.getInstitutionId(), request.getTaskId(), request.getUserId(), request.getReviewVersion());
     User user = userService.findByIdAndDeleted(request.getUserId(), false);
     if (user == null) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid approver");
@@ -468,7 +486,7 @@ public class SchoolVerifyService {
 
   @Transactional
   public ResponseEntity<?> rejectInstitution(@Valid RejectInstitutionRequest request) {
-    Institution institution = requirePendingSchool(request.getInstitutionId(), request.getTaskId(), request.getUserId());
+    Institution institution = requirePendingSchool(request.getInstitutionId(), request.getTaskId(), request.getUserId(), request.getReviewVersion());
 
     List<Long> reasonIds = request.getRejectReasonIdList();
     if (reasonIds == null || reasonIds.isEmpty() || reasonIds.contains(null)
@@ -497,11 +515,11 @@ public class SchoolVerifyService {
     return ResponseEntity.ok().body(new MessageResponse(false, "Institution rejected", null));
   }
 
-  private Institution requirePendingSchool(Long institutionId, Long taskId, Long actingUserId) {
+  private Institution requirePendingSchool(Long institutionId, Long taskId, Long actingUserId, Long reviewVersion) {
     if (!accountAccess.isSelf(actingUserId)) {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Decision maker does not match signed-in user");
     }
-    Institution institution = institutionService.findById(institutionId);
+    Institution institution = institutionService.findActiveForReview(institutionId);
     if (institution == null || Boolean.TRUE.equals(institution.getDeleted())) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "School not found");
     }
@@ -515,6 +533,17 @@ public class SchoolVerifyService {
         || !institutionId.equals(task.getClassId()) || supervisor == null
         || task.getUser() == null || !supervisor.getId().equals(task.getUser().getId())) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Open task does not belong to this school");
+    }
+    if (InstitutionService.UPDATE_REVIEW_TASK.equals(task.getDescription())) {
+      if (task.getCreatedByUser() != null && actingUserId.equals(task.getCreatedByUser().getId())) {
+        throw new ResponseStatusException(HttpStatus.FORBIDDEN, "The editor cannot approve or reject their own update");
+      }
+      // The existing task ID is reused for later updates; a stale, previously
+      // opened approval screen must not approve a new, unseen revision.
+      if (reviewVersion == null || institution.getLastUpdateDate() == null
+          || !reviewVersion.equals(institution.getLastUpdateDate().getTime())) {
+        throw new ResponseStatusException(HttpStatus.CONFLICT, "School details changed. Reopen the approval task to review the latest details");
+      }
     }
     ApprovalStatusEnum status = institution.getApprovalStatus();
     if (status != ApprovalStatusEnum.PENDING_APPROVAL && status != ApprovalStatusEnum.REGISTRATION_IN_PROGRESS

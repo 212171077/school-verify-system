@@ -9,6 +9,8 @@
     </ng-template>
 </p-dialog>
 
+<app-school-editor *ngIf="editingSchoolId !== null" [schoolId]="editingSchoolId" (closed)="editingSchoolId = null" (saved)="schoolUpdated()"></app-school-editor>
+
 <p-toast key="tst" hideTransitionOptions="0ms" [baseZIndex]="99999"></p-toast>
 <p-confirmpopup key="confirm2"></p-confirmpopup>
 
@@ -16,7 +18,7 @@
     <header class="sv-list-header">
         <div>
             <h4>{{configs.tableTitle}}</h4>
-            <p>Review school records and their operating status.</p>
+            <p>Review school records, operating status and accreditation.</p>
         </div>
         <button pButton type="button" icon="pi pi-plus" label="Add School" (click)="goToAddSchool()" class="sv-primary-button"></button>
     </header>
@@ -53,6 +55,7 @@
                     <th scope="col">Sector</th>
                     <th scope="col">Date Created</th>
                     <th scope="col">Operating status</th>
+                    <th scope="col">Accreditation</th>
                 <th scope="col" class="sv-actions-heading">Actions</th>
             </tr>
         </ng-template>
@@ -85,13 +88,19 @@
                             {{data.instStatus || 'Unknown'}}
                         </span></div>
                     </td>
+                <td role="cell" data-label="Accreditation">
+                    <div class="sv-cell-value"><span class="sv-status"
+                        [ngClass]="{'sv-status-positive': ['APPROVED','PROVISIONAL_APPROVED','ACTIVE','IN_ACTIVE'].includes(data.approvalStatus),
+                        'sv-status-negative': data.approvalStatus === 'REJECTED'}">{{accreditationLabel(data)}}</span></div>
+                </td>
                 <td role="cell" class="sv-actions-cell" data-label="Actions">
                     <div class="sv-row-actions">
                         <button type="button" pButton pRipple icon="pi pi-eye" aria-label="View school details" title="View school details"
                             (click)="showInvestigatorDialog(data)" class="p-button-outlined sv-icon-button"></button>
-                        <button type="button" pButton pRipple icon="pi pi-pencil" aria-label="Edit school" title="Edit school"
+                        <button *ngIf="canManageSchools" type="button" pButton pRipple icon="pi pi-pencil" aria-label="Edit school"
+                            [title]="awaitingReview(data) ? 'School is awaiting approval' : 'Edit school'" [disabled]="awaitingReview(data)"
                             (click)="updateData(data)" class="p-button-outlined sv-icon-button"></button>
-                        <button type="button" pButton pRipple icon="pi pi-trash" aria-label="Delete school" title="Delete school"
+                        <button *ngIf="canManageSchools" type="button" pButton pRipple icon="pi pi-trash" aria-label="Delete school" title="Delete school"
                             (click)="deleteSchool($event, data)" class="p-button-outlined p-button-danger sv-icon-button sv-danger-action"></button>
                     </div>
                 </td>
@@ -99,7 +108,7 @@
         </ng-template>
         <ng-template pTemplate="emptymessage">
             <tr class="sv-table-message-row">
-                <td colspan="8">
+                <td colspan="9">
                     <div class="sv-table-message" role="status">
                         <i class="pi pi-inbox" aria-hidden="true"></i>
                         <strong>No data found.</strong>
@@ -110,7 +119,7 @@
         </ng-template>
         <ng-template pTemplate="loadingbody">
             <tr class="sv-table-message-row">
-                <td colspan="8">
+                <td colspan="9">
                     <div class="sv-table-message" role="status">
                         <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
                         <strong>Loading data. Please wait.</strong>
