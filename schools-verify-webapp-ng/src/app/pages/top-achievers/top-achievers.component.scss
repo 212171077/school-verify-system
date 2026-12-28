@@ -9,18 +9,13 @@
   --sv-border: #e2e8f0;
   --sv-muted: #526779;
   --sv-text: #233d50;
+  --sv-shadow: 0 5px 24px rgb(23 51 73 / 6%);
   font: 15px/1.55 Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   color: var(--sv-text);
 }
 :host, :host * { box-sizing: border-box; }
 .achievers-page { min-height: 100vh; background: var(--sv-background); }
 .achievers-shell { width: min(calc(100% - 48px),1240px); margin-inline: auto; }
-.achievers-nav { border-bottom: 1px solid var(--sv-border); background: #fff; }
-.nav-inner { display: flex; align-items: center; min-height: 74px; justify-content: space-between; gap: 16px; }
-.nav-inner img { width: 148px; height: auto; display: block; }
-.back-link { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; border: 1px solid #c7d9e5; background: white; font-size: 14px; font-weight: 650; padding: 9px 16px; border-radius: 8px; color: var(--sv-primary-dark); text-decoration: none; }
-.back-link:hover { color: var(--sv-primary-dark); background: var(--sv-primary-light); border-color: var(--sv-primary); }
-a:focus-visible { outline: 3px solid #86c7e5; outline-offset: 3px; }
 .achievers-header { background: var(--sv-navy); color: #fff; }
 .achievers-hero { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding-block: 39px 42px; min-height: 226px; }
 .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: #c7e9f8; font-size: 12px; font-weight: 750; letter-spacing: .085em; text-transform: uppercase; }
@@ -28,7 +23,7 @@ a:focus-visible { outline: 3px solid #86c7e5; outline-offset: 3px; }
 .achievers-subtitle { color: #eaf7ff; font-size: 19px; font-weight: 600; margin: 0 0 10px; }
 .achievers-hero p:last-child { color: #cbdfeb; margin: 0; }
 .hero-emblem { display: grid; place-items: center; font-size: 75px; width: 150px; height: 150px; flex-shrink: 0; border-radius: 16px; border: 1px solid #608499; background: #274a61; color: #efdb9c; }
-.achievers-content { padding: 28px 0 34px; }
+.achievers-content { padding: 28px 0 0; }
 .section-container { background: #fff; border: 1px solid var(--sv-border); border-radius: 12px; box-shadow: 0 5px 24px rgb(23 51 73 / 6%); margin-bottom: 22px; padding: 26px; }
 .section-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 19px; }
 .section-kicker { color: var(--sv-primary-dark); display: block; font-size: 11px; font-weight: 750; letter-spacing: .085em; text-transform: uppercase; margin-bottom: 5px; }
@@ -73,17 +68,9 @@ p { margin: 0; }
 .coming-soon-badge { display: inline-block; padding: 5px 9px; font-weight: 650; font-size: 12px; color: #526779; background: #e8eef4; border-radius: 7px; }
 .footer-actions { display: flex; gap: 12px; align-items: baseline; color: var(--sv-muted); font-size: 14px; padding: 15px 0; }
 .footer-actions i { color: var(--sv-primary); }
-.achievers-footer { background: var(--sv-navy); padding-block: 22px; }
-.achievers-footer > .achievers-shell { display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap; }
-.achievers-footer img { width: 145px; height: auto; display: block; }
-.achievers-footer .back-link { background: transparent; border-color: #7795a9; color: #d6efff; }
-.achievers-footer .back-link:hover { color: #fff; background: #274a61; }
 @media (max-width: 970px) { .ranking-grid { grid-template-columns: 1fr; } .ranking-card { min-height: auto; } }
-@media (max-width: 680px) {
+@media (max-width: 760px) {
   .achievers-shell { width: calc(100% - 28px); }
-  .nav-inner { min-height: 68px; }
-  .nav-inner img { width: 126px; }
-  .nav-inner .back-link { padding: 8px 10px; font-size: 12px; min-height: 40px; }
   .achievers-hero { padding-block: 26px; min-height: 0; }
   .hero-emblem { display: none; }
   .achievers-subtitle { font-size: 16px; }
@@ -96,4 +83,4 @@ p { margin: 0; }
   .ranking-card,.award-card,.noted-achiever-card,.info-card { padding: 14px; }
   .ranking-identity { gap: 9px; }
 }
-@media (max-width: 360px) { .nav-inner .back-link { padding-inline: 8px; font-size: 11px; } .nav-inner img { width: 108px; } .noted-achiever-card { flex-wrap: wrap; } }
+@media (max-width: 360px) { .noted-achiever-card { flex-wrap: wrap; } }

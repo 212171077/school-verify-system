@@ -3,6 +3,8 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, FormGroup, Validators, FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { PublicHeaderComponent } from 'src/app/components/public-navigation/public-header.component';
+import { PublicFooterComponent } from 'src/app/components/public-navigation/public-footer.component';
 import { finalize } from 'rxjs';
 import { InstitutionDetails } from 'src/app/model/institution-details';
 import { ReportedInstitution } from 'src/app/model/reported-institution';
@@ -25,7 +27,9 @@ import { MessageService } from 'primeng/api';
     FormsModule,
     DialogModule,
     ReactiveFormsModule,
-    ToastModule
+    ToastModule,
+    PublicHeaderComponent,
+    PublicFooterComponent
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
@@ -43,8 +47,6 @@ export class HomeComponent {
   selectedInst: InstitutionDetails | undefined;
   reportedIns: ReportedInstitution | undefined;
   step = 1;
-  currentYear = new Date().getFullYear();
-  mobileMenuOpen = false;
   reportSubmitting = false;
   statusSubmitting = false;
   contactSubmitting = false;
@@ -117,7 +119,6 @@ export class HomeComponent {
   }
 
   scrollToDiv(id: string): void {
-    this.mobileMenuOpen = false;
     const target = document.getElementById(id);
     if (target) {
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -126,7 +127,6 @@ export class HomeComponent {
   }
 
   navigateToTopAchievers(): void {
-    this.mobileMenuOpen = false;
     this.router.navigate(['/top-achievers']);
   }
 

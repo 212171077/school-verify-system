@@ -18,18 +18,9 @@
 :host, :host * { box-sizing: border-box; }
 .sv-public { min-height: 100vh; background: var(--sv-background); font-size: 15px; }
 .public-shell { width: min(100% - 48px, 1240px); max-width: 100%; margin-inline: auto; }
-.public-header { background: #fff; border-bottom: 1px solid var(--sv-border); }
-.header-inner { min-height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
-.brand { display: inline-flex; flex-shrink: 0; align-items: center; }
-.brand img { width: 148px; height: auto; display: block; }
-.public-nav, .footer-links { display: flex; align-items: center; gap: 6px; }
-.public-nav > button, .footer-links button, .menu-toggle, .text-button, .hero-text-link {
+.text-button, .hero-text-link {
   background: none; border: 0; font: inherit; color: inherit; cursor: pointer;
 }
-.public-nav > button { padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; white-space: nowrap; }
-.public-nav > button:hover { color: var(--sv-primary-dark); background: var(--sv-primary-light); }
-.public-nav .login-link { margin-left: 8px; }
-.menu-toggle { display: none; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--sv-border); border-radius: 8px; }
 .sv-button {
   display: inline-flex; align-items: center; justify-content: center; gap: 9px;
   background: var(--sv-primary); border: 1px solid var(--sv-primary); color: #fff;
@@ -163,13 +154,6 @@ textarea.form-control { resize: vertical; min-height: 110px; }
 .data-privacy-content ul { margin: 8px 0 12px; padding-left: 22px; color: var(--sv-muted); }
 .data-privacy-content li { margin-bottom: 7px; }
 .privacy-policy-section > :last-child { margin-bottom: 0; }
-.public-footer { margin-top: 42px; padding-block: 22px; background: #173349; color: #d7e8f1; }
-.footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; }
-.footer-inner img { display: block; width: 145px; height: auto; }
-.footer-links { flex-wrap: wrap; gap: 12px; }
-.footer-links button { font-size: 13px; padding: 4px 0; }
-.footer-links button:hover { color: white; text-decoration: underline; }
-.footer-inner p { font-size: 12px; margin: 0; color: #c7dce9; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .school-dialog-content { color: var(--sv-text); }
 .school-dialog-content h2 { font-size: 23px; margin: 14px 0; }
@@ -188,12 +172,6 @@ textarea.form-control { resize: vertical; min-height: 110px; }
 :host ::ng-deep .sv-public-dialog { border-radius: 12px; max-height: 90dvh; }
 
 @media (max-width: 980px) {
-  .header-inner { position: relative; min-height: 68px; }
-  .menu-toggle { display: inline-flex; }
-  .public-nav { position: absolute; display: none; z-index: 20; flex-direction: column; align-items: stretch; right: 0; top: calc(100% - 2px); min-width: 230px; padding: 12px; background: white; border: 1px solid var(--sv-border); border-radius: 10px; box-shadow: var(--sv-shadow); }
-  .public-nav.is-open { display: flex; }
-  .public-nav > button { text-align: left; }
-  .public-nav .login-link { margin-left: 0; }
   .hero-layout { gap: 24px; padding-block: 29px 45px; min-height: 250px; }
   .hero-illustration { width: 210px; height: 148px; }
   .hero-illustration svg { width: 175px; }
@@ -229,8 +207,6 @@ textarea.form-control { resize: vertical; min-height: 110px; }
   .privacy-column + .privacy-column { border-left: 0; border-top: 1px solid var(--sv-border); padding: 18px 0 0; }
   .contact-card { gap: 20px; }
   .surface { padding: 18px; }
-  .footer-inner { justify-content: flex-start; }
-  .footer-inner p { width: 100%; }
   :host ::ng-deep .public-directory .p-datatable-table-container { overflow: visible !important; border: 0; border-radius: 0; }
   :host ::ng-deep .public-directory table { width: 100%; min-width: 0 !important; display: block; }
   :host ::ng-deep .public-directory thead { display: none !important; }
@@ -252,7 +228,6 @@ textarea.form-control { resize: vertical; min-height: 110px; }
   :host ::ng-deep .public-directory .p-paginator-current { order: -1; width: 100%; justify-content: center; }
 }
 @media (max-width: 470px) {
-  .brand img { width: 130px; }
   .hero-layout { padding-top: 17px; }
   .hero-eyebrow { font-size: 10px; }
   .hero-description { margin-bottom: 8px; }
@@ -264,6 +239,5 @@ textarea.form-control { resize: vertical; min-height: 110px; }
   .school-info-container { grid-template-columns: 1fr; }
   .school-info-item { border-right: 0; }
   .school-info-item:last-child { border-bottom: 0; }
-  .footer-links { gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }

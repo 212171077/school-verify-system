@@ -56,3 +56,78 @@ export async function reviewPublicScreens(page: Page) {
     await capturePage(page, heading);
   }
 }
+
+/** Shared header/footer must work from both public routes, including mobile. */
+export async function reviewPublicNavigation(page: Page) {
+  const navigation = page.getByRole('navigation', { name: 'Main navigation' });
+  const toggle = page.getByRole('button', { name: 'Toggle navigation' });
+  const mobile = page.viewportSize()!.width <= 980;
+  const openMenu = async () => {
+    if (mobile && await toggle.getAttribute('aria-expanded') !== 'true') {
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    }
+    await expect(navigation).toBeVisible();
+  };
+  const links = ['Verify school', 'Report school', 'Track report', 'Top Achievers', 'About', 'Login'];
+  async function verifyMenu() {
+    await openMenu();
+    await expect(navigation.getByRole('link')).toHaveText(links);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  }
+  async function goToSection(name: string, id: string, footer = false) {
+    if (!footer) await openMenu();
+    const menu = footer ? page.getByRole('navigation', { name: 'Footer navigation' }) : navigation;
+    await menu.getByRole('link', { name, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp('/#/#' + id + '$'));
+    await expect(page.getByRole('heading', { name: 'Gauteng Department of Education' })).toBeVisible();
+    await expect(page.locator('.directory-meta')).toContainText(/school records? available/);
+    await expect(page.locator('#' + id).getByRole('heading').first()).toBeInViewport();
+    if (mobile) await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  }
+  async function showAchievers() {
+    await openMenu();
+    await navigation.getByRole('link', { name: 'Top Achievers', exact: true }).click();
+    await expect(page).toHaveURL(/#\/top-achievers$/);
+    await expect(page.getByRole('heading', { name: 'Gauteng Top Achievers' })).toBeVisible();
+    if (mobile) await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  }
+
+  await page.goto('/#/');
+  await verifyMenu();
+  await showAchievers();
+  await verifyMenu();
+  await expect(navigation.getByRole('link', { name: 'Top Achievers' })).toHaveAttribute('aria-current', 'page');
+  if (mobile) {
+    await capturePage(page, 'Top Achievers — mobile navigation');
+    await toggle.click();
+  }
+  await capturePage(page, 'Top Achievers — integrated page');
+  await expect(page.getByRole('navigation', { name: 'Footer navigation' }).getByRole('link')).toHaveText(['Verify school', 'About us', 'Contact us', 'Data privacy']);
+
+  for (const [name, id] of [['Verify school', 'searchSchool'], ['Report school', 'reportSchool'], ['Track report', 'checkStatus'], ['About', 'aboutUs']]) {
+    await goToSection(name, id);
+    await showAchievers();
+  }
+  for (const [name, id] of [['Contact us', 'contactUs'], ['Data privacy', 'dataPrivacy']]) {
+    await goToSection(name, id, true);
+    await showAchievers();
+  }
+  // Clicking a current section again must scroll back to it after manual scrolling.
+  await goToSection('Verify school', 'searchSchool');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await goToSection('Verify school', 'searchSchool');
+  await showAchievers();
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/#searchSchool$/);
+  await page.goForward();
+  await expect(page.getByRole('heading', { name: 'Gauteng Top Achievers' })).toBeVisible();
+  await page.locator('header').getByRole('link', { name: 'School Verify home' }).click();
+  await expect(page).toHaveURL(/#\/$/);
+  await expect(page.getByRole('heading', { name: 'Gauteng Department of Education' })).toBeInViewport();
+  await showAchievers();
+  await openMenu();
+  await navigation.getByRole('link', { name: 'Login', exact: true }).click();
+  await expect(page).toHaveURL(/#\/login$/);
+  await expect(page.getByRole('button', { name: 'Log In', exact: true })).toBeVisible();
+}

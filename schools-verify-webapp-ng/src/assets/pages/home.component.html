@@ -1,25 +1,6 @@
 <div class="sv-public" id="home">
   <p-toast key="tst" hideTransitionOptions="0ms" [baseZIndex]="99999"></p-toast>
-  <header class="public-header">
-    <div class="public-shell header-inner">
-      <a class="brand" href="#/" aria-label="School Verify home">
-        <img src="assets/layout/images/logo-black.png" alt="School Verify" />
-      </a>
-      <button class="menu-toggle" type="button" (click)="mobileMenuOpen = !mobileMenuOpen"
-        [attr.aria-expanded]="mobileMenuOpen" aria-controls="public-navigation" aria-label="Toggle navigation">
-        <i [class]="mobileMenuOpen ? 'pi pi-times' : 'pi pi-bars'" aria-hidden="true"></i>
-        <span>Menu</span>
-      </button>
-      <nav id="public-navigation" class="public-nav" [class.is-open]="mobileMenuOpen" aria-label="Main navigation">
-        <button type="button" (click)="scrollToDiv('searchSchool')">Verify school</button>
-        <button type="button" (click)="scrollToDiv('reportSchool')">Report school</button>
-        <button type="button" (click)="scrollToDiv('checkStatus')">Track report</button>
-        <button type="button" (click)="navigateToTopAchievers()">Top Achievers</button>
-        <button type="button" (click)="scrollToDiv('aboutUs')">About</button>
-        <a class="sv-button login-link" href="#/login"><i class="pi pi-sign-in" aria-hidden="true"></i> Login</a>
-      </nav>
-    </div>
-  </header>
+  <app-public-header></app-public-header>
 
   <main>
     <section class="hero">
@@ -399,13 +380,7 @@
     </section>
   </main>
 
-  <footer class="public-footer">
-    <div class="public-shell footer-inner">
-      <a href="#/" aria-label="School Verify home"><img src="assets/layout/images/footer-logo.png" alt="School Verify" /></a>
-      <div class="footer-links"><button type="button" (click)="scrollToDiv('searchSchool')">Verify school</button><button type="button" (click)="scrollToDiv('aboutUs')">About us</button><button type="button" (click)="scrollToDiv('contactUs')">Contact us</button><button type="button" (click)="scrollToDiv('dataPrivacy')">Data privacy</button></div>
-      <p>Copyright &#64; {{currentYear}} Mashita Technologies (Pty) Ltd</p>
-    </div>
-  </footer>
+  <app-public-footer></app-public-footer>
 
   <p-dialog header="School Information" [(visible)]="displaySchoolInfo" [modal]="true"
     [style]="{width: '50rem', maxWidth: '94vw'}" [breakpoints]="{'640px':'94vw'}" styleClass="sv-public-dialog">

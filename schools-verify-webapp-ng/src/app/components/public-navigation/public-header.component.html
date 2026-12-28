@@ -1,0 +1,20 @@
+<header class="public-header" (keydown.escape)="closeMenu()">
+  <div class="public-shell header-inner">
+    <a class="brand" publicScrollLink routerLink="/" aria-label="School Verify home" (click)="closeMenu()">
+      <img src="assets/layout/images/logo-black.png" alt="School Verify" />
+    </a>
+    <button class="menu-toggle" type="button" (click)="mobileMenuOpen = !mobileMenuOpen"
+      [attr.aria-expanded]="mobileMenuOpen" aria-controls="public-navigation" aria-label="Toggle navigation">
+      <i [class]="mobileMenuOpen ? 'pi pi-times' : 'pi pi-bars'" aria-hidden="true"></i>
+      <span>Menu</span>
+    </button>
+    <nav id="public-navigation" class="public-nav" [class.is-open]="mobileMenuOpen" aria-label="Main navigation">
+      <a publicScrollLink routerLink="/" fragment="searchSchool" (click)="closeMenu()">Verify school</a>
+      <a publicScrollLink routerLink="/" fragment="reportSchool" (click)="closeMenu()">Report school</a>
+      <a publicScrollLink routerLink="/" fragment="checkStatus" (click)="closeMenu()">Track report</a>
+      <a publicScrollLink routerLink="/top-achievers" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">Top Achievers</a>
+      <a publicScrollLink routerLink="/" fragment="aboutUs" (click)="closeMenu()">About</a>
+      <a class="sv-button login-link" routerLink="/login" (click)="closeMenu()"><i class="pi pi-sign-in" aria-hidden="true"></i> Login</a>
+    </nav>
+  </div>
+</header>
