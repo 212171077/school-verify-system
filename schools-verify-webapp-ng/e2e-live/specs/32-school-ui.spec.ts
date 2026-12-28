@@ -179,8 +179,18 @@ for (const decision of ['approve', 'reject'] as const) {
   });
 }
 
+async function openReportAction(page: Page, row: Locator, action: string) {
+  if (['View investigator', "View reporter's details", 'View investigation history'].includes(action)) {
+    await row.getByRole('button', { name: 'More actions', exact: true }).click();
+    await page.getByRole('menuitem', { name: action, exact: true }).click();
+    await expect(page.getByRole('menu')).toBeHidden();
+  } else {
+    await row.getByRole('button', { name: action, exact: true }).click();
+  }
+}
+
 async function inspectDialog(page: Page, row: Locator, button: string, title: string, contains: string) {
-  await row.getByRole('button', { name: button }).click();
+  await openReportAction(page, row, button);
   const dialog = page.getByRole('dialog', { name: title });
   await expect(dialog).toContainText(contains);
   await capturePage(page, title);
@@ -217,7 +227,7 @@ for (const kind of ['school', 'incident'] as const) {
     await expect(row).toBeVisible();
     const detailsButton = kind === 'school' ? 'View school details' : 'View incident details';
     const detailsTitle = kind === 'school' ? 'Reported School Details' : 'Incident Details';
-    const readActions = [detailsButton, 'View investigator', "View reporter's details", 'View investigation history'];
+    const readActions = [detailsButton, 'More actions'];
     const actionNames = () => row.locator('.sv-row-actions button').evaluateAll(buttons => buttons.map(button => button.getAttribute('aria-label')));
     expect(await actionNames()).toEqual(['Provide investigation feedback', ...readActions]);
     await capturePage(page, kind === 'school' ? 'Pending reported schools' : 'Pending incidents');
@@ -279,7 +289,7 @@ for (const kind of ['school', 'incident'] as const) {
     await inspectDialog(page, row, detailsButton, detailsTitle, reportName);
     await inspectDialog(page, row, "View reporter's details", "Reporter's Details", reporter);
     await inspectDialog(page, row, 'View investigator', "Investigator's Details", 'investigator@example.invalid');
-    await row.getByRole('button', { name: 'View investigation history' }).click();
+    await openReportAction(page, row, 'View investigation history');
     const history = page.getByRole('dialog', { name: 'Investigator Feedback History' });
     await expect(history).toContainText(first);
     await expect(history).toContainText(final);

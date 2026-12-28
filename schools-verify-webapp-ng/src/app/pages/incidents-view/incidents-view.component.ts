@@ -19,11 +19,13 @@ import { TagModule } from 'primeng/tag';
 import { ToastModule } from 'primeng/toast';
 import { TooltipModule } from 'primeng/tooltip';
 import { SchoolsVerifyService } from 'src/app/services/schools-verify.service';
+import { ReportRowActionsComponent, ReportRowAction } from 'src/app/components/report-row-actions/report-row-actions.component';
 
 @Component({
   selector: 'app-incidents-view',
   standalone: true,
   imports: [
+    ReportRowActionsComponent,
     ToastModule,
     PanelModule,
     CommonModule,
@@ -210,8 +212,17 @@ export class IncidentsViewComponent implements OnInit {
     this.filter.nativeElement.value = "";
   }
 
+  onRowAction(action: ReportRowAction, data: any): void {
+    switch (action) {
+      case 'details': this.showIncidentDetailsDialog(data); break;
+      case 'feedback': if (this.configs.updateEnabled) this.showFeedbackDialog(data); break;
+      case 'investigator': if (this.configs.viewInvestigator) this.showInvestigatorDialog(data); break;
+      case 'reporter': if (this.configs.viewReporter) this.showReporterDialog(data); break;
+      case 'history': if (this.configs.viewInvestigationHistory) this.showInvestigationFeedback(data); break;
+    }
+  }
+
   showIncidentDetailsDialog(data: any) {
-    console.log("Incident data: ", data);
     this.selectedIncident = data;
     this.displayIncidenttDetails = true;
   }

@@ -86,10 +86,10 @@ body .p-button:not(.p-button-outlined):not(.p-button-text):not(.p-button-link):n
 }
 body .p-button.p-button-outlined:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warning):not(.p-button-warn):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast) {
     color: var(--sv-primary);
-    border-color: var(--sv-button-outline-border, var(--sv-primary));
-    background: var(--sv-button-outline-bg, transparent);
+    border-color: var(--sv-primary);
+    background: transparent;
 
-    &:not(:disabled):hover { background: var(--sv-primary-soft); color: var(--sv-primary-hover); border-color: var(--sv-primary); }
+    &:not(:disabled):hover { background: var(--sv-primary-soft); color: var(--sv-primary-hover); }
 }
 
 
@@ -559,4 +559,15 @@ body .p-disabled { opacity: .58; }
 @media (prefers-reduced-motion: reduce) {
     .sv-shell *, .sv-shell *::before, .sv-shell *::after { scroll-behavior: auto; }
     .sv-main, .sv-sidebar, .sv-nav-chevron { transition: none; }
+}
+
+/* Popup menu is appended to the body to avoid clipping inside the data table. */
+body .sv-report-action-menu {
+    min-width: min(260px, calc(100vw - 24px));
+    border: 1px solid var(--sv-border);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(23,51,73,.12);
+    padding: 5px;
+    .p-menu-item-link { min-height: 42px; border-radius: 6px; font-size: .88rem; }
+    .p-menu-item-icon { color: var(--sv-primary); }
 }
