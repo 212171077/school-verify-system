@@ -154,7 +154,6 @@ textarea.form-control { resize: vertical; min-height: 110px; }
 .about-card p { color: var(--sv-muted); margin: 0; font-size: 14px; }
 .contact-card { display: grid; grid-template-columns: minmax(180px, .72fr) minmax(0,1.4fr); gap: 35px; align-items: start; }
 .contact-card > div:first-child p { color: var(--sv-muted); }
-.privacy-card { max-width: 980px; margin-inline: auto; }
 .data-privacy-content { color: var(--sv-text); font-size: 14px; line-height: 1.75; max-width: 82ch; }
 .data-privacy-content h4 { font-size: 17px; color: var(--sv-navy); margin: 24px 0 8px; font-weight: 650; }
 .data-privacy-content p { color: var(--sv-muted); margin: 0 0 12px; }
