@@ -1,3 +1,4 @@
+import { capturePage } from '../../e2e/fixtures/page-screenshots';
 import { Page, APIRequestContext, Locator } from '@playwright/test';
 import { test, expect, open, confirm, db, sql, loginApi, getApi, mailCount } from '../fixtures/test';
 
@@ -30,6 +31,7 @@ async function registerSchoolInBrowser(page: Page, name: string, natEmis: string
   await page.locator('p-datepicker[name="registrationDate"] button').click();
   await page.locator('.p-datepicker:visible .p-datepicker-today span[data-date]').click();
   await expect(next).toBeEnabled();
+  await capturePage(page, 'School registration — basic details');
   await next.click();
 
   await expect(next).toBeDisabled();
@@ -37,6 +39,7 @@ async function registerSchoolInBrowser(page: Page, name: string, natEmis: string
   await chooseFields(page, {
     ownerLand: 'Test OwnerLand', ownerBuilding: 'Test OwnerBuilding', exDept: 'Test ExDept', examCentre: 'Test ExamCentre',
   });
+  await capturePage(page, 'School registration — administration');
   await next.click();
 
   await expect(next).toBeDisabled();
@@ -44,6 +47,7 @@ async function registerSchoolInBrowser(page: Page, name: string, natEmis: string
     province: 'Test Province', deptMunName: 'Test DeptMunName', localMunName: 'Test LocalMunName',
     ward: 'Test Ward', subPlace: 'Test SubPlace', region: 'Test Region', district: 'Test District', circuit: 'Test Circuit',
   });
+  await capturePage(page, 'School registration — location');
   await next.click();
 
   await expect(next).toBeDisabled();
@@ -52,6 +56,7 @@ async function registerSchoolInBrowser(page: Page, name: string, natEmis: string
     postCode: '1234', townshipVillage: 'Test TownshipVillage', townCity: 'Test TownCity', postAddress: 'PO Box 10',
   });
   await chooseFields(page, { addrInit: 'Test AddrInit', addressee: 'Test Addreessee' });
+  await capturePage(page, 'School registration — address');
   await next.click();
 
   const register = page.getByRole('button', { name: 'Register School' });
@@ -64,6 +69,7 @@ async function registerSchoolInBrowser(page: Page, name: string, natEmis: string
   await next.click();
   await expect(page.locator('input[name="learners"]')).toHaveValue('100');
   await expect(register).toBeEnabled();
+  await capturePage(page, 'School registration — learner and educator information');
   await register.click();
   await page.getByRole('alertdialog').last().getByRole('button', { name: 'No' }).click();
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
@@ -131,9 +137,11 @@ for (const decision of ['approve', 'reject'] as const) {
     await page.locator('a.layout-topbar-icon').filter({ has: page.locator('i.pi-bell') }).click();
     const taskLink = page.locator('a[href="' + task.url + '"]');
     await expect(taskLink).toBeVisible();
+    await capturePage(page, 'Supervisor tasks');
     await taskLink.click();
     await expect(page.getByRole('heading', { name: 'School Approval' })).toBeVisible();
     await expect(page.getByText(natEmis, { exact: true })).toBeVisible();
+    await capturePage(page, 'School approval');
     const reason = 'Test RejectReason';
     const response = page.waitForResponse(r => r.url().endsWith('/api/schools-verify/' + decision + '_institution'));
     if (decision === 'approve') {
@@ -143,6 +151,7 @@ for (const decision of ['approve', 'reject'] as const) {
       await page.getByRole('button', { name: 'Reject School' }).click();
       const dialog = page.getByRole('dialog', { name: 'Reject Reason' });
       await expect(dialog).toBeVisible();
+      await capturePage(page, 'School rejection reason');
       await dialog.getByRole('button', { name: 'Submit' }).click();
       await expect(page.getByText('Please select at least one reject reason.')).toBeVisible();
       expect(db('SELECT approval_status FROM institution WHERE id=' + schoolId)).toBe('5');
@@ -173,6 +182,7 @@ async function inspectDialog(page: Page, row: Locator, button: string, title: st
   await row.getByRole('button', { name: button }).click();
   const dialog = page.getByRole('dialog', { name: title });
   await expect(dialog).toContainText(contains);
+  await capturePage(page, title);
   await dialog.getByRole('button', { name: 'Ok' }).click();
   await expect(dialog).toBeHidden();
 }
@@ -204,6 +214,7 @@ for (const kind of ['school', 'incident'] as const) {
     await search.fill(ref);
     const row = page.locator('p-table tbody tr').filter({ hasText: ref });
     await expect(row).toBeVisible();
+    await capturePage(page, kind === 'school' ? 'Pending reported schools' : 'Pending incidents');
     await inspectDialog(page, row, kind === 'school' ? 'View school details' : 'View incident details', kind === 'school' ? 'Reported School Details' : 'Incident Details', reportName);
     await inspectDialog(page, row, "View reporter's details", "Reporter's Details", reporter);
     await inspectDialog(page, row, 'View investigator', "Investigator's Details", 'investigator@example.invalid');
@@ -220,6 +231,7 @@ for (const kind of ['school', 'incident'] as const) {
 
     const first = 'Ui investigation notes ' + kind + ' ' + tag;
     await feedback.getByRole('textbox', { name: 'Investigation feedback' }).fill(first);
+    await capturePage(page, 'Investigation feedback');
     let saved = page.waitForResponse(r => r.url().endsWith('/api/schools-verify/' + feedbackEndpoint));
     await feedback.getByRole('button', { name: 'Submit' }).click();
     expect((await saved).status()).toBe(200);
@@ -246,9 +258,11 @@ for (const kind of ['school', 'incident'] as const) {
     await open(page, 'dashboard/pages/' + (kind === 'school' ? 'all-reported-schools' : 'all-reported-incidents'));
     await page.getByPlaceholder('Search Keyword').fill(ref);
     await expect(row).toContainText('Closed');
+    await capturePage(page, kind === 'school' ? 'All reported schools' : 'All incidents');
     await row.getByRole('button', { name: 'View investigation history' }).click();
     const history = page.getByRole('dialog', { name: 'Investigator Feedback History' });
     await expect(history).toContainText(first);
     await expect(history).toContainText(final);
+    await capturePage(page, 'Closed investigation history');
   });
 }

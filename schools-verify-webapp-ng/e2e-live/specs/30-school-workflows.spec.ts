@@ -1,8 +1,10 @@
+import { capturePage, captureSection } from '../../e2e/fixtures/page-screenshots';
 import {test,expect,open,db,sql,loginApi,getApi,postApi,mailCount} from '../fixtures/test';
 test('public school search reads real approved school',async({page})=>{
  await open(page,'');await page.getByPlaceholder('Search by Keyword').fill('E2e Seed School');
- const row=page.locator('p-table tbody tr').filter({hasText:/E2e Seed School/i});await expect(row).toBeVisible();await row.getByRole('button').click();
+ const row=page.locator('p-table tbody tr').filter({hasText:/E2e Seed School/i});await expect(row).toBeVisible();await captureSection(page.locator('#searchSchool'), 'Public school search results');await row.getByRole('button').click();
  await expect(page.locator('.p-dialog:visible')).toContainText(/E2e Seed School/i);
+ await capturePage(page, 'Public school details');
 });
 test('supervisor approves pending school and completes task',async({request},info)=>{
  const session=await loginApi(request,'supervisor'),uuid='e2e-pending-'+info.project.name;
@@ -47,6 +49,14 @@ for(const target of [
  await signIn('admin');await open(page,'dashboard/pages/'+target.route);
  await expect(page.getByRole('heading',{name:target.heading,exact:true})).toBeVisible();
  if(target.row){await page.getByPlaceholder('Search Keyword').fill(target.row);await expect(page.locator('p-table tbody').getByText(target.row,{exact:false}).first()).toBeVisible();}
+ await capturePage(page, target.heading);
+ if(target.route==='all-schools'){
+  await page.locator('p-table tbody tr').filter({hasText:/E2e Seed School/i}).first().getByRole('button',{name:'View school details',exact:true}).click();
+  const details=page.getByRole('dialog',{name:'School Details',exact:true});
+  await expect(details).toBeVisible();
+  await capturePage(page,'School details');
+  await details.getByRole('button',{name:'Ok',exact:true}).click();
+ }
 });
 test('Registered Users loads real service data',async({page,request,signIn})=>{
  // The password-reset journey has already exercised the user list in a different
@@ -109,4 +119,5 @@ test('public status page reads existing reported school reference',async({page},
  await open(page,'');await page.locator('#referenceNumber').fill('E2E-'+info.project.name);
  await page.getByRole('button',{name:'Check Status'}).click();
  await expect(page.locator('.p-dialog:visible')).toContainText('E2e Report '+info.project.name);
+ await capturePage(page, 'Report tracking result');
 });

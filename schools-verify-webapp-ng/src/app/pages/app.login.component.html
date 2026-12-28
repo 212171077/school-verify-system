@@ -1,138 +1,117 @@
+<p-toast key="tst" hideTransitionOptions="0ms" position="top-center"></p-toast>
+<main class="sv-auth">
+    <aside class="auth-brand" aria-label="School Verify">
+        <img class="auth-brand-logo" src="assets/layout/images/logo-white.png" alt="School Verify" width="796" height="279">
+        <div class="brand-copy">
+            <p class="brand-eyebrow">Education management portal</p>
+            <h2>Supporting trusted education.</h2>
+            <p class="brand-description">Verify school information, manage reports and support safe learning environments in Gauteng.</p>
+        </div>
+        <div class="brand-footer"><i class="pi pi-shield" aria-hidden="true"></i> School Verify staff portal</div>
+    </aside>
 
-<p-toast key="tst" [baseZIndex]="99999"></p-toast>
-<div class="login-body" *ngIf="displayForm == 'login'">
-    <div class="card login-panel p-fluid">
-        <div class="login-panel-content">
-            <div class="grid" style="border: 5px solid #ccc; padding: 20px; border-radius: 30px;">
-
-                <div class="col-12 sm:col-12 md:col-12 logo-container" style="margin-bottom: 5px; text-align: center;">
-                    <img src="assets/layout/images/login-logo.png" style="max-width: 100%; height: auto; display: block; margin: 0 auto;" />
-                </div>
-                <div class="col-12 username-container" style="margin-bottom: 5px;">
-                    <label for="username"
-                        style="font-weight: bold; display: block; margin-bottom: 5px;">Username</label>
-                    <div class="login-input">
-                        <input id="username" type="text" pInputText [(ngModel)]="username"
-                            style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
-                    </div>
-                </div>
-                <div class="col-12 password-container" style="margin-bottom: 5px;">
-                    <label for="password"
-                        style="font-weight: bold; display: block; margin-bottom: 5px;">Password</label>
-                    <div class="login-input">
-                        <input id="password" pPassword [feedback]="false" type="password" [(ngModel)]="password"
-                            style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
-                    </div>
-                </div>
-                <div class="col-12 sm:col-12 md:col-12" style="margin-bottom: 5px;">
-                    <button (click)="authenticateUser()" pButton type="button" icon="pi pi-check" label="Log In"
-                        style="width: 100%; padding: 10px; border-radius: 5px; background-color: #007bff; color: white; border: none;"></button>
-                </div>
-                <div class="col-12 sm:col-6 md:col-6 forgetpassword-container"
-                    style="text-align: center; margin-top: 3px;">
-                    <a (click)="switchForm('forgotPassword')" class="forget-password p-button p-component p-button-outlined" style="color: #007bff; text-decoration: none; display: block; text-align: center;">Forgot
-                        Password?</a>
-                </div>
-                <div class="col-12 sm:col-6 md:col-6 forgetpassword-container"
-                    style="text-align: center; margin-top: 3px;">
-                    <a href="/" class="forget-password p-button p-component p-button-outlined" style="color: #007bff; text-decoration: none; display: block; text-align: center;">Return Home</a>
-                </div>
-
+    <section class="auth-content" aria-labelledby="auth-title">
+        <div class="auth-card">
+            <div class="department-logo">
+                <img src="assets/layout/images/login-logo.png" alt="Gauteng Province Department of Education" width="304" height="110">
             </div>
 
-        </div>
-    </div>
-</div>
+            <ng-container [ngSwitch]="displayForm">
+                <ng-container *ngSwitchCase="'login'">
+                    <header class="auth-heading">
+                        <h1 id="auth-title">Welcome back</h1>
+                        <p>Sign in to your School Verify account.</p>
+                    </header>
+                    <form (ngSubmit)="authenticateUser()" class="auth-form">
+                        <div class="auth-field">
+                            <label for="username">Username</label>
+                            <input id="username" name="username" type="text" pInputText [(ngModel)]="username"
+                                   autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"
+                                   placeholder="Enter your username" required />
+                        </div>
+                        <div class="auth-field">
+                            <label for="password">Password</label>
+                            <div class="password-control">
+                                <input id="password" name="password" [type]="showPassword ? 'text' : 'password'" pInputText
+                                       [(ngModel)]="password" autocomplete="current-password" placeholder="Enter your password" required />
+                                <button type="button" class="password-toggle" (click)="showPassword = !showPassword"
+                                        [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+                                    <i class="pi" [ngClass]="showPassword ? 'pi-eye-slash' : 'pi-eye'" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <button type="button" class="text-action forgot-action" (click)="switchForm('forgotPassword')">Forgot Password?</button>
+                        </div>
+                        <button pButton type="submit" class="auth-submit" label="Log In" icon="pi pi-arrow-right"
+                                iconPos="right" [loading]="submitting" [disabled]="submitting"></button>
+                    </form>
+                </ng-container>
 
-<div class="login-body" *ngIf="displayForm == 'forgotPassword'">
-    <div class="card login-panel p-fluid">
-        <div class="login-panel-content">
-            <div class="grid" style="border: 5px solid #ccc; padding: 20px; border-radius: 30px;">
+                <ng-container *ngSwitchCase="'forgotPassword'">
+                    <header class="auth-heading">
+                        <h1 id="auth-title">Reset your password</h1>
+                        <p>Enter your ID number and registered email to request a new password.</p>
+                    </header>
+                    <form (ngSubmit)="forgotPassword()" class="auth-form">
+                        <div class="auth-field">
+                            <label for="idNumber">ID Number</label>
+                            <input id="idNumber" name="idNumber" type="text" pInputText [(ngModel)]="idNumber"
+                                   inputmode="numeric" autocomplete="off" placeholder="Enter your ID number" required />
+                        </div>
+                        <div class="auth-field">
+                            <label for="email">Email Address</label>
+                            <input id="email" name="email" type="email" pInputText [(ngModel)]="email"
+                                   autocomplete="email" placeholder="Enter your email address" required />
+                        </div>
+                        <button pButton type="submit" class="auth-submit" label="Submit" icon="pi pi-arrow-right"
+                                iconPos="right" [loading]="submitting" [disabled]="submitting"></button>
+                        <button type="button" class="text-action back-action" (click)="switchForm('login')">
+                            <i class="pi pi-arrow-left" aria-hidden="true"></i> Login
+                        </button>
+                    </form>
+                </ng-container>
 
-                <div class="col-12 sm:col-12 md:col-12 logo-container" style="margin-bottom: 5px; text-align: center;">
-                    <img src="assets/layout/images/login-logo.png" style="max-width: 100%; height: auto; display: block; margin: 0 auto;" />
-                </div>
+                <ng-container *ngSwitchCase="'changePassword'">
+                    <header class="auth-heading">
+                        <h1 id="auth-title">Change your password</h1>
+                        <p>Choose a new password to continue using your account.</p>
+                    </header>
+                    <form (ngSubmit)="changePassword()" class="auth-form">
+                        <div class="auth-field">
+                            <label for="password">New Password</label>
+                            <div class="password-control">
+                                <input id="password" name="newPassword" [type]="showPassword ? 'text' : 'password'" pInputText
+                                       [(ngModel)]="newPassword" autocomplete="new-password" placeholder="Enter your new password" required />
+                                <button type="button" class="password-toggle" (click)="showPassword = !showPassword"
+                                        [attr.aria-label]="showPassword ? 'Hide new password' : 'Show new password'">
+                                    <i class="pi" [ngClass]="showPassword ? 'pi-eye-slash' : 'pi-eye'" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="auth-field">
+                            <label for="confirmPassword">Confirm Password</label>
+                            <div class="password-control">
+                                <input id="confirmPassword" name="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'"
+                                       pInputText [(ngModel)]="confirmPassword" autocomplete="new-password"
+                                       placeholder="Re-enter your new password" required />
+                                <button type="button" class="password-toggle" (click)="showConfirmPassword = !showConfirmPassword"
+                                        [attr.aria-label]="showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'">
+                                    <i class="pi" [ngClass]="showConfirmPassword ? 'pi-eye-slash' : 'pi-eye'" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button pButton type="submit" class="auth-submit" label="Change Password" icon="pi pi-arrow-right"
+                                iconPos="right" [loading]="submitting" [disabled]="submitting"></button>
+                        <button type="button" class="text-action back-action" (click)="switchForm('login')">
+                            <i class="pi pi-arrow-left" aria-hidden="true"></i> Login
+                        </button>
+                    </form>
+                </ng-container>
+            </ng-container>
 
-                <div class="col-12 username-container" style="margin-bottom: 5px;">
-                    <label for="idNumber"
-                        style="font-weight: bold; display: block; margin-bottom: 5px;">Id Number</label>
-                    <div class="login-input">
-                        <input id="idNumber" type="text" pInputText [(ngModel)]="idNumber"
-                            style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
-                    </div>
-                </div>
-
-                <div class="col-12 username-container" style="margin-bottom: 5px;">
-                    <label for="email"
-                        style="font-weight: bold; display: block; margin-bottom: 5px;">Emil Address</label>
-                    <div class="login-input">
-                        <input id="email" type="text" pInputText [(ngModel)]="email"
-                            style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
-                    </div>
-                </div>
-                
-                <div class="col-12 sm:col-12 md:col-12" style="margin-bottom: 5px;">
-                    <button (click)="forgotPassword()" pButton type="button" icon="pi pi-check" label="Submit"
-                        style="width: 100%; padding: 10px; border-radius: 5px; background-color: #007bff; color: white; border: none;"></button>
-                </div>
-
-                <div class="col-12 sm:col-6 md:col-6 forgetpassword-container"
-                    style="text-align: center; margin-top: 3px;">
-                    <a (click)="switchForm('login')" class="forget-password p-button p-component p-button-outlined" style="color: #007bff; text-decoration: none; display: block; text-align: center;">Login</a>
-                </div>
-                <div class="col-12 sm:col-6 md:col-6 forgetpassword-container"
-                    style="text-align: center; margin-top: 3px;">
-                    <a href="/" class="forget-password p-button p-component p-button-outlined" style="color: #007bff; text-decoration: none; display: block; text-align: center;">Return Home</a>
-                </div>
-
+            <div class="auth-home">
+                <a [routerLink]="['/']"><i class="pi pi-home" aria-hidden="true"></i> Return Home</a>
             </div>
-
         </div>
-    </div>
-</div>
-
-<div class="login-body" *ngIf="displayForm == 'changePassword'">
-    <div class="card login-panel p-fluid">
-        <div class="login-panel-content">
-            <div class="grid" style="border: 5px solid #ccc; padding: 20px; border-radius: 30px;">
-
-                <div class="col-12 sm:col-12 md:col-12 logo-container" style="margin-bottom: 5px; text-align: center;">
-                    <img src="assets/layout/images/login-logo.png" style="max-width: 100%; height: auto; display: block; margin: 0 auto;" />
-                </div>
-              
-                <div class="col-12 password-container" style="margin-bottom: 5px;">
-                    <label for="password"
-                        style="font-weight: bold; display: block; margin-bottom: 5px;">New Password</label>
-                    <div class="login-input">
-                        <input id="password" pPassword type="password" [(ngModel)]="newPassword"
-                            style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
-                    </div>
-                </div>
-
-                <div class="col-12 password-container" style="margin-bottom: 5px;">
-                    <label for="confirmPassword"
-                        style="font-weight: bold; display: block; margin-bottom: 5px;">Confirm Password</label>
-                    <div class="login-input">
-                        <input id="confirmPassword" pPassword type="password" [(ngModel)]="confirmPassword"
-                            style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" />
-                    </div>
-                </div>
-
-                <div class="col-12 sm:col-12 md:col-12" style="margin-bottom: 5px;">
-                    <button (click)="changePassword()" pButton type="button" icon="pi pi-check" label="Change Password"
-                        style="width: 100%; padding: 10px; border-radius: 5px; background-color: #007bff; color: white; border: none;"></button>
-                </div>
-                <div class="col-12 sm:col-6 md:col-6 forgetpassword-container"
-                    style="text-align: center; margin-top: 3px;">
-                    <a (click)="switchForm('login')" class="forget-password p-button p-component p-button-outlined" style="color: #007bff; text-decoration: none; display: block; text-align: center;">Login</a>
-                </div>
-                <div class="col-12 sm:col-6 md:col-6 forgetpassword-container"
-                    style="text-align: center; margin-top: 3px;">
-                    <a href="/" class="forget-password p-button p-component p-button-outlined" style="color: #007bff; text-decoration: none; display: block; text-align: center;">Return Home</a>
-                </div>
-
-            </div>
-
-        </div>
-    </div>
-</div>
+        <p class="auth-copyright">School Verify · Gauteng Department of Education</p>
+    </section>
+</main>

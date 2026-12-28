@@ -1,564 +1,469 @@
-<div class="stepper">
-  <p-toast key="tst" [baseZIndex]="99999"></p-toast>
-  <h4>Add School</h4>
-  <br />
-  <div class="step-header">
-    <div class="step" [class.active]="currentStep === 1" (click)="goToStep(1)" [class.disabled]="!isStepValid(1)">
+<section class="school-registration">
+  <p-toast key="tst" hideTransitionOptions="0ms" [baseZIndex]="99999"></p-toast>
+  <header class="registration-heading">
+    <h4>Add School</h4>
+    <p>Register a school for verification. Complete each step before submitting.</p>
+  </header>
+  <nav class="step-header" aria-label="Registration steps">
+    <button type="button" class="step" [class.active]="currentStep === 1"
+      [class.completed]="currentStep !== 1 && isStepValid(1)"
+      [class.disabled]="currentStep < 1 && !isStepValid(1)"
+      [disabled]="saving || (currentStep < 1 && !isStepValid(1))"
+      [attr.aria-current]="currentStep === 1 ? 'step' : null"
+      aria-label="Basic School Details" (click)="goToStep(1)">
       <span class="step-number">1</span>
       <span class="step-label">Basic School Details</span>
-    </div>
-    <div class="step" [class.active]="currentStep === 2" (click)="goToStep(2)" [class.disabled]="!isStepValid(2)">
+    </button>
+    <button type="button" class="step" [class.active]="currentStep === 2"
+      [class.completed]="currentStep !== 2 && isStepValid(2)"
+      [class.disabled]="currentStep < 2 && !isStepValid(2)"
+      [disabled]="saving || (currentStep < 2 && !isStepValid(2))"
+      [attr.aria-current]="currentStep === 2 ? 'step' : null"
+      aria-label="Ownership & Examination" (click)="goToStep(2)">
       <span class="step-number">2</span>
       <span class="step-label">Ownership & Examination</span>
-    </div>
-    <div class="step" [class.active]="currentStep === 3" (click)="goToStep(3)" [class.disabled]="!isStepValid(3)">
+    </button>
+    <button type="button" class="step" [class.active]="currentStep === 3"
+      [class.completed]="currentStep !== 3 && isStepValid(3)"
+      [class.disabled]="currentStep < 3 && !isStepValid(3)"
+      [disabled]="saving || (currentStep < 3 && !isStepValid(3))"
+      [attr.aria-current]="currentStep === 3 ? 'step' : null"
+      aria-label="Location Details" (click)="goToStep(3)">
       <span class="step-number">3</span>
       <span class="step-label">Location Details</span>
-    </div>
-    <div class="step" [class.active]="currentStep === 4" (click)="goToStep(4)" [class.disabled]="!isStepValid(4)">
+    </button>
+    <button type="button" class="step" [class.active]="currentStep === 4"
+      [class.completed]="currentStep !== 4 && isStepValid(4)"
+      [class.disabled]="currentStep < 4 && !isStepValid(4)"
+      [disabled]="saving || (currentStep < 4 && !isStepValid(4))"
+      [attr.aria-current]="currentStep === 4 ? 'step' : null"
+      aria-label="Address Details" (click)="goToStep(4)">
       <span class="step-number">4</span>
       <span class="step-label">Address Details</span>
-    </div>
-    <div class="step" [class.active]="currentStep === 5" (click)="goToStep(5)" [class.disabled]="!isStepValid(5)">
+    </button>
+    <button type="button" class="step" [class.active]="currentStep === 5"
+      [class.completed]="currentStep !== 5 && isStepValid(5)"
+      [class.disabled]="currentStep < 5 && !isStepValid(5)"
+      [disabled]="saving || (currentStep < 5 && !isStepValid(5))"
+      [attr.aria-current]="currentStep === 5 ? 'step' : null"
+      aria-label="Administrative Info" (click)="goToStep(5)">
       <span class="step-number">5</span>
       <span class="step-label">Administrative Info</span>
-    </div>
+    </button>
+  </nav>
+  <div class="mobile-progress" aria-live="polite">
+    <span>Step {{ currentStep }} of 5</span>
+    <progress [value]="currentStep" max="5" aria-label="Registration progress"></progress>
   </div>
-
   <div class="step-content">
-
-    <!-- Step 1: Basic Information -->
-    <div *ngIf="currentStep === 1">
+    <section *ngIf="currentStep === 1" class="step-panel" aria-labelledby="step-title-1">
+      <div class="section-heading"><h5 tabindex="-1" id="step-title-1">Basic School Details</h5><p>Enter the official school identity, classification and registration date.</p></div>
       <form #stepForm="ngForm" (ngSubmit)="nextStep(stepForm)">
-        <div class="grid p-fluid">
-          <div class="col-12 md:col-6">
-
-            <!-- Official Institution Name -->
-            <div class="col-12 mb-2 lg:col-12 lg:mb-0">
-              <label>Official Institution Name <span class="required">*</span></label>
-              <input type="text" required pInputText [(ngModel)]="institution.officialInstitutionName"
-                name="officialInstitutionName" #officialInstitutionName="ngModel">
-              <div *ngIf="officialInstitutionName.invalid && officialInstitutionName.touched" class="error">
-                Official Institution Name is required.
-              </div>
-            </div>
-
-            <!-- NAT EMIS -->
-            <div class="col-12 mb-2 lg:col-12 lg:mb-0">
-              <label>NAT EMIS <span class="required">*</span></label>
-              <input type="text" required pInputText [(ngModel)]="institution.natEmis" name="natEmis"
-                #natEmis="ngModel">
-              <div *ngIf="natEmis.invalid && natEmis.touched" class="error">
-                NAT EMIS number is required.
-              </div>
-            </div>
-
-
-            <div class="grid" style="margin-left: 2px; margin-right: 2px; margin-top: 2px;">
-
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Tel Number <span class="required">*</span></label>
-                <input type="text" required pInputText [(ngModel)]="institution.telNum" name="telNum" #telNum="ngModel">
-                <div *ngIf="telNum.invalid && telNum.touched" class="error">
-                  Tel number is required.
-                </div>
-              </div>
-
-              <!-- Data Year -->
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Data Year <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.dataYear" name="dataYear"
-                  [suggestions]="filteredDataYearOptions" [forceSelection]="true"
-                  (completeMethod)="filterOptions($event, dataYearOptions, 'filteredDataYearOptions')" optionLabel="label" optionValue="value"
-                  [dropdown]="true" required #dataYear="ngModel"></p-autoComplete>
-                <div *ngIf="dataYear.invalid && dataYear.touched" class="error">
-                  Please select the Data Year.
-                </div>
-              </div>
-
-              <!-- Institution Status -->
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Institution Status <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.instStatus" name="instStatus"
-                  [suggestions]="filteredInstStatusOptions" [forceSelection]="true"
-                  (completeMethod)="filterOptions($event, instStatusOptions, 'filteredInstStatusOptions')" optionLabel="label" optionValue="value"
-                  [dropdown]="true" required #instStatus="ngModel"></p-autoComplete>
-                <div *ngIf="instStatus.invalid && instStatus.touched" class="error">
-                  Please select the Institution Status.
-                </div>
-              </div>
-
-              <!-- Sector -->
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Sector <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.sector" name="sector" 
-                [forceSelection]="true"
-                [suggestions]="filteredSectorOptions"
-                  (completeMethod)="filterOptions($event, sectorOptions, 'filteredSectorOptions')" optionLabel="label" optionValue="value"
-                  [dropdown]="true" required #sector="ngModel"></p-autoComplete>
-                <div *ngIf="sector.invalid && sector.touched" class="error">
-                  Please select the Sector.
-                </div>
-              </div>
-
-              <!-- Type (DoE) -->
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Type (DoE) <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.typeDoE" name="typeDoE" [suggestions]="filteredTypeDoEOptions"
-                  (completeMethod)="filterOptions($event, typeDoEOptions, 'filteredTypeDoEOptions')" optionLabel="label" optionValue="value"
-                  [dropdown]="true" [forceSelection]="true" required #typeDoE="ngModel"></p-autoComplete>
-                <div *ngIf="typeDoE.invalid && typeDoE.touched" class="error">
-                  Please select the Type (DoE).
-                </div>
-              </div>
-
-              <!-- Phase (PED) -->
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Phase (PED) <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.phasePED" name="phasePED"
-                  [suggestions]="filteredPhasePEDOptions"
-                  (completeMethod)="filterOptions($event, phasePEDOptions, 'filteredPhasePEDOptions')" optionLabel="label" optionValue="value"
-                  [dropdown]="true" [forceSelection]="true" required #phasePED="ngModel"></p-autoComplete>
-                <div *ngIf="phasePED.invalid && phasePED.touched" class="error">
-                  Please select the Phase (PED).
-                </div>
-              </div>
-
-              <!-- Specialisation -->
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Specialisation <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.specialisation" name="specialisation"
-                  [suggestions]="filteredSpecialisationOptions"
-                  (completeMethod)="filterOptions($event, specialisationOptions, 'filteredSpecialisationOptions')"
-                  optionLabel="label" optionValue="value" [dropdown]="true" [forceSelection]="true" required #specialisation="ngModel"></p-autoComplete>
-                <div *ngIf="specialisation.invalid && specialisation.touched" class="error">
-                  Please select a Specialisation.
-                </div>
-              </div>
-
-              <!-- Registration Date -->
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Registration Date <span class="required">*</span></label>
-                <p-datepicker [(ngModel)]="institution.registrationDate" name="registrationDate" showIcon="true"
-                  dateFormat="yy-mm-dd" required #registrationDate="ngModel"></p-datepicker>
-                <div *ngIf="registrationDate.invalid && registrationDate.touched" class="error">
-                  Please select a valid Registration Date.
-                </div>
-              </div>
-            </div>
-
-            <!-- Form-level error message -->
-            <div *ngIf="stepForm.invalid" class="error-message">
-              <i class="pi pi-info-circle"></i> Please ensure all required fields are filled out before proceeding.
-            </div>
+        <div class="form-grid">
+        <div class="form-field form-field-wide">
+          <label for="school-officialInstitutionName">Official Institution Name <span class="required">*</span></label>
+          <input id="school-officialInstitutionName" type="text" required pInputText [(ngModel)]="institution.officialInstitutionName"
+          name="officialInstitutionName" #officialInstitutionName="ngModel">
+          <div *ngIf="officialInstitutionName.invalid && officialInstitutionName.touched" class="error">
+          Official Institution Name is required.
           </div>
         </div>
-
-        <div class="step-navigation">
-          <button pButton label="Save and Continue" type="submit" [disabled]="stepForm.invalid">
+        <div class="form-field">
+          <label for="school-natEmis">NAT EMIS <span class="required">*</span></label>
+          <input id="school-natEmis" type="text" required pInputText [(ngModel)]="institution.natEmis" name="natEmis"
+          #natEmis="ngModel">
+          <div *ngIf="natEmis.invalid && natEmis.touched" class="error">
+          NAT EMIS number is required.
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="school-telNum">Tel Number <span class="required">*</span></label>
+          <input id="school-telNum" type="text" required pInputText [(ngModel)]="institution.telNum" name="telNum" #telNum="ngModel">
+          <div *ngIf="telNum.invalid && telNum.touched" class="error">
+          Tel number is required.
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="school-dataYear">Data Year <span class="required">*</span></label>
+          <p-autoComplete inputId="school-dataYear" [(ngModel)]="institution.dataYear" name="dataYear"
+          [suggestions]="filteredDataYearOptions" [forceSelection]="true"
+          (completeMethod)="filterOptions($event, dataYearOptions, 'filteredDataYearOptions')" optionLabel="label" optionValue="value"
+          [dropdown]="true" required #dataYear="ngModel"></p-autoComplete>
+          <div *ngIf="dataYear.invalid && dataYear.touched" class="error">
+          Please select the Data Year.
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="school-instStatus">Institution Status <span class="required">*</span></label>
+          <p-autoComplete inputId="school-instStatus" [(ngModel)]="institution.instStatus" name="instStatus"
+          [suggestions]="filteredInstStatusOptions" [forceSelection]="true"
+          (completeMethod)="filterOptions($event, instStatusOptions, 'filteredInstStatusOptions')" optionLabel="label" optionValue="value"
+          [dropdown]="true" required #instStatus="ngModel"></p-autoComplete>
+          <div *ngIf="instStatus.invalid && instStatus.touched" class="error">
+          Please select the Institution Status.
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="school-sector">Sector <span class="required">*</span></label>
+          <p-autoComplete inputId="school-sector" [(ngModel)]="institution.sector" name="sector"
+          [forceSelection]="true"
+          [suggestions]="filteredSectorOptions"
+          (completeMethod)="filterOptions($event, sectorOptions, 'filteredSectorOptions')" optionLabel="label" optionValue="value"
+          [dropdown]="true" required #sector="ngModel"></p-autoComplete>
+          <div *ngIf="sector.invalid && sector.touched" class="error">
+          Please select the Sector.
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="school-typeDoE">Type (DoE) <span class="required">*</span></label>
+          <p-autoComplete inputId="school-typeDoE" [(ngModel)]="institution.typeDoE" name="typeDoE" [suggestions]="filteredTypeDoEOptions"
+          (completeMethod)="filterOptions($event, typeDoEOptions, 'filteredTypeDoEOptions')" optionLabel="label" optionValue="value"
+          [dropdown]="true" [forceSelection]="true" required #typeDoE="ngModel"></p-autoComplete>
+          <div *ngIf="typeDoE.invalid && typeDoE.touched" class="error">
+          Please select the Type (DoE).
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="school-phasePED">Phase (PED) <span class="required">*</span></label>
+          <p-autoComplete inputId="school-phasePED" [(ngModel)]="institution.phasePED" name="phasePED"
+          [suggestions]="filteredPhasePEDOptions"
+          (completeMethod)="filterOptions($event, phasePEDOptions, 'filteredPhasePEDOptions')" optionLabel="label" optionValue="value"
+          [dropdown]="true" [forceSelection]="true" required #phasePED="ngModel"></p-autoComplete>
+          <div *ngIf="phasePED.invalid && phasePED.touched" class="error">
+          Please select the Phase (PED).
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="school-specialisation">Specialisation <span class="required">*</span></label>
+          <p-autoComplete inputId="school-specialisation" [(ngModel)]="institution.specialisation" name="specialisation"
+          [suggestions]="filteredSpecialisationOptions"
+          (completeMethod)="filterOptions($event, specialisationOptions, 'filteredSpecialisationOptions')"
+          optionLabel="label" optionValue="value" [dropdown]="true" [forceSelection]="true" required #specialisation="ngModel"></p-autoComplete>
+          <div *ngIf="specialisation.invalid && specialisation.touched" class="error">
+          Please select a Specialisation.
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="school-registrationDate">Registration Date <span class="required">*</span></label>
+          <p-datepicker inputId="school-registrationDate" [(ngModel)]="institution.registrationDate" name="registrationDate" showIcon="true"
+          dateFormat="yy-mm-dd" required #registrationDate="ngModel"></p-datepicker>
+          <div *ngIf="registrationDate.invalid && registrationDate.touched" class="error">
+          Please select a valid Registration Date.
+          </div>
+        </div>
+        </div>
+        <p *ngIf="stepForm.invalid" class="error-message"><i class="pi pi-info-circle" aria-hidden="true"></i> Complete all required fields before continuing.</p>
+<div class="step-navigation">
+          <button pButton icon="pi pi-arrow-right" iconPos="right" label="Save and Continue" type="submit" [disabled]="stepForm.invalid">
 
           </button>
         </div>
       </form>
-    </div>
-
-
-    <!-- Step 2: Ownership & Examination Info -->
-    <div *ngIf="currentStep === 2">
+    </section>
+    <section *ngIf="currentStep === 2" class="step-panel" aria-labelledby="step-title-2">
+      <div class="section-heading"><h5 tabindex="-1" id="step-title-2">Ownership & Examination</h5><p>Provide ownership information and examination details.</p></div>
       <form #stepForm="ngForm">
-        <div class="grid p-fluid">
-          <div class="col-12 md:col-6">
-
-            <!-- Paypoint Number -->
-            <div class="col-12 mb-2 lg:col-12 lg:mb-0">
-              <label>Paypoint Number <span class="required">*</span></label>
-              <input type="text" pInputText [(ngModel)]="institution.paypointNo" name="paypointNo" required
-                #paypointNo="ngModel" />
-              <div *ngIf="paypointNo.invalid && paypointNo.touched" class="error">
-                Paypoint Number is required.
-              </div>
-            </div>
-
-            <!-- Component Number -->
-            <div class="col-12 mb-2 lg:col-12 lg:mb-0">
-              <label>Component Number <span class="required">*</span></label>
-              <input type="text" pInputText [(ngModel)]="institution.componentNo" name="componentNo" required
-                #componentNo="ngModel" />
-              <div *ngIf="componentNo.invalid && componentNo.touched" class="error">
-                Component Number is required.
-              </div>
-            </div>
-
-            <!-- Exam Number -->
-            <div class="col-12 mb-2 lg:col-12 lg:mb-0">
-              <label>Exam Number <span class="required">*</span></label>
-              <input type="text" pInputText [(ngModel)]="institution.examNo" name="examNo" required #examNo="ngModel" />
-              <div *ngIf="examNo.invalid && examNo.touched" class="error">
-                Exam Number is required.
-              </div>
-            </div>
-
-            <!-- Grid for Autocompletes -->
-            <div class="grid" style="margin-left: 2px; margin-right: 2px; margin-top: 2px;">
-
-              <!-- Land Owner -->
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Land Owner <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.ownerLand" name="ownerLand" required #ownerLand="ngModel"
-                  [suggestions]="filteredOwnerLandOptions"
-                  (completeMethod)="filterOptions($event, ownerLandOptions, 'filteredOwnerLandOptions')" optionLabel="label" optionValue="value"
-                  [dropdown]="true" [forceSelection]="true"></p-autoComplete>
-                <div *ngIf="ownerLand.invalid && ownerLand.touched" class="error">
-                  Please select the Land Owner.
-                </div>
-              </div>
-
-              <!-- Building Owner -->
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Building Owner <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.ownerBuilding" name="ownerBuilding" required
-                  #ownerBuilding="ngModel" [suggestions]="filteredOwnerBuildingOptions"
-                  (completeMethod)="filterOptions($event, ownerBuildingOptions, 'filteredOwnerBuildingOptions')"
-                  optionLabel="label" optionValue="value" [dropdown]="true" [forceSelection]="true"></p-autoComplete>
-                <div *ngIf="ownerBuilding.invalid && ownerBuilding.touched" class="error">
-                  Please select the Building Owner.
-                </div>
-              </div>
-
-              <!-- Exam Department -->
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Exam Department <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.exDept" name="exDept" required #exDept="ngModel"
-                  [suggestions]="filteredExDeptOptions"
-                  (completeMethod)="filterOptions($event, exDeptOptions, 'filteredExDeptOptions')" optionLabel="label" optionValue="value"
-                  [dropdown]="true" [forceSelection]="true"></p-autoComplete>
-                <div *ngIf="exDept.invalid && exDept.touched" class="error">
-                  Please select the Exam Department.
-                </div>
-              </div>
-
-              <!-- Exam Centre -->
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Exam Centre <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.examCentre" name="examCentre" required #examCentre="ngModel"
-                  [suggestions]="filteredExamCentreOptions"
-                  (completeMethod)="filterOptions($event, examCentreOptions, 'filteredExamCentreOptions')" optionLabel="label" optionValue="value"
-                  [dropdown]="true" [forceSelection]="true"></p-autoComplete>
-                <div *ngIf="examCentre.invalid && examCentre.touched" class="error">
-                  Please select the Exam Centre.
-                </div>
-              </div>
-            </div>
-
-            <!-- Overall form error -->
-            <div *ngIf="stepForm.invalid" class="error-message">
-              <i class="pi pi-info-circle"></i> Please ensure all required fields are filled out before proceeding.
-            </div>
+        <div class="form-grid">
+        <div class="form-field">
+          <label for="school-paypointNo">Paypoint Number <span class="required">*</span></label>
+          <input id="school-paypointNo" type="text" pInputText [(ngModel)]="institution.paypointNo" name="paypointNo" required
+          #paypointNo="ngModel" />
+          <div *ngIf="paypointNo.invalid && paypointNo.touched" class="error">
+          Paypoint Number is required.
           </div>
         </div>
-
-        <div class="step-navigation mt-3">
-          <button pButton label="Previous" type="button" (click)="prevStep(stepForm)" [disabled]="currentStep === 1"></button>
-          <button pButton label="Save and Continue" type="button" (click)="nextStep(stepForm)" [disabled]="stepForm.invalid"></button>
+        <div class="form-field">
+          <label for="school-componentNo">Component Number <span class="required">*</span></label>
+          <input id="school-componentNo" type="text" pInputText [(ngModel)]="institution.componentNo" name="componentNo" required
+          #componentNo="ngModel" />
+          <div *ngIf="componentNo.invalid && componentNo.touched" class="error">
+          Component Number is required.
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="school-examNo">Exam Number <span class="required">*</span></label>
+          <input id="school-examNo" type="text" pInputText [(ngModel)]="institution.examNo" name="examNo" required #examNo="ngModel" />
+          <div *ngIf="examNo.invalid && examNo.touched" class="error">
+          Exam Number is required.
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="school-ownerLand">Land Owner <span class="required">*</span></label>
+          <p-autoComplete inputId="school-ownerLand" [(ngModel)]="institution.ownerLand" name="ownerLand" required #ownerLand="ngModel"
+          [suggestions]="filteredOwnerLandOptions"
+          (completeMethod)="filterOptions($event, ownerLandOptions, 'filteredOwnerLandOptions')" optionLabel="label" optionValue="value"
+          [dropdown]="true" [forceSelection]="true"></p-autoComplete>
+          <div *ngIf="ownerLand.invalid && ownerLand.touched" class="error">
+          Please select the Land Owner.
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="school-ownerBuilding">Building Owner <span class="required">*</span></label>
+          <p-autoComplete inputId="school-ownerBuilding" [(ngModel)]="institution.ownerBuilding" name="ownerBuilding" required
+          #ownerBuilding="ngModel" [suggestions]="filteredOwnerBuildingOptions"
+          (completeMethod)="filterOptions($event, ownerBuildingOptions, 'filteredOwnerBuildingOptions')"
+          optionLabel="label" optionValue="value" [dropdown]="true" [forceSelection]="true"></p-autoComplete>
+          <div *ngIf="ownerBuilding.invalid && ownerBuilding.touched" class="error">
+          Please select the Building Owner.
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="school-exDept">Exam Department <span class="required">*</span></label>
+          <p-autoComplete inputId="school-exDept" [(ngModel)]="institution.exDept" name="exDept" required #exDept="ngModel"
+          [suggestions]="filteredExDeptOptions"
+          (completeMethod)="filterOptions($event, exDeptOptions, 'filteredExDeptOptions')" optionLabel="label" optionValue="value"
+          [dropdown]="true" [forceSelection]="true"></p-autoComplete>
+          <div *ngIf="exDept.invalid && exDept.touched" class="error">
+          Please select the Exam Department.
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="school-examCentre">Exam Centre <span class="required">*</span></label>
+          <p-autoComplete inputId="school-examCentre" [(ngModel)]="institution.examCentre" name="examCentre" required #examCentre="ngModel"
+          [suggestions]="filteredExamCentreOptions"
+          (completeMethod)="filterOptions($event, examCentreOptions, 'filteredExamCentreOptions')" optionLabel="label" optionValue="value"
+          [dropdown]="true" [forceSelection]="true"></p-autoComplete>
+          <div *ngIf="examCentre.invalid && examCentre.touched" class="error">
+          Please select the Exam Centre.
+          </div>
+        </div>
+        </div>
+        <p *ngIf="stepForm.invalid" class="error-message"><i class="pi pi-info-circle" aria-hidden="true"></i> Complete all required fields before continuing.</p>
+<div class="step-navigation mt-3">
+          <button pButton severity="secondary" [outlined]="true" icon="pi pi-arrow-left" label="Previous" type="button" (click)="prevStep(stepForm)" [disabled]="currentStep === 1"></button>
+          <button pButton icon="pi pi-arrow-right" iconPos="right" label="Save and Continue" type="button" (click)="nextStep(stepForm)" [disabled]="stepForm.invalid"></button>
         </div>
       </form>
-    </div>
-
-    <!-- Step 3: Location Details -->
-    <div *ngIf="currentStep === 3">
+    </section>
+    <section *ngIf="currentStep === 3" class="step-panel" aria-labelledby="step-title-3">
+      <div class="section-heading"><h5 tabindex="-1" id="step-title-3">Location Details</h5><p>Identify the school’s administrative and geographic location.</p></div>
       <form #stepForm="ngForm">
-        <div class="grid p-fluid">
-          <div class="col-12 md:col-6">
-            <div class="grid" style="margin: 2px;">
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Province <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.province" name="province"
-                  [suggestions]="filteredProvinceOptions"
-                  (completeMethod)="filterOptions($event, provinceOptions, 'filteredProvinceOptions')" optionLabel="label" optionValue="value"
-                  [dropdown]="true" [forceSelection]="true" required #province="ngModel"></p-autoComplete>
-                <div *ngIf="province.invalid && province.touched" class="error">Please select a valid province.</div>
-              </div>
-
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Department Municipality <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.deptMunName" name="deptMunName"
-                  [suggestions]="filteredDeptMunNameOptions"
-                  (completeMethod)="filterOptions($event, deptMunNameOptions, 'filteredDeptMunNameOptions')"
-                  optionLabel="label" optionValue="value" [dropdown]="true" [forceSelection]="true" required #deptMunName="ngModel"></p-autoComplete>
-                <div *ngIf="deptMunName.invalid && deptMunName.touched" class="error">Please select a department
-                  municipality.</div>
-              </div>
-
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Local Municipality <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.localMunName" name="localMunName"
-                  [suggestions]="filteredLocalMunNameOptions"
-                  (completeMethod)="filterOptions($event, localMunNameOptions, 'filteredLocalMunNameOptions')"
-                  optionLabel="label" optionValue="value" [dropdown]="true" [forceSelection]="true" required #localMunName="ngModel"></p-autoComplete>
-                <div *ngIf="localMunName.invalid && localMunName.touched" class="error">Please select a local
-                  municipality.</div>
-              </div>
-
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Ward <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.ward" name="ward" [suggestions]="filteredWardOptions"
-                  (completeMethod)="filterOptions($event, wardOptions, 'filteredWardOptions')" optionLabel="label" optionValue="value"
-                  [dropdown]="true" [forceSelection]="true" required #ward="ngModel"></p-autoComplete>
-                <div *ngIf="ward.invalid && ward.touched" class="error">Please select a ward.</div>
-              </div>
-
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Sub-Place <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.subPlace" name="subPlace"
-                  [suggestions]="filteredSubPlaceOptions"
-                  (completeMethod)="filterOptions($event, subPlaceOptions, 'filteredSubPlaceOptions')" optionLabel="label" optionValue="value"
-                  [dropdown]="true" [forceSelection]="true" required #subPlace="ngModel"></p-autoComplete>
-                <div *ngIf="subPlace.invalid && subPlace.touched" class="error">Please select a sub-place.</div>
-              </div>
-
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Region <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.region" name="region" [suggestions]="filteredRegionOptions"
-                  (completeMethod)="filterOptions($event, regionOptions, 'filteredRegionOptions')" optionLabel="label" optionValue="value"
-                  [dropdown]="true" [forceSelection]="true" required #region="ngModel"></p-autoComplete>
-                <div *ngIf="region.invalid && region.touched" class="error">Please select a region.</div>
-              </div>
-
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>District <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.district" name="district"
-                  [suggestions]="filteredDistrictOptions"
-                  (completeMethod)="filterOptions($event, districtOptions, 'filteredDistrictOptions')" optionLabel="label" optionValue="value"
-                  [dropdown]="true" [forceSelection]="true" required #district="ngModel"></p-autoComplete>
-                <div *ngIf="district.invalid && district.touched" class="error">Please select a district.</div>
-              </div>
-
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Circuit <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.circuit" name="circuit" [suggestions]="filteredCircuitOptions"
-                  (completeMethod)="filterOptions($event, circuitOptions, 'filteredCircuitOptions')" optionLabel="label" optionValue="value"
-                  [dropdown]="true" [forceSelection]="true" required #circuit="ngModel"></p-autoComplete>
-                <div *ngIf="circuit.invalid && circuit.touched" class="error">Please select a circuit.</div>
-              </div>
-            </div>
-
-            <div *ngIf="stepForm.invalid" class="error-message">
-              <i class="pi pi-info-circle"></i> All required fields must be completed before you can continue.
-            </div>
-          </div>
+        <div class="form-grid">
+        <div class="form-field">
+          <label for="school-province">Province <span class="required">*</span></label>
+          <p-autoComplete inputId="school-province" [(ngModel)]="institution.province" name="province"
+          [suggestions]="filteredProvinceOptions"
+          (completeMethod)="filterOptions($event, provinceOptions, 'filteredProvinceOptions')" optionLabel="label" optionValue="value"
+          [dropdown]="true" [forceSelection]="true" required #province="ngModel"></p-autoComplete>
+          <div *ngIf="province.invalid && province.touched" class="error">Please select a valid province.</div>
         </div>
-
-        <div class="step-navigation">
-          <button pButton label="Previous" type="button" (click)="prevStep(stepForm)" [disabled]="currentStep === 1"></button>
-          <button pButton label="Save and Continue" type="button" (click)="nextStep(stepForm)" [disabled]="stepForm.invalid"></button>
+        <div class="form-field">
+          <label for="school-deptMunName">Department Municipality <span class="required">*</span></label>
+          <p-autoComplete inputId="school-deptMunName" [(ngModel)]="institution.deptMunName" name="deptMunName"
+          [suggestions]="filteredDeptMunNameOptions"
+          (completeMethod)="filterOptions($event, deptMunNameOptions, 'filteredDeptMunNameOptions')"
+          optionLabel="label" optionValue="value" [dropdown]="true" [forceSelection]="true" required #deptMunName="ngModel"></p-autoComplete>
+          <div *ngIf="deptMunName.invalid && deptMunName.touched" class="error">Please select a department
+          municipality.</div>
+        </div>
+        <div class="form-field">
+          <label for="school-localMunName">Local Municipality <span class="required">*</span></label>
+          <p-autoComplete inputId="school-localMunName" [(ngModel)]="institution.localMunName" name="localMunName"
+          [suggestions]="filteredLocalMunNameOptions"
+          (completeMethod)="filterOptions($event, localMunNameOptions, 'filteredLocalMunNameOptions')"
+          optionLabel="label" optionValue="value" [dropdown]="true" [forceSelection]="true" required #localMunName="ngModel"></p-autoComplete>
+          <div *ngIf="localMunName.invalid && localMunName.touched" class="error">Please select a local
+          municipality.</div>
+        </div>
+        <div class="form-field">
+          <label for="school-ward">Ward <span class="required">*</span></label>
+          <p-autoComplete inputId="school-ward" [(ngModel)]="institution.ward" name="ward" [suggestions]="filteredWardOptions"
+          (completeMethod)="filterOptions($event, wardOptions, 'filteredWardOptions')" optionLabel="label" optionValue="value"
+          [dropdown]="true" [forceSelection]="true" required #ward="ngModel"></p-autoComplete>
+          <div *ngIf="ward.invalid && ward.touched" class="error">Please select a ward.</div>
+        </div>
+        <div class="form-field">
+          <label for="school-subPlace">Sub-Place <span class="required">*</span></label>
+          <p-autoComplete inputId="school-subPlace" [(ngModel)]="institution.subPlace" name="subPlace"
+          [suggestions]="filteredSubPlaceOptions"
+          (completeMethod)="filterOptions($event, subPlaceOptions, 'filteredSubPlaceOptions')" optionLabel="label" optionValue="value"
+          [dropdown]="true" [forceSelection]="true" required #subPlace="ngModel"></p-autoComplete>
+          <div *ngIf="subPlace.invalid && subPlace.touched" class="error">Please select a sub-place.</div>
+        </div>
+        <div class="form-field">
+          <label for="school-region">Region <span class="required">*</span></label>
+          <p-autoComplete inputId="school-region" [(ngModel)]="institution.region" name="region" [suggestions]="filteredRegionOptions"
+          (completeMethod)="filterOptions($event, regionOptions, 'filteredRegionOptions')" optionLabel="label" optionValue="value"
+          [dropdown]="true" [forceSelection]="true" required #region="ngModel"></p-autoComplete>
+          <div *ngIf="region.invalid && region.touched" class="error">Please select a region.</div>
+        </div>
+        <div class="form-field">
+          <label for="school-district">District <span class="required">*</span></label>
+          <p-autoComplete inputId="school-district" [(ngModel)]="institution.district" name="district"
+          [suggestions]="filteredDistrictOptions"
+          (completeMethod)="filterOptions($event, districtOptions, 'filteredDistrictOptions')" optionLabel="label" optionValue="value"
+          [dropdown]="true" [forceSelection]="true" required #district="ngModel"></p-autoComplete>
+          <div *ngIf="district.invalid && district.touched" class="error">Please select a district.</div>
+        </div>
+        <div class="form-field">
+          <label for="school-circuit">Circuit <span class="required">*</span></label>
+          <p-autoComplete inputId="school-circuit" [(ngModel)]="institution.circuit" name="circuit" [suggestions]="filteredCircuitOptions"
+          (completeMethod)="filterOptions($event, circuitOptions, 'filteredCircuitOptions')" optionLabel="label" optionValue="value"
+          [dropdown]="true" [forceSelection]="true" required #circuit="ngModel"></p-autoComplete>
+          <div *ngIf="circuit.invalid && circuit.touched" class="error">Please select a circuit.</div>
+        </div>
+        </div>
+        <p *ngIf="stepForm.invalid" class="error-message"><i class="pi pi-info-circle" aria-hidden="true"></i> Complete all required fields before continuing.</p>
+<div class="step-navigation">
+          <button pButton severity="secondary" [outlined]="true" icon="pi pi-arrow-left" label="Previous" type="button" (click)="prevStep(stepForm)" [disabled]="currentStep === 1"></button>
+          <button pButton icon="pi pi-arrow-right" iconPos="right" label="Save and Continue" type="button" (click)="nextStep(stepForm)" [disabled]="stepForm.invalid"></button>
         </div>
       </form>
-    </div>
-
-    <!-- Step 4: Address Details -->
-    <div *ngIf="currentStep === 4">
+    </section>
+    <section *ngIf="currentStep === 4" class="step-panel" aria-labelledby="step-title-4">
+      <div class="section-heading"><h5 tabindex="-1" id="step-title-4">Address Details</h5><p>Provide the physical and postal address for the school.</p></div>
       <form #stepForm="ngForm">
-        <div class="grid p-fluid">
-          <div class="col-12 md:col-6">
-            <div class="col-12 mb-2 lg:col-12 lg:mb-0">
-              <label>Address Line 1 <span class="required">*</span></label>
-              <input type="text" pInputText [(ngModel)]="institution.addressLine1" name="addressLine1" required
-                #addressLine1="ngModel">
-              <div *ngIf="addressLine1.invalid && addressLine1.touched" class="error">Address Line 1 is required.</div>
-            </div>
-
-            <div class="col-12 mb-2 lg:col-12 lg:mb-0">
-              <label>Address Line 2 <span class="required">*</span></label>
-              <input type="text" pInputText [(ngModel)]="institution.addressLine2" name="addressLine2" required
-                #addressLine2="ngModel">
-              <div *ngIf="addressLine2.invalid && addressLine2.touched" class="error">Address Line 2 is required.</div>
-            </div>
-
-            <div class="col-12 mb-2 lg:col-12 lg:mb-0">
-              <label>Address Line 3 <span class="optional">(optional)</span></label>
-              <input type="text" pInputText [(ngModel)]="institution.addressLine3" name="addressLine3">
-            </div>
-
-            <div class="col-12 mb-2 lg:col-12 lg:mb-0">
-              <label>Address Line 4 <span class="required">*</span></label>
-              <input type="text" pInputText [(ngModel)]="institution.addressLine4" name="addressLine4" required
-                #addressLine4="ngModel">
-              <div *ngIf="addressLine4.invalid && addressLine4.touched" class="error">Address Line 4 is required.</div>
-            </div>
-
-            <div class="col-12 mb-2 lg:col-12 lg:mb-0">
-              <label>Postal Code <span class="required">*</span></label>
-              <input type="text" pInputText [(ngModel)]="institution.postCode" name="postCode" required
-                #postCode="ngModel">
-              <div *ngIf="postCode.invalid && postCode.touched" class="error">Postal Code is required.</div>
-            </div>
-          </div>
-
-          <div class="col-12 md:col-6">
-            <div class="grid" style="margin-left: 2px; margin-right: 2px; margin-top: 2px;">
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Address Initial <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.addrInit" name="addrInit"
-                  [suggestions]="filteredAddrInitOptions"
-                  (completeMethod)="filterOptions($event, addrInitOptions, 'filteredAddrInitOptions')" optionLabel="label" optionValue="value"
-                  [dropdown]="true" [forceSelection]="true" required #addrInit="ngModel"></p-autoComplete>
-                <div *ngIf="addrInit.invalid && addrInit.touched" class="error">Address Initial is required.</div>
-              </div>
-
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Addressee <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.addressee" name="addressee"
-                  [suggestions]="filteredAddresseeOptions"
-                  (completeMethod)="filterOptions($event, addresseeOptions, 'filteredAddresseeOptions')" optionLabel="label" optionValue="value"
-                  [dropdown]="true" [forceSelection]="true" required #addressee="ngModel"></p-autoComplete>
-                <div *ngIf="addressee.invalid && addressee.touched" class="error">Addressee is required.</div>
-              </div>
-            </div>
-
-            <div class="col-12 mb-2 lg:col-12 lg:mb-0">
-              <label>Township / Village <span class="required">*</span></label>
-              <input type="text" pInputText [(ngModel)]="institution.townshipVillage" name="townshipVillage" required
-                #townshipVillage="ngModel">
-              <div *ngIf="townshipVillage.invalid && townshipVillage.touched" class="error">Township or Village is
-                required.</div>
-            </div>
-
-            <div class="col-12 mb-2 lg:col-12 lg:mb-0">
-              <label>Town / City <span class="required">*</span></label>
-              <input type="text" pInputText [(ngModel)]="institution.townCity" name="townCity" required
-                #townCity="ngModel">
-              <div *ngIf="townCity.invalid && townCity.touched" class="error">Town or City is required.</div>
-            </div>
-
-            <div class="col-12 mb-2 lg:col-12 lg:mb-0">
-              <label>Postal Address <span class="required">*</span></label>
-              <textarea pTextarea [(ngModel)]="institution.postAddress" name="postAddress" rows="5" required
-                #postAddress="ngModel"></textarea>
-              <div *ngIf="postAddress.invalid && postAddress.touched" class="error">Postal Address is required.</div>
-            </div>
-          </div>
+        <div class="form-grid">
+        <div class="form-field">
+          <label for="school-addressLine1">Address Line 1 <span class="required">*</span></label>
+          <input id="school-addressLine1" type="text" pInputText [(ngModel)]="institution.addressLine1" name="addressLine1" required
+          #addressLine1="ngModel">
+          <div *ngIf="addressLine1.invalid && addressLine1.touched" class="error">Address Line 1 is required.</div>
         </div>
-
-        <div *ngIf="stepForm.invalid" class="error-message">
-          <i class="pi pi-info-circle"></i> Please ensure all required fields are filled out before proceeding.
+        <div class="form-field">
+          <label for="school-addressLine2">Address Line 2 <span class="required">*</span></label>
+          <input id="school-addressLine2" type="text" pInputText [(ngModel)]="institution.addressLine2" name="addressLine2" required
+          #addressLine2="ngModel">
+          <div *ngIf="addressLine2.invalid && addressLine2.touched" class="error">Address Line 2 is required.</div>
         </div>
-
-        <div class="step-navigation">
-          <button pButton label="Previous" type="button" (click)="prevStep(stepForm)" [disabled]="currentStep === 1"></button>
-          <button pButton label="Save and Continue" type="button" (click)="nextStep(stepForm)" [disabled]="stepForm.invalid"></button>
+        <div class="form-field">
+          <label for="school-addressLine3">Address Line 3 <span class="optional">(optional)</span></label>
+          <input id="school-addressLine3" type="text" pInputText [(ngModel)]="institution.addressLine3" name="addressLine3">
+        </div>
+        <div class="form-field">
+          <label for="school-addressLine4">Address Line 4 <span class="required">*</span></label>
+          <input id="school-addressLine4" type="text" pInputText [(ngModel)]="institution.addressLine4" name="addressLine4" required
+          #addressLine4="ngModel">
+          <div *ngIf="addressLine4.invalid && addressLine4.touched" class="error">Address Line 4 is required.</div>
+        </div>
+        <div class="form-field">
+          <label for="school-postCode">Postal Code <span class="required">*</span></label>
+          <input id="school-postCode" type="text" pInputText [(ngModel)]="institution.postCode" name="postCode" required
+          #postCode="ngModel">
+          <div *ngIf="postCode.invalid && postCode.touched" class="error">Postal Code is required.</div>
+        </div>
+        <div class="form-field">
+          <label for="school-addrInit">Address Initial <span class="required">*</span></label>
+          <p-autoComplete inputId="school-addrInit" [(ngModel)]="institution.addrInit" name="addrInit"
+          [suggestions]="filteredAddrInitOptions"
+          (completeMethod)="filterOptions($event, addrInitOptions, 'filteredAddrInitOptions')" optionLabel="label" optionValue="value"
+          [dropdown]="true" [forceSelection]="true" required #addrInit="ngModel"></p-autoComplete>
+          <div *ngIf="addrInit.invalid && addrInit.touched" class="error">Address Initial is required.</div>
+        </div>
+        <div class="form-field">
+          <label for="school-addressee">Addressee <span class="required">*</span></label>
+          <p-autoComplete inputId="school-addressee" [(ngModel)]="institution.addressee" name="addressee"
+          [suggestions]="filteredAddresseeOptions"
+          (completeMethod)="filterOptions($event, addresseeOptions, 'filteredAddresseeOptions')" optionLabel="label" optionValue="value"
+          [dropdown]="true" [forceSelection]="true" required #addressee="ngModel"></p-autoComplete>
+          <div *ngIf="addressee.invalid && addressee.touched" class="error">Addressee is required.</div>
+        </div>
+        <div class="form-field">
+          <label for="school-townshipVillage">Township / Village <span class="required">*</span></label>
+          <input id="school-townshipVillage" type="text" pInputText [(ngModel)]="institution.townshipVillage" name="townshipVillage" required
+          #townshipVillage="ngModel">
+          <div *ngIf="townshipVillage.invalid && townshipVillage.touched" class="error">Township or Village is
+          required.</div>
+        </div>
+        <div class="form-field">
+          <label for="school-townCity">Town / City <span class="required">*</span></label>
+          <input id="school-townCity" type="text" pInputText [(ngModel)]="institution.townCity" name="townCity" required
+          #townCity="ngModel">
+          <div *ngIf="townCity.invalid && townCity.touched" class="error">Town or City is required.</div>
+        </div>
+        <div class="form-field form-field-wide">
+          <label for="school-postAddress">Postal Address <span class="required">*</span></label>
+          <textarea id="school-postAddress" pTextarea [(ngModel)]="institution.postAddress" name="postAddress" rows="5" required
+          #postAddress="ngModel"></textarea>
+          <div *ngIf="postAddress.invalid && postAddress.touched" class="error">Postal Address is required.</div>
+        </div>
+        </div>
+        <p *ngIf="stepForm.invalid" class="error-message"><i class="pi pi-info-circle" aria-hidden="true"></i> Complete all required fields before continuing.</p>
+<div class="step-navigation">
+          <button pButton severity="secondary" [outlined]="true" icon="pi pi-arrow-left" label="Previous" type="button" (click)="prevStep(stepForm)" [disabled]="currentStep === 1"></button>
+          <button pButton icon="pi pi-arrow-right" iconPos="right" label="Save and Continue" type="button" (click)="nextStep(stepForm)" [disabled]="stepForm.invalid"></button>
         </div>
       </form>
-    </div>
-
-
-
-
-    <!-- Step 5: Additional Information -->
-    <div *ngIf="currentStep === 5">
+    </section>
+    <section *ngIf="currentStep === 5" class="step-panel" aria-labelledby="step-title-5">
+      <div class="section-heading"><h5 tabindex="-1" id="step-title-5">Administrative Info</h5><p>Complete the administrative details, enrolment and staffing information.</p></div>
       <form #stepForm="ngForm">
-        <div class="grid p-fluid">
-          <div class="col-12 md:col-6">
-            <div class="grid" style="margin-left: 2px; margin-right: 2px; margin-top: 2px;">
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Section <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.section" name="section" required
-                  [suggestions]="filteredSectionOptions"
-                  (completeMethod)="filterOptions($event, sectionOptions, 'filteredSectionOptions')" optionLabel="label" optionValue="value"
-                  [dropdown]="true" [forceSelection]="true"></p-autoComplete>
-              </div>
-
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>No Fee School <span class="required">*</span></label>
-                <p-autoComplete [(ngModel)]="institution.noFeeSchool" name="noFeeSchool" required
-                  [suggestions]="filteredYesNoOptions"
-                  (completeMethod)="filterOptions($event, yesNoOptions, 'filteredYesNoOptions')" optionLabel="label" optionValue="value"
-                  [dropdown]="true" [forceSelection]="true"></p-autoComplete>
-              </div>
-            </div>
-
-            <div class="col-12 mb-2 lg:col-12 lg:mb-0">
-              <label>Section Function <span class="required">*</span></label>
-              <input type="text" pInputText [(ngModel)]="institution.sectionFunction" name="sectionFunction" required>
-            </div>
-
-            <div class="col-12 mb-2 lg:col-12 lg:mb-0">
-              <label>Quantile <span class="required">*</span></label>
-              <input type="text" pInputText [(ngModel)]="institution.quantile" name="quantile" required>
-            </div>
-
-            <div class="col-12 mb-2 lg:col-12 lg:mb-0">
-              <label>Nodal Area <span class="required">*</span></label>
-              <input type="text" pInputText [(ngModel)]="institution.nodalArea" name="nodalArea" required>
-            </div>
-
-            <div class="col-12 mb-2 lg:col-12 lg:mb-0">
-              <label>Allocation <span class="required">*</span></label>
-              <input type="text" pInputText [(ngModel)]="institution.allocation" name="allocation" required>
-            </div>
-          </div>
-
-          <div class="col-12 md:col-6">
-            <div class="grid" style="margin-left: 2px; margin-right: 2px; margin-top: 2px;">
-
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Number of Learners<span class="required">*</span></label>
-                <input type="number" pInputText [(ngModel)]="institution.learners" name="learners" min="0" required>
-              </div>
-
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>Number of Educators<span class="required">*</span></label>
-                <input type="number" pInputText [(ngModel)]="institution.educators" name="educators" min="0" required>
-              </div>
-
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>demarcation From <span class="optional">(optional)</span></label>
-                <p-autoComplete [(ngModel)]="institution.demarcationFrom" name="demarcationFrom"
-                  [suggestions]="filteredProvinceOptionsFrom"
-                  (completeMethod)="filterOptions($event, provinceOptions, 'filteredProvinceOptionsFrom')" optionLabel="label" optionValue="value"
-                  [dropdown]="true" [forceSelection]="true"></p-autoComplete>
-              </div>
-
-              <div class="col-12 mb-2 lg:col-6 lg:mb-0">
-                <label>demarcation To <span class="optional">(optional)</span></label>
-                <p-autoComplete [(ngModel)]="institution.demarcationTo" name="demarcationTo"
-                  [suggestions]="filteredProvinceOptionsTo"
-                  (completeMethod)="filterOptions($event, provinceOptions, 'filteredProvinceOptionsTo')" optionLabel="label" optionValue="value"
-                  [dropdown]="true" [forceSelection]="true"></p-autoComplete>
-              </div>
-            </div>
-
-            <div class="col-12 mb-2 lg:col-12 lg:mb-0">
-              <label>Old NAT EMIS <span class="optional">(optional)</span></label>
-              <input type="text" pInputText [(ngModel)]="institution.oldNatEmis" name="oldNatEmis">
-            </div>
-
-            <div class="col-12 mb-2 lg:col-12 lg:mb-0">
-              <label>New NAT EMIS <span class="optional">(optional)</span></label>
-              <input type="text" pInputText [(ngModel)]="institution.newNatEmis" name="newNatEmis">
-            </div>
-
-            <div class="col-12 mb-2 lg:col-12 lg:mb-0">
-              <label>Urban / Rural <span class="required">*</span></label>
-              <p-autoComplete [(ngModel)]="institution.urbanRuralEnum" name="urbanRuralEnum" required
-                [suggestions]="filteredUrbanRuralOptions"
-                (completeMethod)="filterOptions($event, urbanRuralOptions, 'filteredUrbanRuralOptions')" optionLabel="label" optionValue="value"
-                [dropdown]="true" [forceSelection]="true"></p-autoComplete>
-            </div>
-
-          </div>
+        <div class="form-grid">
+        <div class="form-field">
+          <label for="school-section">Section <span class="required">*</span></label>
+          <p-autoComplete inputId="school-section" [(ngModel)]="institution.section" name="section" required
+          [suggestions]="filteredSectionOptions"
+          (completeMethod)="filterOptions($event, sectionOptions, 'filteredSectionOptions')" optionLabel="label" optionValue="value"
+          [dropdown]="true" [forceSelection]="true"></p-autoComplete>
         </div>
-
-        <div class="step-navigation">
-          <button pButton label="Previous" type="button" (click)="prevStep(stepForm)" [disabled]="currentStep === 1"></button>
+        <div class="form-field">
+          <label for="school-noFeeSchool">No Fee School <span class="required">*</span></label>
+          <p-autoComplete inputId="school-noFeeSchool" [(ngModel)]="institution.noFeeSchool" name="noFeeSchool" required
+          [suggestions]="filteredYesNoOptions"
+          (completeMethod)="filterOptions($event, yesNoOptions, 'filteredYesNoOptions')" optionLabel="label" optionValue="value"
+          [dropdown]="true" [forceSelection]="true"></p-autoComplete>
+        </div>
+        <div class="form-field">
+          <label for="school-sectionFunction">Section Function <span class="required">*</span></label>
+          <input id="school-sectionFunction" type="text" pInputText [(ngModel)]="institution.sectionFunction" name="sectionFunction" required>
+        </div>
+        <div class="form-field">
+          <label for="school-quantile">Quantile <span class="required">*</span></label>
+          <input id="school-quantile" type="text" pInputText [(ngModel)]="institution.quantile" name="quantile" required>
+        </div>
+        <div class="form-field">
+          <label for="school-nodalArea">Nodal Area <span class="required">*</span></label>
+          <input id="school-nodalArea" type="text" pInputText [(ngModel)]="institution.nodalArea" name="nodalArea" required>
+        </div>
+        <div class="form-field">
+          <label for="school-allocation">Allocation <span class="required">*</span></label>
+          <input id="school-allocation" type="text" pInputText [(ngModel)]="institution.allocation" name="allocation" required>
+        </div>
+        <div class="form-field">
+          <label for="school-learners">Number of Learners<span class="required">*</span></label>
+          <input id="school-learners" type="number" pInputText [(ngModel)]="institution.learners" name="learners" min="0" required>
+        </div>
+        <div class="form-field">
+          <label for="school-educators">Number of Educators<span class="required">*</span></label>
+          <input id="school-educators" type="number" pInputText [(ngModel)]="institution.educators" name="educators" min="0" required>
+        </div>
+        <div class="form-field">
+          <label for="school-demarcationFrom">Demarcation From <span class="optional">(optional)</span></label>
+          <p-autoComplete inputId="school-demarcationFrom" [(ngModel)]="institution.demarcationFrom" name="demarcationFrom"
+          [suggestions]="filteredProvinceOptionsFrom"
+          (completeMethod)="filterOptions($event, provinceOptions, 'filteredProvinceOptionsFrom')" optionLabel="label" optionValue="value"
+          [dropdown]="true" [forceSelection]="true"></p-autoComplete>
+        </div>
+        <div class="form-field">
+          <label for="school-demarcationTo">Demarcation To <span class="optional">(optional)</span></label>
+          <p-autoComplete inputId="school-demarcationTo" [(ngModel)]="institution.demarcationTo" name="demarcationTo"
+          [suggestions]="filteredProvinceOptionsTo"
+          (completeMethod)="filterOptions($event, provinceOptions, 'filteredProvinceOptionsTo')" optionLabel="label" optionValue="value"
+          [dropdown]="true" [forceSelection]="true"></p-autoComplete>
+        </div>
+        <div class="form-field">
+          <label for="school-oldNatEmis">Old NAT EMIS <span class="optional">(optional)</span></label>
+          <input id="school-oldNatEmis" type="text" pInputText [(ngModel)]="institution.oldNatEmis" name="oldNatEmis">
+        </div>
+        <div class="form-field">
+          <label for="school-newNatEmis">New NAT EMIS <span class="optional">(optional)</span></label>
+          <input id="school-newNatEmis" type="text" pInputText [(ngModel)]="institution.newNatEmis" name="newNatEmis">
+        </div>
+        <div class="form-field">
+          <label for="school-urbanRuralEnum">Urban / Rural <span class="required">*</span></label>
+          <p-autoComplete inputId="school-urbanRuralEnum" [(ngModel)]="institution.urbanRuralEnum" name="urbanRuralEnum" required
+          [suggestions]="filteredUrbanRuralOptions"
+          (completeMethod)="filterOptions($event, urbanRuralOptions, 'filteredUrbanRuralOptions')" optionLabel="label" optionValue="value"
+          [dropdown]="true" [forceSelection]="true"></p-autoComplete>
+        </div>
+        </div>
+        <p *ngIf="stepForm.invalid" class="error-message"><i class="pi pi-info-circle" aria-hidden="true"></i> Complete all required fields before continuing.</p>
+<div class="step-navigation">
+          <button pButton severity="secondary" [outlined]="true" icon="pi pi-arrow-left" label="Previous" type="button" (click)="prevStep(stepForm)" [disabled]="currentStep === 1"></button>
           <p-confirmpopup key="confirm2"></p-confirmpopup>
-          <button pButton label="Register School" type="button" (click)="registerSchool($event, stepForm)" [loading]="saving" [disabled]="!stepForm.valid || saving"></button>
+          <button pButton icon="pi pi-check" label="Register School" type="button" (click)="registerSchool($event, stepForm)" [loading]="saving" [disabled]="!stepForm.valid || saving"></button>
         </div>
       </form>
-    </div>
-
-
-
-
-
-
+    </section>
   </div>
+</section>

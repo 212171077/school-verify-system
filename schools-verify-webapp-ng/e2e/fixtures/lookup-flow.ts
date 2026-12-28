@@ -1,3 +1,5 @@
+import { expectLatestToast } from './latest-toast';
+import { capturePage } from './page-screenshots';
 import { expect, Page } from '@playwright/test';
 import { lookups } from './lookups';
 export async function lookupCrud(page:Page,spec:typeof lookups[number],tag:string,assertDb?:(description:string,count:number)=>void) {
@@ -8,16 +10,23 @@ export async function lookupCrud(page:Page,spec:typeof lookups[number],tag:strin
  await expect(submit).toBeDisabled();
  await inputs.nth(0).fill(original);await inputs.nth(1).fill('SV'+tag);
  await submit.click();
+ await expectLatestToast(page, 'Data saved successful');
  const search=page.getByPlaceholder('Search Keyword');
  await search.fill(original);
  let row=page.locator('p-table tbody tr').filter({hasText:original});
  await expect(row).toBeVisible();assertDb?.(original,1);
- await row.locator('button:has(.pi-database)').click();
+ await capturePage(page, spec.heading + ' lookup');
+ await row.getByRole('button',{name:'Edit lookup',exact:true}).click();
+ await expect(inputs.nth(0)).toHaveValue(original);
+ await capturePage(page, spec.heading + ' edit');
  await inputs.nth(0).fill(revised);await submit.click();
+ await expectLatestToast(page, 'Data saved successful');
  await search.fill(revised);
  row=page.locator('p-table tbody tr').filter({hasText:revised});
  await expect(row).toBeVisible();assertDb?.(revised,1);assertDb?.(original,0);
- await row.locator('button:has(.pi-trash)').click();
+ await row.getByRole('button',{name:'Delete lookup',exact:true}).click();
  await page.getByRole('alertdialog').last().getByRole('button',{name:'Yes'}).click();
+ await expectLatestToast(page, 'The record has been deleted.');
  await expect(row).toHaveCount(0);assertDb?.(revised,0);
+ if(spec.route==='town-city') await capturePage(page, 'Town/City deleted — single notification');
 }

@@ -1,3 +1,4 @@
+import { LATEST_TOAST_PROVIDER } from 'src/app/services/latest-toast.service';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { CardModule } from 'primeng/card';
@@ -36,7 +37,7 @@ import { SchoolDetailsViewComponent } from '../school-details-view/school-detail
     SchoolDetailsViewComponent],
   templateUrl: './school-approval.component.html',
   styleUrl: './school-approval.component.scss',
-  providers: [ConfirmationService, MessageService]
+  providers: [ConfirmationService, LATEST_TOAST_PROVIDER]
 })
 export class SchoolApprovalComponent implements OnInit {
   schoolData: any = {};

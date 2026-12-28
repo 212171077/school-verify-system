@@ -1,10 +1,12 @@
-<div class="exception-body error">
-    <div class="exception-panel">
-            <div class="exception-content">
-                <img src="assets/layout/images/pages/icon-error.svg">
-                <h1>Error Occured</h1>
-                <p>Something went wrong.</p>
-                <button [routerLink]="['/dashboard']" type="button" pButton icon="pi pi-arrow-left" label="Go to Dashboard"></button>
-            </div>
-    </div>
-</div>
+<main class="sv-exception" aria-labelledby="exception-title">
+    <section class="exception-card">
+        <img class="exception-brand" src="assets/layout/images/logo-black.png" alt="School Verify" width="788" height="274">
+        <div class="exception-icon failure"><i class="pi pi-exclamation-circle" aria-hidden="true"></i></div>
+        <h1 id="exception-title">Something went wrong</h1>
+        <p>The page could not be loaded. Please try again from your dashboard.</p>
+        <div class="exception-actions">
+            <button [routerLink]="['/dashboard']" type="button" pButton icon="pi pi-arrow-left" label="Go to Dashboard"></button>
+            <a [routerLink]="['/']">Return Home</a>
+        </div>
+    </section>
+</main>

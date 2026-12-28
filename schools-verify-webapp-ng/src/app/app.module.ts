@@ -137,7 +137,28 @@ import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeuix/themes/aura';
 import { definePreset } from '@primeuix/themes';
 
-const SchoolTheme = definePreset(Aura, { semantic: { primary: { 50: '{sky.50}', 100: '{sky.100}', 200: '{sky.200}', 300: '{sky.300}', 400: '{sky.400}', 500: '{sky.500}', 600: '{sky.600}', 700: '{sky.700}', 800: '{sky.800}', 900: '{sky.900}', 950: '{sky.950}' } } });
+// School Verify's single light palette; shared CSS tokens also cover legacy template utilities.
+const SchoolTheme = definePreset(Aura, {
+    primitive: { borderRadius: { none: '0', xs: '4px', sm: '6px', md: '10px', lg: '12px', xl: '16px' } },
+    semantic: {
+        primary: {
+            50: '#EAF5FB', 100: '#D4ECF9', 200: '#A9D8ED', 300: '#76BDD9', 400: '#419EC7',
+            500: '#087CB3', 600: '#086DA5', 700: '#075988', 800: '#06466D', 900: '#173349', 950: '#102635'
+        },
+        focusRing: { width: '2px', style: 'solid', color: '{primary.500}', offset: '2px', shadow: 'none' },
+        colorScheme: {
+            light: {
+                surface: {
+                    0: '#FFFFFF', 50: '#F5F7FA', 100: '#EEF2F6', 200: '#E2E8F0', 300: '#CBD5E1',
+                    400: '#94A3B8', 500: '#64748B', 600: '#475569', 700: '#334155', 800: '#1E293B',
+                    900: '#173349', 950: '#102635'
+                },
+                primary: { color: '{primary.600}', inverseColor: '#FFFFFF', hoverColor: '{primary.700}', activeColor: '{primary.800}' },
+                highlight: { background: '{primary.50}', focusBackground: '{primary.100}', color: '{primary.800}', focusColor: '{primary.900}' }
+            }
+        }
+    }
+});
 import { AddSchoolComponent } from './pages/add-school/add-school.component';
 import { SchoolsVerifyService } from './services/schools-verify.service';
 import { IncidentsViewComponent } from './pages/incidents-view/incidents-view.component';

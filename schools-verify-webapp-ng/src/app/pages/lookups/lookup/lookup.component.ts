@@ -1,3 +1,4 @@
+import { LATEST_TOAST_PROVIDER } from 'src/app/services/latest-toast.service';
 import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
 import { LookupMenuComponent } from '../lookup-menu/lookup-menu.component';
 import { ToastModule } from 'primeng/toast';
@@ -42,7 +43,7 @@ import { ConfirmPopupModule } from 'primeng/confirmpopup';
   ],
   templateUrl: './lookup.component.html',
   styleUrl: './lookup.component.scss',
-  providers: [MessageService, ConfirmationService],
+  providers: [LATEST_TOAST_PROVIDER, ConfirmationService],
 })
 export class LookupComponent implements OnInit {
 

@@ -1,128 +1,146 @@
-import { ChangeDetectorRef, Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { finalize } from 'rxjs';
+import { AppMainComponent } from '../../app.main.component';
 import { SchoolsVerifyService } from 'src/app/services/schools-verify.service';
-import type { DashboardStatistics } from 'src/app/model';
+import type { DashboardChartData, DashboardStatistics } from 'src/app/model';
+
+interface DashboardSegment {
+    label: string;
+    value: number;
+    color: string;
+    percent: number;
+}
+
+interface DashboardBreakdown {
+    segments: DashboardSegment[];
+    hasData: boolean;
+    total: number;
+}
+
+interface NavigationItem {
+    routerLink?: string[];
+    items?: NavigationItem[];
+}
 
 @Component({
     standalone: false,
     templateUrl: './dashboard.component.html',
-    styleUrls: ['../../../assets/demo/badges.scss'],
-    styles: [`
-        @media screen and (max-width: 960px) {
-            :host ::ng-deep .fc-header-toolbar {
-                display: flex;
-                flex-wrap: wrap;
-
-                .fc-dayGridMonth-button {
-                    margin-top: 1rem;
-                }
-                .fc-timeGridWeek-button{
-                    margin-top: 1rem;
-                }
-                .fc-timeGridDay-button{
-                    margin-top: 1rem;
-                }
-            }
-        }
-    `]
+    styleUrls: ['./dashboard.component.scss']
 })
 export class DashboardDemoComponent implements OnInit {
-
-    data: any;
-    incidentsChartData: any;
-    schoolsChartData: any;
-    tasksChartData: any;
-    options: any;
-    platformId = inject(PLATFORM_ID);
-
     dashboardStats: DashboardStatistics = {};
-    isLoading: boolean = true;
-    errorMessage: string = '';
+    isLoading = true;
+    errorMessage = '';
+    incidentBreakdown: DashboardBreakdown = this.emptyBreakdown();
+    schoolBreakdown: DashboardBreakdown = this.emptyBreakdown();
+    taskBreakdown: DashboardBreakdown = this.emptyBreakdown();
+    incidentRoute: string | null = null;
+    schoolRoute: string | null = null;
 
     constructor(
-        private cd: ChangeDetectorRef,
-        private schoolsVerifyService: SchoolsVerifyService
+        private schoolsVerifyService: SchoolsVerifyService,
+        public appMain: AppMainComponent
     ) { }
 
-
-    ngOnInit() {
+    ngOnInit(): void {
+        // Use the same server-provided navigation as the sidebar. Do not expose
+        // investigation shortcuts to accounts that have not been assigned them.
+        this.incidentRoute = this.allowedRoute([
+            '/dashboard/pages/my-incidents',
+            '/dashboard/pages/all-reported-incidents'
+        ]);
+        this.schoolRoute = this.allowedRoute([
+            '/dashboard/pages/my-reported-schools',
+            '/dashboard/pages/all-reported-schools'
+        ]);
         this.loadDashboardStatistics();
     }
 
     loadDashboardStatistics(): void {
-        this.schoolsVerifyService.getDashboardStatistics().subscribe(
-            (stats: DashboardStatistics) => {
+        this.isLoading = true;
+        this.errorMessage = '';
+        this.schoolsVerifyService.getDashboardStatistics().pipe(
+            finalize(() => this.isLoading = false)
+        ).subscribe({
+            next: stats => {
+                // The API can return success:false with HTTP 200. Do not
+                // present invented zero totals for a failed request.
+                if (!stats.success) {
+                    this.errorMessage = 'Failed to load dashboard data. Please try again.';
+                    return;
+                }
                 this.dashboardStats = stats;
-                this.initCharts();
-                this.isLoading = false;
-                this.cd.markForCheck();
+                this.incidentBreakdown = this.breakdown(stats.incidentsChartData);
+                this.schoolBreakdown = this.breakdown(stats.schoolsChartData);
+                this.taskBreakdown = this.breakdown(stats.tasksChartData);
             },
-            (error: any) => {
-                console.error('Failed to load dashboard statistics:', error);
+            error: () => {
                 this.errorMessage = 'Failed to load dashboard data. Please try again.';
-                this.isLoading = false;
-                this.cd.markForCheck();
             }
-        );
+        });
     }
 
-    initCharts() {
-        if (isPlatformBrowser(this.platformId)) {
-            const textColor = "#85929e";
+    private emptyBreakdown(): DashboardBreakdown {
+        return { segments: [], total: 0, hasData: false };
+    }
 
-            // Initialize incidents chart with data from backend
-            if (this.dashboardStats.incidentsChartData) {
-                this.incidentsChartData = {
-                    labels: this.dashboardStats.incidentsChartData.labels || [],
-                    datasets: [
-                        {
-                            data: this.dashboardStats.incidentsChartData.data || [],
-                            backgroundColor: this.dashboardStats.incidentsChartData.backgroundColor || ["#d7bde2", "#f5b7b1", "#0b5345"],
-                            hoverBackgroundColor: this.dashboardStats.incidentsChartData.hoverBackgroundColor || ["#ebdef0", "#fadbd8", "#d5f5e3"]
-                        }
-                    ]
-                };
-            }
+    private breakdown(chart?: DashboardChartData): DashboardBreakdown {
+        if (!chart?.labels?.length || chart.labels.length !== chart.data?.length) {
+            return this.emptyBreakdown();
+        }
 
-            // Initialize schools chart with data from backend
-            if (this.dashboardStats.schoolsChartData) {
-                this.schoolsChartData = {
-                    labels: this.dashboardStats.schoolsChartData.labels || [],
-                    datasets: [
-                        {
-                            data: this.dashboardStats.schoolsChartData.data || [],
-                            backgroundColor: this.dashboardStats.schoolsChartData.backgroundColor || ["#d7bde2", "#f5b7b1", "#0b5345"],
-                            hoverBackgroundColor: this.dashboardStats.schoolsChartData.hoverBackgroundColor || ["#ebdef0", "#fadbd8", "#d5f5e3"]
-                        }
-                    ]
-                };
-            }
+        const values = chart.data;
+        if (!values.every(value => Number.isFinite(value) && value >= 0)) {
+            return this.emptyBreakdown();
+        }
 
-            // Initialize tasks chart with data from backend
-            if (this.dashboardStats.tasksChartData) {
-                this.tasksChartData = {
-                    labels: this.dashboardStats.tasksChartData.labels || [],
-                    datasets: [
-                        {
-                            data: this.dashboardStats.tasksChartData.data || [],
-                            backgroundColor: this.dashboardStats.tasksChartData.backgroundColor || ["#d7bde2", "#f5b7b1", "#0b5345"],
-                            hoverBackgroundColor: this.dashboardStats.tasksChartData.hoverBackgroundColor || ["#ebdef0", "#fadbd8", "#d5f5e3"]
-                        }
-                    ]
-                };
-            }
+        const total = values.reduce((sum, value) => sum + value, 0);
+        return {
+            hasData: true,
+            total,
+            segments: chart.labels.map((label, index) => ({
+                label,
+                value: values[index],
+                color: this.statusColor(label),
+                percent: total ? values[index] / total * 100 : 0
+            }))
+        };
+    }
 
-            this.options = {
-                cutout: '60%',
-                plugins: {
-                    legend: {
-                        labels: {
-                            color: textColor
-                        }
+    private statusColor(label: string): string {
+        const key = label.toLowerCase().trim();
+        if (['open', 'pending'].includes(key)) {
+            return '#B86A16';
+        }
+        if (['closed', 'completed', 'resolved'].includes(key)) {
+            return '#188469';
+        }
+        if (['in progress', 'in-progress'].includes(key)) {
+            return '#086DA5';
+        }
+        return '#64748B';
+    }
+
+    private allowedRoute(candidates: string[]): string | null {
+        try {
+            const items: NavigationItem[] = JSON.parse(sessionStorage.getItem('userMenus') || '[]');
+            const routes = new Set<string>();
+            const walk = (list: NavigationItem[]) => {
+                for (const item of list) {
+                    if (Array.isArray(item.routerLink) && item.routerLink.length) {
+                        routes.add(item.routerLink.join('/'));
+                    }
+                    if (Array.isArray(item.items)) {
+                        walk(item.items);
                     }
                 }
             };
-            this.cd.markForCheck()
+            if (Array.isArray(items)) {
+                walk(items);
+            }
+            return candidates.find(candidate => routes.has(candidate)) ?? null;
+        } catch {
+            return null;
         }
     }
 }

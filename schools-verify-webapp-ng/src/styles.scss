@@ -6,3 +6,6 @@ $gutter: 1rem; //for primeflex grid system
 @import "assets/demo/flags/flags.css";
 @import "assets/demo/documentation.scss";
 
+
+// Unified visual foundation and application shell. The legacy public layout remains available.
+@import "assets/sass/layout/school-verify";

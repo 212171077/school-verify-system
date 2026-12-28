@@ -1,655 +1,86 @@
-.top-achievers-container {
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-  min-height: 100vh;
-  padding: 2rem 1rem;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-
-  .achievers-header {
-    text-align: center;
-    margin-bottom: 3rem;
-    padding: 2rem 1rem;
-
-    .achievers-title {
-      font-size: 2.5rem;
-      font-weight: 700;
-      color: #1b4f72;
-      margin: 0 0 0.5rem 0;
-      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
-    }
-
-    .achievers-subtitle {
-      font-size: 1rem;
-      color: #5d6d7b;
-      margin: 0;
-      font-weight: 500;
-    }
-  }
-
-  .section-container {
-    max-width: 1200px;
-    margin: 0 auto 3rem;
-    padding: 2rem;
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-
-    .section-title {
-      font-size: 1.8rem;
-      font-weight: 600;
-      color: #1b4f72;
-      margin: 0 0 2rem 0;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-
-      i {
-        font-size: 1.6rem;
-        color: #007bff;
-      }
-    }
-  }
-
-  // Podium Design Styles
-  .podium-container {
-    display: flex;
-    justify-content: center;
-    align-items: flex-end;
-    gap: 1rem;
-    min-height: 500px;
-    flex-wrap: wrap;
-    padding: 1rem;
-
-    .podium-item {
-      flex: 1;
-      min-width: 250px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      position: relative;
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-
-      &:hover {
-        transform: translateY(-10px);
-
-        .achiever-card {
-          box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
-        }
-      }
-
-      .medal-badge {
-        font-size: 3rem;
-        margin-bottom: 0.5rem;
-        animation: bounce 2s infinite;
-      }
-
-      .podium-height {
-        display: flex;
-        justify-content: center;
-        align-items: flex-end;
-        margin-bottom: 1rem;
-
-        .podium-number {
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          color: white;
-          padding: 1rem;
-          border-radius: 8px 8px 0 0;
-          font-weight: bold;
-          font-size: 1.2rem;
-          min-width: 80px;
-          text-align: center;
-        }
-      }
-
-      &.podium-first {
-        .podium-height {
-          height: 180px;
-
-          .podium-number {
-            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
-            color: #1b4f72;
-          }
-        }
-
-        .achiever-card {
-          border-top: 4px solid #FFD700;
-          transform: scale(1.05);
-        }
-      }
-
-      &.podium-second {
-        .podium-height {
-          height: 140px;
-
-          .podium-number {
-            background: linear-gradient(135deg, #C0C0C0 0%, #A9A9A9 100%);
-            color: #1b4f72;
-          }
-        }
-      }
-
-      &.podium-third {
-        .podium-height {
-          height: 100px;
-
-          .podium-number {
-            background: linear-gradient(135deg, #CD7F32 0%, #8B4513 100%);
-            color: white;
-          }
-        }
-      }
-
-      .achiever-card {
-        background: white;
-        border-radius: 12px;
-        padding: 1.5rem;
-        text-align: center;
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-        border: 1px solid #e0e6ed;
-        transition: all 0.3s ease;
-        width: 100%;
-        max-width: 280px;
-
-        .achiever-image-wrapper {
-          width: 120px;
-          height: 120px;
-          margin: 0 auto 1rem;
-          border-radius: 50%;
-          overflow: hidden;
-          border: 4px solid #007bff;
-          background: #f0f4f8;
-
-          .achiever-image {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-          }
-        }
-
-        .achiever-name {
-          font-size: 1.3rem;
-          font-weight: 600;
-          color: #1b4f72;
-          margin: 0.5rem 0;
-        }
-
-        .achiever-detail {
-          font-size: 0.9rem;
-          color: #5d6d7b;
-          margin: 0.3rem 0;
-          line-height: 1.4;
-        }
-
-        .achievement-badge {
-          display: inline-block;
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          color: white;
-          padding: 0.5rem 1rem;
-          border-radius: 20px;
-          font-size: 0.85rem;
-          font-weight: 600;
-          margin-top: 1rem;
-        }
-      }
-    }
-  }
-
-  // Awards Grid Styles
-  .awards-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 2rem;
-    padding: 1rem;
-
-    .award-card {
-      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-
-      &:hover {
-        transform: translateY(-8px);
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
-      }
-
-      .award-header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        padding: 1.5rem;
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-
-        .award-icon {
-          font-size: 2rem;
-        }
-
-        .award-label {
-          font-weight: 600;
-          font-size: 1rem;
-        }
-      }
-
-      .award-image-wrapper {
-        width: 100%;
-        height: 200px;
-        overflow: hidden;
-        background: #e0e6ed;
-
-        .award-image {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-        }
-      }
-
-      .award-details {
-        padding: 1.5rem;
-
-        .learner-name {
-          font-size: 1.3rem;
-          font-weight: 600;
-          color: #1b4f72;
-          margin: 0 0 1rem 0;
-        }
-
-        .award-info {
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-          color: #5d6d7b;
-          font-size: 0.95rem;
-          margin: 0.5rem 0;
-
-          i {
-            color: #007bff;
-            flex-shrink: 0;
-          }
-
-          span {
-            flex: 1;
-          }
-        }
-
-        .recognition-text {
-          background: #f0f4f8;
-          padding: 1rem;
-          border-left: 4px solid #007bff;
-          border-radius: 4px;
-          font-style: italic;
-          color: #1b4f72;
-          font-size: 0.95rem;
-          margin-top: 1rem;
-          line-height: 1.5;
-        }
-      }
-    }
-  }
-
-  // Noted Achievers List Styles
-  .noted-achievers-list {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding: 1rem;
-
-    .noted-achiever-card {
-      background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
-      border-radius: 12px;
-      padding: 1.5rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
-      border: 1px solid #e0e6ed;
-      transition: all 0.3s ease;
-
-      &:hover {
-        transform: translateX(8px);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
-        background: linear-gradient(135deg, #e8eef5 0%, #dce4f0 100%);
-      }
-
-      .noted-achiever-left {
-        display: flex;
-        align-items: center;
-        gap: 1.5rem;
-        flex: 1;
-
-        .noted-achiever-image-wrapper {
-          width: 80px;
-          height: 80px;
-          border-radius: 50%;
-          overflow: hidden;
-          border: 3px solid #007bff;
-          background: white;
-          flex-shrink: 0;
-
-          .noted-achiever-image {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-          }
-        }
-
-        .noted-achiever-info {
-          .noted-achiever-name {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #1b4f72;
-            margin: 0;
-          }
-
-          .noted-achiever-school {
-            font-size: 0.9rem;
-            color: #5d6d7b;
-            margin: 0.3rem 0 0 0;
-          }
-        }
-      }
-
-      .distinctions-badge {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        padding: 1rem 1.5rem;
-        border-radius: 8px;
-        flex-shrink: 0;
-
-        .distinctions-count {
-          font-size: 1.8rem;
-          font-weight: 700;
-        }
-
-        .distinctions-label {
-          font-size: 0.75rem;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.5px;
-        }
-      }
-    }
-  }
-
-  // Additional Information Cards
-  .info-cards-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 2rem;
-    padding: 1rem;
-
-    .info-card {
-      background: white;
-      border-radius: 12px;
-      padding: 2rem;
-      text-align: center;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
-      border: 1px solid #e0e6ed;
-      transition: all 0.3s ease;
-      position: relative;
-      min-height: 250px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-
-      &:hover:not(.coming-soon) {
-        transform: translateY(-8px);
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
-        cursor: pointer;
-      }
-
-      &.coming-soon {
-        opacity: 0.85;
-        background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
-      }
-
-      .info-card-icon {
-        font-size: 3rem;
-        margin-bottom: 1rem;
-      }
-
-      h3 {
-        font-size: 1.3rem;
-        font-weight: 600;
-        color: #1b4f72;
-        margin: 0 0 0.5rem 0;
-      }
-
-      p {
-        color: #5d6d7b;
-        font-size: 0.95rem;
-        line-height: 1.5;
-        margin: 0;
-      }
-
-      .coming-soon-badge {
-        display: inline-block;
-        background: #ffc107;
-        color: #1b4f72;
-        padding: 0.4rem 0.8rem;
-        border-radius: 20px;
-        font-size: 0.75rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-top: 1rem;
-      }
-    }
-  }
-
-  // Footer Actions
-  .footer-actions {
-    max-width: 1200px;
-    margin: 3rem auto 0;
-    padding: 2rem;
-    background: white;
-    border-radius: 12px;
-    text-align: center;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-
-    .footer-text {
-      color: #5d6d7b;
-      font-size: 0.95rem;
-      line-height: 1.6;
-      margin: 0;
-    }
-  }
-
-  // Animations
-  @keyframes bounce {
-    0%, 100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-10px);
-    }
-  }
-
-  // Responsive Design
-  @media (max-width: 1024px) {
-    .podium-container {
-      flex-direction: column;
-      min-height: auto;
-
-      .podium-item {
-        &.podium-first {
-          .achiever-card {
-            transform: scale(1);
-          }
-        }
-      }
-    }
-
-    .awards-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .achievers-header {
-      .achievers-title {
-        font-size: 2rem;
-      }
-    }
-  }
-
-  @media (max-width: 768px) {
-    padding: 1rem 0.5rem;
-
-    .section-container {
-      padding: 1.5rem;
-      margin: 0 auto 2rem;
-      border-radius: 8px;
-
-      .section-title {
-        font-size: 1.5rem;
-      }
-    }
-
-    .podium-container {
-      gap: 0.5rem;
-
-      .podium-item {
-        min-width: 200px;
-
-        .medal-badge {
-          font-size: 2rem;
-        }
-
-        .achiever-card {
-          padding: 1rem;
-          max-width: 100%;
-
-          .achiever-image-wrapper {
-            width: 100px;
-            height: 100px;
-            border-width: 3px;
-          }
-
-          .achiever-name {
-            font-size: 1.1rem;
-          }
-
-          .achiever-detail {
-            font-size: 0.85rem;
-          }
-        }
-      }
-    }
-
-    .noted-achievers-list {
-      .noted-achiever-card {
-        flex-direction: column;
-        text-align: center;
-        gap: 1rem;
-
-        .noted-achiever-left {
-          width: 100%;
-          flex-direction: column;
-
-          .noted-achiever-image-wrapper {
-            width: 70px;
-            height: 70px;
-          }
-        }
-
-        .distinctions-badge {
-          width: 100%;
-        }
-      }
-    }
-
-    .info-cards-grid {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
-
-    .footer-actions {
-      padding: 1.5rem;
-      margin: 2rem auto 0;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .achievers-header {
-      padding: 1.5rem 1rem;
-
-      .achievers-title {
-        font-size: 1.5rem;
-      }
-
-      .achievers-subtitle {
-        font-size: 0.9rem;
-      }
-    }
-
-    .section-container {
-      padding: 1rem;
-      margin: 0 0.5rem 1.5rem;
-
-      .section-title {
-        font-size: 1.3rem;
-        margin-bottom: 1.5rem;
-      }
-    }
-
-    .podium-container {
-      padding: 0.5rem;
-
-      .podium-item {
-        min-width: 160px;
-
-        .podium-height {
-          margin-bottom: 0.5rem;
-        }
-
-        .achiever-card {
-          padding: 0.75rem;
-
-          .achiever-image-wrapper {
-            width: 80px;
-            height: 80px;
-          }
-
-          .achiever-name {
-            font-size: 1rem;
-          }
-
-          .achiever-detail {
-            font-size: 0.8rem;
-          }
-        }
-      }
-    }
-
-    .awards-grid {
-      gap: 1rem;
-
-      .award-card {
-        .award-header {
-          padding: 1rem;
-        }
-
-        .award-image-wrapper {
-          height: 150px;
-        }
-
-        .award-details {
-          padding: 1rem;
-
-          .learner-name {
-            font-size: 1.1rem;
-          }
-        }
-      }
-    }
-
-    .footer-actions {
-      padding: 1rem;
-
-      .footer-text {
-        font-size: 0.85rem;
-      }
-    }
-  }
+:host {
+  display: block;
+  --sv-background: #f5f7fa;
+  --sv-surface: #fff;
+  --sv-navy: #173349;
+  --sv-primary: #086da5;
+  --sv-primary-dark: #065783;
+  --sv-primary-light: #e8f3f9;
+  --sv-border: #e2e8f0;
+  --sv-muted: #526779;
+  --sv-text: #233d50;
+  --sv-shadow: 0 5px 24px rgb(23 51 73 / 6%);
+  font: 15px/1.55 Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--sv-text);
 }
+:host, :host * { box-sizing: border-box; }
+.achievers-page { min-height: 100vh; background: var(--sv-background); }
+.achievers-shell { width: min(calc(100% - 48px),1240px); margin-inline: auto; }
+.achievers-header { background: var(--sv-navy); color: #fff; }
+.achievers-hero { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding-block: 39px 42px; min-height: 226px; }
+.eyebrow { display: inline-flex; align-items: center; gap: 9px; color: #c7e9f8; font-size: 12px; font-weight: 750; letter-spacing: .085em; text-transform: uppercase; }
+.achievers-title { color: #fff; font-size: clamp(29px,4vw,48px); font-weight: 750; letter-spacing: -.035em; line-height: 1.15; margin: 10px 0 7px; }
+.achievers-subtitle { color: #eaf7ff; font-size: 19px; font-weight: 600; margin: 0 0 10px; }
+.achievers-hero p:last-child { color: #cbdfeb; margin: 0; }
+.hero-emblem { display: grid; place-items: center; font-size: 75px; width: 150px; height: 150px; flex-shrink: 0; border-radius: 16px; border: 1px solid #608499; background: #274a61; color: #efdb9c; }
+.achievers-content { padding: 28px 0 0; }
+.section-container { background: #fff; border: 1px solid var(--sv-border); border-radius: 12px; box-shadow: 0 5px 24px rgb(23 51 73 / 6%); margin-bottom: 22px; padding: 26px; }
+.section-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 19px; }
+.section-kicker { color: var(--sv-primary-dark); display: block; font-size: 11px; font-weight: 750; letter-spacing: .085em; text-transform: uppercase; margin-bottom: 5px; }
+h2,h3 { color: var(--sv-navy); letter-spacing: -.018em; line-height: 1.25; font-weight: 700; margin: 0 0 5px; }
+h2 { font-size: clamp(21px,2vw,27px); }
+h3 { font-size: 17px; overflow-wrap: anywhere; }
+p { margin: 0; }
+.year-badge { display: inline-block; color: var(--sv-primary-dark); background: var(--sv-primary-light); border-radius: 7px; font-size: 12px; font-weight: 650; padding: 7px 12px; white-space: nowrap; }
+.ranking-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 15px; }
+.ranking-card,.award-card,.noted-achiever-card,.info-card { background: #f9fbfd; border: 1px solid var(--sv-border); border-radius: 10px; padding: 19px; min-width: 0; }
+.ranking-card { display: flex; flex-direction: column; border-top: 4px solid #b6c3ce; min-height: 211px; gap: 17px; }
+.ranking-card.first-place { border-top-color: #c9a346; background: #fdfbf4; }
+.ranking-card:nth-child(3) { border-top-color: #be956a; }
+.ranking-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.rank-number { font-size: 30px; font-weight: 750; color: #97a6b5; letter-spacing: -.045em; line-height: 1; }
+.rank-label { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 750; padding: 6px 9px; border-radius: 6px; background: #e9eef4; color: #455768; }
+.rank-gold { background: #f6edcd; color: #7d5c0c; }
+.rank-bronze { background: #f5e8db; color: #82522e; }
+.ranking-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ranking-identity > div { min-width: 0; }
+.initial-avatar { display: inline-grid; place-items: center; border-radius: 12px; color: var(--sv-primary-dark); background: var(--sv-primary-light); flex: 0 0 55px; height: 55px; font-size: 17px; font-weight: 750; }
+.first-place .initial-avatar { background: #f6edcd; color: #7d5c0c; }
+.ranking-identity p,.achiever-detail { color: var(--sv-muted); font-size: 13px; overflow-wrap: anywhere; }
+.ranking-meta { display: flex; align-items: baseline; gap: 7px; font-size: 13px; color: var(--sv-muted); }
+.ranking-meta i { flex-shrink: 0; color: var(--sv-primary); }
+.achievement-badge { display: flex; align-items: baseline; gap: 7px; padding: 9px 10px; border-radius: 7px; background: #f9f0db; color: #82530b; font-size: 12px; font-weight: 600; }
+.achievement-badge i { flex-shrink: 0; }
+.awards-grid,.noted-grid,.info-cards-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px; }
+.award-card { display: grid; gap: 15px; }
+.award-header { display: flex; align-items: center; gap: 9px; color: #82530b; }
+.award-icon,.info-card-icon { display: inline-grid; flex-shrink: 0; place-items: center; width: 37px; height: 37px; border-radius: 9px; font-size: 17px; background: #f9f0db; color: #82530b; }
+.award-label { font-size: 13px; font-weight: 700; }
+.award-avatar { flex-basis: 44px; height: 44px; font-size: 14px; border-radius: 10px; }
+.recognition-text { font-size: 14px; color: var(--sv-text); padding: 12px; border-left: 3px solid #d1b671; background: #fdfbf4; border-radius: 5px; }
+.noted-achiever-card { display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+.distinctions-badge { text-align: center; color: #17653c; background: #e3f4e9; border-radius: 9px; padding: 9px 12px; flex-shrink: 0; }
+.distinctions-badge strong { display: block; font-size: 22px; line-height: 1; font-weight: 750; }
+.distinctions-badge span { font-size: 11px; }
+.info-card { display: flex; gap: 15px; align-items: flex-start; }
+.info-card-icon { color: var(--sv-primary-dark); background: var(--sv-primary-light); }
+.info-card p { color: var(--sv-muted); font-size: 14px; margin: 8px 0 12px; }
+.coming-soon-badge { display: inline-block; padding: 5px 9px; font-weight: 650; font-size: 12px; color: #526779; background: #e8eef4; border-radius: 7px; }
+.footer-actions { display: flex; gap: 12px; align-items: baseline; color: var(--sv-muted); font-size: 14px; padding: 15px 0; }
+.footer-actions i { color: var(--sv-primary); }
+@media (max-width: 970px) { .ranking-grid { grid-template-columns: 1fr; } .ranking-card { min-height: auto; } }
+@media (max-width: 760px) {
+  .achievers-shell { width: calc(100% - 28px); }
+  .achievers-hero { padding-block: 26px; min-height: 0; }
+  .hero-emblem { display: none; }
+  .achievers-subtitle { font-size: 16px; }
+  .achievers-hero p:last-child { font-size: 13px; }
+  .achievers-content { padding-top: 18px; }
+  .section-container { padding: 18px; margin-bottom: 15px; }
+  .section-head { gap: 9px; margin-bottom: 15px; }
+  .awards-grid,.noted-grid,.info-cards-grid { grid-template-columns: 1fr; gap: 10px; }
+  .ranking-grid { gap: 10px; }
+  .ranking-card,.award-card,.noted-achiever-card,.info-card { padding: 14px; }
+  .ranking-identity { gap: 9px; }
+}
+@media (max-width: 360px) { .noted-achiever-card { flex-wrap: wrap; } }

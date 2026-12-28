@@ -1,6 +1,7 @@
+import { LATEST_TOAST_PROVIDER } from 'src/app/services/latest-toast.service';
 
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormsModule, NgForm, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -38,7 +39,7 @@ import { SchoolsVerifyService } from 'src/app/services/schools-verify.service';
     ToastModule,
     ConfirmPopupModule,
   ],
-  providers: [MessageService, ConfirmationService],
+  providers: [LATEST_TOAST_PROVIDER, ConfirmationService],
 })
 
 export class AddSchoolComponent implements OnInit {
@@ -114,7 +115,8 @@ export class AddSchoolComponent implements OnInit {
     private schoolsVerifyService: SchoolsVerifyService, 
     private route: ActivatedRoute,
    private messageService: MessageService,
-      private confirmationService: ConfirmationService,) {
+      private confirmationService: ConfirmationService,
+    private host: ElementRef<HTMLElement>) {
 
   }
 
@@ -136,12 +138,27 @@ export class AddSchoolComponent implements OnInit {
       form.control.markAllAsTouched();
       return;
     }
-    if (this.currentStep < 5) this.currentStep++;
+    if (this.currentStep < 5) {
+      this.currentStep++;
+      this.focusStepTitle();
+    }
   }
 
   prevStep(form: NgForm) {
     this.updateFormValidity(this.currentStep, form.valid);
-    if (this.currentStep > 1) this.currentStep--;
+    if (this.currentStep > 1) {
+      this.currentStep--;
+      this.focusStepTitle();
+    }
+  }
+
+  private focusStepTitle(): void {
+    // Wait until the newly selected step is rendered before moving keyboard focus.
+    setTimeout(() => {
+      const heading = this.host.nativeElement.querySelector<HTMLElement>('.step-panel .section-heading h5');
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ block: 'start' });
+    });
   }
 
   isStepValid(step: number): boolean {
@@ -159,6 +176,7 @@ export class AddSchoolComponent implements OnInit {
     if (step < this.currentStep || (this.isStepValid(step) &&
         Array.from({length: step - 1}, (_, i) => i + 1).every(i => this.isStepValid(i)))) {
       this.currentStep = step;
+      this.focusStepTitle();
     } else {
       this.messageService.add({key: 'tst', severity: 'warn', summary: 'Incomplete form',
         detail: 'Please complete all required fields before proceeding.'});
@@ -172,6 +190,7 @@ export class AddSchoolComponent implements OnInit {
     if (incomplete) {
       form.control.markAllAsTouched();
       this.currentStep = incomplete;
+      this.focusStepTitle();
       this.messageService.add({key: 'tst', severity: 'warn', summary: 'Incomplete form',
         detail: 'Please complete all required fields before registering.'});
       return;

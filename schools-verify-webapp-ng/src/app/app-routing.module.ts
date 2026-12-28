@@ -153,7 +153,7 @@ import { TopAchieversComponent } from './pages/top-achievers/top-achievers.compo
             { path: 'notfound', component: AppNotfoundComponent },
             { path: 'login', component: AppLoginComponent },
             { path: '**', redirectTo: '/notfound' },
-        ], { scrollPositionRestoration: 'enabled' })
+        ], { scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' })
     ],
     exports: [RouterModule]
 })

@@ -1,3 +1,4 @@
+import { LATEST_TOAST_PROVIDER } from 'src/app/services/latest-toast.service';
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, OnInit } from '@angular/core';
 import { ReactiveFormsModule, FormsModule, FormControl, Validators } from '@angular/forms';
@@ -44,7 +45,7 @@ import { SchoolsVerifyService } from 'src/app/services/schools-verify.service';
   ],
   templateUrl: './my-profile.component.html',
   styleUrl: './my-profile.component.scss',
-  providers: [MessageService, ConfirmationService],
+  providers: [LATEST_TOAST_PROVIDER, ConfirmationService],
 })
 export class MyProfileComponent implements OnInit {
   title = "My Profile";
@@ -116,6 +117,16 @@ export class MyProfileComponent implements OnInit {
   openPasswordDialog() {
     this.resetPasswordFields();
     this.displayLoginDetails = true;
+  }
+
+  focusDialogField(id: string): void {
+    // PrimeNG's default delayed focus can steal focus while the user is typing.
+    // Only transfer focus if it is still outside the dialog after it opens.
+    const input = this.elementRef.nativeElement.querySelector('#' + id) as HTMLElement | null;
+    const dialog = input?.closest('[role="dialog"]');
+    if (dialog && !dialog.contains(input.ownerDocument.activeElement)) {
+      input.focus();
+    }
   }
 
   private resetPasswordFields() {

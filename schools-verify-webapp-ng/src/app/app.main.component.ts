@@ -1,215 +1,190 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
 import { PrimeNG } from 'primeng/config';
+import { Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
 import { MenuService } from './app.menu.service';
-import {AppComponent} from './app.component';
+import { AppComponent } from './app.component';
 
 @Component({
     standalone: false,
     selector: 'app-main',
     templateUrl: './app.main.component.html',
 })
-export class AppMainComponent {
-
-    overlayMenuActive: boolean;
-
-    staticMenuDesktopInactive: boolean;
-
-    staticMenuMobileActive: boolean;
-
+export class AppMainComponent implements OnInit, OnDestroy {
+    overlayMenuActive = false;
+    staticMenuDesktopInactive = false;
+    staticMenuMobileActive = false;
     layoutMenuScroller: HTMLDivElement;
-
-    menuClick: boolean;
-
-    userMenuClick: boolean;
-
-    notificationMenuClick: boolean;
-
-    rightMenuClick: boolean;
-
-    resetMenu: boolean;
-
-    menuHoverActive: boolean;
-
-    topbarUserMenuActive: boolean;
-
-    topbarNotificationMenuActive: boolean;
-
-    rightPanelMenuActive: boolean;
-
-    configActive: boolean;
-
-    configClick: boolean;
-
-    profileClick: boolean;
-
+    menuClick = false;
+    userMenuClick = false;
+    notificationMenuClick = false;
+    rightMenuClick = false;
+    resetMenu = false;
+    menuHoverActive = false;
+    topbarUserMenuActive = false;
+    topbarNotificationMenuActive = false;
+    rightPanelMenuActive = false;
+    configActive = false;
+    configClick = false;
+    profileClick = false;
     inlineUserMenuActive = false;
+    private navigationSubscription: Subscription;
 
-    constructor(private menuService: MenuService, private primengConfig: PrimeNG, public app: AppComponent) { }
+    constructor(private menuService: MenuService, private primengConfig: PrimeNG,
+        public app: AppComponent, private router: Router) {}
 
-    onLayoutClick() {
-        if (!this.userMenuClick) {
-            this.topbarUserMenuActive = false;
-        }
-
-        if (!this.notificationMenuClick) {
-            this.topbarNotificationMenuActive = false;
-        }
-
-        if (!this.rightMenuClick) {
-            this.rightPanelMenuActive = false;
-        }
-
-        if (!this.profileClick && this.isSlim()) {
-            this.inlineUserMenuActive = false;
-        }
-
-        if (!this.menuClick) {
-            if (this.isHorizontal() || this.isSlim()) {
-                this.menuService.reset();
-            }
-
-            if (this.overlayMenuActive || this.staticMenuMobileActive) {
+    ngOnInit(): void {
+        this.navigationSubscription = this.router.events.pipe(filter(event => event instanceof NavigationEnd))
+            .subscribe(() => {
                 this.hideOverlayMenu();
-            }
-
-            this.menuHoverActive = false;
-            this.unblockBodyScroll();
-        }
-
-        if (this.configActive && !this.configClick) {
-            this.configActive = false;
-        }
-
-        this.configClick = false;
-        this.userMenuClick = false;
-        this.rightMenuClick = false;
-        this.notificationMenuClick = false;
-        this.menuClick = false;
-        this.profileClick = false;
+                this.topbarUserMenuActive = false;
+                this.topbarNotificationMenuActive = false;
+            });
     }
 
-    onMenuButtonClick(event) {
+    ngOnDestroy(): void {
+        this.navigationSubscription?.unsubscribe();
+        this.unblockBodyScroll();
+    }
+
+    get navigationOpen(): boolean {
+        return this.isDesktop() ? !this.staticMenuDesktopInactive : this.staticMenuMobileActive;
+    }
+
+    onLayoutClick(): void {
+        if (!this.userMenuClick) this.topbarUserMenuActive = false;
+        if (!this.notificationMenuClick) this.topbarNotificationMenuActive = false;
+        if (!this.menuClick && this.staticMenuMobileActive) this.hideOverlayMenu();
+        this.menuClick = false;
+        this.userMenuClick = false;
+        this.notificationMenuClick = false;
+    }
+
+    onMenuButtonClick(event: Event): void {
+        event.preventDefault();
         this.menuClick = true;
         this.topbarUserMenuActive = false;
         this.topbarNotificationMenuActive = false;
-        this.rightPanelMenuActive = false;
-
-        if (this.isOverlay()) {
-            this.overlayMenuActive = !this.overlayMenuActive;
-        }
-
         if (this.isDesktop()) {
             this.staticMenuDesktopInactive = !this.staticMenuDesktopInactive;
         } else {
             this.staticMenuMobileActive = !this.staticMenuMobileActive;
             if (this.staticMenuMobileActive) {
                 this.blockBodyScroll();
+                requestAnimationFrame(() => {
+                    if (this.staticMenuMobileActive) {
+                        document.getElementById('sv-primary-navigation')?.querySelector<HTMLElement>('a, button')?.focus();
+                    }
+                });
             } else {
                 this.unblockBodyScroll();
             }
         }
-
-        event.preventDefault();
     }
 
-    onMenuClick(event) {
+    onMenuClick(event: Event): void {
         this.menuClick = true;
         this.resetMenu = false;
     }
 
-    onTopbarUserMenuButtonClick(event) {
+    onTopbarUserMenuButtonClick(event: Event): void {
+        event.preventDefault();
         this.userMenuClick = true;
         this.topbarUserMenuActive = !this.topbarUserMenuActive;
-
+        this.topbarNotificationMenuActive = false;
         this.hideOverlayMenu();
-
-        event.preventDefault();
     }
 
-    onTopbarNotificationMenuButtonClick(event) {
+    onTopbarNotificationMenuButtonClick(event: Event): void {
+        event.preventDefault();
+        if (this.topbarNotificationMenuActive) {
+            this.topbarNotificationMenuActive = false;
+            this.notificationMenuClick = true;
+        } else {
+            this.openTasks();
+        }
+    }
+
+    /** Shared entry point for the dashboard's assigned-task shortcut. */
+    openTasks(): void {
         this.notificationMenuClick = true;
-        this.topbarNotificationMenuActive = !this.topbarNotificationMenuActive;
-
+        this.topbarNotificationMenuActive = true;
+        this.topbarUserMenuActive = false;
         this.hideOverlayMenu();
-
-        event.preventDefault();
+        // Keyboard users opening tasks from the dashboard can tab directly into the popover.
+        document.getElementById('sv-tasks-button')?.focus();
     }
 
-    onRightMenuClick(event) {
-        this.rightMenuClick = true;
+    closeTasks(): void {
+        this.topbarNotificationMenuActive = false;
+    }
+
+    @HostListener('window:resize')
+    onResize(): void {
+        if (this.isDesktop() && this.staticMenuMobileActive) this.hideOverlayMenu();
+    }
+
+    @HostListener('document:keydown.escape')
+    onEscape(): void {
+        if (this.topbarNotificationMenuActive) {
+            this.topbarNotificationMenuActive = false;
+            document.getElementById('sv-tasks-button')?.focus();
+        } else if (this.topbarUserMenuActive) {
+            this.topbarUserMenuActive = false;
+            document.getElementById('sv-account-button')?.focus();
+        } else if (this.staticMenuMobileActive) {
+            this.hideOverlayMenu();
+            document.getElementById('sv-navigation-button')?.focus();
+        }
+    }
+
+    closeNavigationFromBackdrop(event: Event): void {
+        event.stopPropagation();
+        this.hideOverlayMenu();
+        document.getElementById('sv-navigation-button')?.focus();
+    }
+
+    focusMain(event: Event): void {
+        event.preventDefault();
+        this.hideOverlayMenu();
+        requestAnimationFrame(() => document.getElementById('sv-main-content')?.focus());
+    }
+
+    // Legacy configuration components remain registered for the existing template/demo routes.
+    onRightMenuClick(event: Event): void {
+        event.preventDefault();
         this.rightPanelMenuActive = !this.rightPanelMenuActive;
-
         this.hideOverlayMenu();
-
-        event.preventDefault();
     }
 
-    onProfileClick(event) {
+    onProfileClick(event: Event): void {
         this.profileClick = true;
         this.inlineUserMenuActive = !this.inlineUserMenuActive;
     }
 
-    onTopbarSubItemClick(event) {
-        event.preventDefault();
-    }
+    onTopbarSubItemClick(event: Event): void { event.preventDefault(); }
+    onConfigClick(event: Event): void { this.configClick = true; }
 
-    onConfigClick(event) {
-        this.configClick = true;
-    }
-
-    onRippleChange(event) {
+    onRippleChange(event): void {
         this.app.ripple = event.checked;
         this.primengConfig.ripple.set(event.checked);
     }
 
-    isHorizontal() {
-        return this.app.layoutMode === 'horizontal';
-    }
+    isHorizontal(): boolean { return false; }
+    isSlim(): boolean { return false; }
+    isOverlay(): boolean { return false; }
+    isStatic(): boolean { return true; }
+    isMobile(): boolean { return !this.isDesktop(); }
+    isDesktop(): boolean { return window.innerWidth >= 1025; }
+    isTablet(): boolean { return window.innerWidth <= 1024 && window.innerWidth > 640; }
 
-    isSlim() {
-        return this.app.layoutMode === 'slim';
-    }
-
-    isOverlay() {
-        return this.app.layoutMode === 'overlay';
-    }
-
-    isStatic() {
-        return this.app.layoutMode === 'static';
-    }
-
-    isMobile() {
-        return window.innerWidth < 1025;
-    }
-
-    isDesktop() {
-        return window.innerWidth > 896;
-    }
-
-    isTablet() {
-        const width = window.innerWidth;
-        return width <= 1024 && width > 640;
-    }
-
-    hideOverlayMenu() {
+    hideOverlayMenu(): void {
         this.overlayMenuActive = false;
         this.staticMenuMobileActive = false;
+        this.unblockBodyScroll();
     }
 
-    blockBodyScroll(): void {
-        if (document.body.classList) {
-            document.body.classList.add('blocked-scroll');
-        } else {
-            document.body.className += ' blocked-scroll';
-        }
-    }
-
-    unblockBodyScroll(): void {
-        if (document.body.classList) {
-            document.body.classList.remove('blocked-scroll');
-        } else {
-            document.body.className = document.body.className.replace(new RegExp('(^|\\b)' +
-                'blocked-scroll'.split(' ').join('|') + '(\\b|$)', 'gi'), ' ');
-        }
-    }
+    blockBodyScroll(): void { document.body.classList.add('sv-navigation-open'); }
+    unblockBodyScroll(): void { document.body.classList.remove('sv-navigation-open'); }
 }

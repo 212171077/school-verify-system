@@ -1,0 +1,10 @@
+:host { display: block; min-width: 0; }
+.sv-lookup-nav { margin-bottom: 1rem; }
+:host ::ng-deep .sv-lookup-nav .p-menubar {
+    border: 1px solid var(--sv-border, #e2e8f0);
+    border-radius: var(--sv-radius, 12px);
+    background: var(--sv-surface, #fff);
+    padding: .45rem .7rem;
+    color: var(--sv-text, #173349);
+    box-shadow: var(--sv-shadow, 0 2px 8px rgba(23, 51, 73, .04));
+}

@@ -1,13 +1,16 @@
+import { LATEST_TOAST_PROVIDER } from 'src/app/services/latest-toast.service';
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { SchoolsVerifyService } from '../services/schools-verify.service';
 import { MessageService } from 'primeng/api';
+import { finalize } from 'rxjs';
 
 @Component({
     standalone: false,
   selector: 'app-login',
   templateUrl: './app.login.component.html',
-  providers: [MessageService]
+  styleUrls: ['./app.login.component.scss'],
+  providers: [LATEST_TOAST_PROVIDER]
 })
 export class AppLoginComponent {
   displayForm: string = 'login';
@@ -18,16 +21,23 @@ export class AppLoginComponent {
   newPassword: string;
   confirmPassword: string;
   userId: string;
+  showPassword = false;
+  showConfirmPassword = false;
+  submitting = false;
 
   constructor(private authService: SchoolsVerifyService, private router: Router, private messageService: MessageService) { }
 
   authenticateUser() {
+    if (this.submitting) return;
+    this.submitting = true;
     const credentials = {
       username: this.username,
       password: this.password
     };
 
-    this.authService.authenticateUser(credentials).subscribe(
+    this.authService.authenticateUser(credentials).pipe(
+      finalize(() => this.submitting = false)
+    ).subscribe(
       (response: any) => {
         sessionStorage.setItem('user', JSON.stringify(response));
         sessionStorage.setItem('authToken', response.token);
@@ -37,7 +47,7 @@ export class AppLoginComponent {
         this.userId = response.id;
         if (response.changePassword) {
           this.showInfoViaToast("Login successfully, however you are required to change your password.");
-          this.displayForm = 'changePassword';
+          this.switchForm('changePassword');
         } else {
           this.showSuccessViaToast("You have successfully logged in.");
           this.router.navigate(['/dashboard']); // Navigate to the home page or another page
@@ -53,13 +63,17 @@ export class AppLoginComponent {
   }
 
   changePassword() {
+    if (this.submitting) return;
+    this.submitting = true;
     const credentials = {
       userId: this.userId,
       newPassword: this.newPassword,
       confirmPassword: this.confirmPassword,
     };
    
-    this.authService.changePassword(credentials).subscribe(
+    this.authService.changePassword(credentials).pipe(
+      finalize(() => this.submitting = false)
+    ).subscribe(
       (response: any) => {
         // Preserve the authenticated identity/menu information; this endpoint returns only a message.
         const user = sessionStorage.getItem('user');
@@ -76,15 +90,18 @@ export class AppLoginComponent {
   }
 
   forgotPassword() {
+    if (this.submitting) return;
+    this.submitting = true;
     const credentials = {
       idNumber: this.idNumber,
       email: this.email
     };
 
-    this.authService.forgotPassword(credentials).subscribe(
+    this.authService.forgotPassword(credentials).pipe(
+      finalize(() => this.submitting = false)
+    ).subscribe(
       response => {
-        console.log('Password has been successfully reseted:', response);
-        this.displayForm = 'login';
+        this.switchForm('login');
         this.showSuccessViaToast("Your password has been reset. Please check your email for the new login details.");
       },
       error => {
@@ -96,6 +113,11 @@ export class AppLoginComponent {
 
   switchForm(form: string) {
     this.displayForm = form;
+    this.showPassword = false;
+    this.showConfirmPassword = false;
+    this.password = '';
+    this.newPassword = '';
+    this.confirmPassword = '';
   }
 
 

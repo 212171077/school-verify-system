@@ -1,10 +1,12 @@
-<div class="exception-body notfound">
-    <div class="exception-panel">
-        <div class="exception-content">
-            <img src="assets/layout/images/pages/icon-404.svg">
-            <h1>Page Not Found</h1>
-            <p>Requested resource is not available.</p>
+<main class="sv-exception" aria-labelledby="exception-title">
+    <section class="exception-card">
+        <img class="exception-brand" src="assets/layout/images/logo-black.png" alt="School Verify" width="788" height="274">
+        <div class="exception-icon notfound"><i class="pi pi-search" aria-hidden="true"></i></div>
+        <h1 id="exception-title">Page Not Found</h1>
+        <p>The requested page is not available. Return to your dashboard or start again from the homepage.</p>
+        <div class="exception-actions">
             <button [routerLink]="['/dashboard']" type="button" pButton icon="pi pi-arrow-left" label="Go to Dashboard"></button>
+            <a [routerLink]="['/']">Return Home</a>
         </div>
-    </div>
-</div>
+    </section>
+</main>

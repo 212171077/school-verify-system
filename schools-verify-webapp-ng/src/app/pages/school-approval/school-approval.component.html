@@ -1,55 +1,39 @@
-<div class="card rounded-lg shadow-2">
-
-     <p-toast key="tst" [baseZIndex]="99999"></p-toast>
-
+<section class="school-approval">
+    <p-toast key="tst" hideTransitionOptions="0ms" [baseZIndex]="99999"></p-toast>
     <p-dialog header="Reject Reason" [(visible)]="displayDialog" modal="modal" showEffect="fade"
-        [style]="{width: '40rem'}" [breakpoints]="{'960px': '75vw'}">
-        <div class="grid">
-            <div class="col-12">
-                <div class="card">
-                    <div class="p-fluid">
-                        <div class="p-formgrid grid">
-                            <div class="field col">
-                                <label>Select reject reason</label>
-                                <p-listbox [filter]="true" [options]="rejectReasonList"
-                                    [(ngModel)]="selectedRejectReasons" optionLabel="description"
-                                    [listStyle]="{ 'max-height': '250px' }" [style]="{ width: '100%' }"
-                                    [multiple]="true">
-                                    <ng-template let-rj pTemplate="item">
-
-                                        <div class="course-card" style="width: 100%;">
-                                            <h4 class="course-title">{{rj.description }}</h4>
-                                        </div>
-
-                                    </ng-template>
-                                </p-listbox>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        [style]="{width: '36rem', maxWidth: 'calc(100vw - 2rem)'}" [breakpoints]="{'640px': 'calc(100vw - 2rem)'}">
+        <p class="dialog-description">Select one or more reasons to explain why the school's registration cannot be approved.</p>
+        <div class="reason-field">
+            <label>Select reject reason</label>
+            <p-listbox [filter]="true" [options]="rejectReasonList"
+                [(ngModel)]="selectedRejectReasons" optionLabel="description"
+                [listStyle]="{ 'max-height': '250px' }" [style]="{ width: '100%' }"
+                [multiple]="true">
+                <ng-template let-rj pTemplate="item">
+                    <span class="reason-option">{{rj.description }}</span>
+                </ng-template>
+            </p-listbox>
         </div>
-
         <ng-template pTemplate="footer">
-
-            <button pButton icon="pi pi-check" (click)="rejectScool()" [loading]="rejectLoading" label="Submit"
-                class="p-button-success mr-2 mb-2"></button>
-            
-            <button style="margin-left: 25px;" pButton icon="pi pi-times" (click)="displayDialog=false" label="Close"
-                class="p-button-info mr-2 mb-2"></button>
+            <div class="dialog-actions">
+                <button pButton icon="pi pi-times" (click)="displayDialog=false" label="Close" severity="secondary" [outlined]="true"></button>
+                <button pButton icon="pi pi-check" (click)="rejectScool()" [loading]="rejectLoading" label="Submit" severity="danger"></button>
+            </div>
         </ng-template>
     </p-dialog>
 
     <app-school-details-view [schoolData]="schoolData" [title]="title"></app-school-details-view>
-    
-    <div class="col-12">
-        <span class="p-buttonset" style="margin: 10px;">
-            <button pButton label="Approve School" (click)="approveScool($event)" [loading]="approveLoading" [disabled]="!schoolData || rejectLoading"
-                class="p-button-success mr-2 mb-2"></button>
+    <section class="approval-actions" aria-label="Approval decision">
+        <div>
+            <h5>Registration decision</h5>
+            <p>Review all school details before approving or rejecting this request.</p>
+        </div>
+        <div class="action-buttons">
+            <button pButton label="Approve School" icon="pi pi-check" (click)="approveScool($event)" [loading]="approveLoading" [disabled]="!schoolData || rejectLoading"
+                severity="success"></button>
             <p-confirmpopup key="confirm2"></p-confirmpopup>
-
-            <button pButton label="Reject School" (click)="loadRejectReason()" [loading]="loadingRejectReasons" [disabled]="!schoolData || approveLoading || rejectLoading"
-                class="p-button-danger mr-2 mb-2" style="margin-left: 50px;"></button>
-        </span>
-    </div>
-</div>
+            <button pButton label="Reject School" icon="pi pi-times" (click)="loadRejectReason()" [loading]="loadingRejectReasons" [disabled]="!schoolData || approveLoading || rejectLoading"
+                severity="danger" [outlined]="true"></button>
+        </div>
+    </section>
+</section>

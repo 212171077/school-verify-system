@@ -1,118 +1,65 @@
-<p-dialog header="User Details" [(visible)]="displayUserDetails" modal="modal" showEffect="fade"
-    [style]="{width: '50vw'}" [breakpoints]="{'960px': '75vw'}">
+<p-dialog styleClass="sv-directory-dialog" header="User Details" [(visible)]="displayUserDetails" modal="modal" showEffect="fade"
+    [style]="{width: 'min(740px, 94vw)'}" [breakpoints]="{'960px': '94vw'}">
     <div class="grid">
         <div class="col-12">
 
-            <div class="grid p-fluid">
+            <div class="sv-detail-grid">
 
-                <div class="col-12 md:col-6">
-                    <div class="grid">
-                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                            style="margin-top: 5px;">
-                            <label style="font-weight: lighter;">Title: </label>
-                            <label style="font-weight: bold;">{{ selectedUser?.title }}</label>
-                        </div>
-                    </div>
+                <div class="sv-detail-tile">
+<label class="sv-detail-label">Title: </label>
+                            <label class="sv-detail-value">{{ selectedUser?.title }}</label>
                 </div>
 
-                <div class="col-12 md:col-6">
-                    <div class="grid">
-                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                            style="margin-top: 5px;">
-                            <label style="font-weight: lighter;">Name: </label>
-                            <label style="font-weight: bold;">{{ selectedUser?.name }}</label>
-                        </div>
-                    </div>
+                <div class="sv-detail-tile">
+<label class="sv-detail-label">Name: </label>
+                            <label class="sv-detail-value">{{ selectedUser?.name }}</label>
                 </div>
 
-                <div class="col-12 md:col-6">
-                    <div class="grid">
-                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                            style="margin-top: 5px;">
-                            <label style="font-weight: lighter;">Surname: </label>
-                            <label style="font-weight: bold;">{{ selectedUser?.surname }}</label>
-                        </div>
-                    </div>
+                <div class="sv-detail-tile">
+<label class="sv-detail-label">Surname: </label>
+                            <label class="sv-detail-value">{{ selectedUser?.surname }}</label>
                 </div>
 
-                <div class="col-12 md:col-6">
-                    <div class="grid">
-                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                            style="margin-top: 5px;">
-                            <label style="font-weight: lighter;">ID Number: </label>
-                            <label style="font-weight: bold;">{{ selectedUser?.rsaId }}</label>
-                        </div>
-                    </div>
+                <div class="sv-detail-tile">
+<label class="sv-detail-label">ID Number: </label>
+                            <label class="sv-detail-value">{{ selectedUser?.rsaId }}</label>
                 </div>
 
-                <div class="col-12 md:col-6">
-                    <div class="grid">
-                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                            style="margin-top: 5px;">
-                            <label style="font-weight: lighter;">Gender: </label>
-                            <label style="font-weight: bold;">{{ selectedUser?.gender }}</label>
-                        </div>
-                    </div>
+                <div class="sv-detail-tile">
+<label class="sv-detail-label">Gender: </label>
+                            <label class="sv-detail-value">{{ selectedUser?.gender }}</label>
                 </div>
 
-                <div class="col-12 md:col-6">
-                    <div class="grid">
-                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                            style="margin-top: 5px;">
-                            <label style="font-weight: lighter;">Cell Number: </label>
-                            <label style="font-weight: bold;">{{ selectedUser?.cellNumber }}</label>
-                        </div>
-                    </div>
+                <div class="sv-detail-tile">
+<label class="sv-detail-label">Cell Number: </label>
+                            <label class="sv-detail-value">{{ selectedUser?.cellNumber }}</label>
                 </div>
 
 
-                <div class="col-12 md:col-6">
-                    <div class="grid">
-                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                            style="margin-top: 5px;">
-                            <label style="font-weight: lighter;">Email: </label>
-                            <label style="font-weight: bold;">{{ selectedUser?.email }}</label>
-                        </div>
-                    </div>
+                <div class="sv-detail-tile">
+<label class="sv-detail-label">Email: </label>
+                            <label class="sv-detail-value">{{ selectedUser?.email }}</label>
                 </div>
 
-                <div class="col-12 md:col-6">
-                    <div class="grid">
-                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                            style="margin-top: 5px;">
-                            <label style="font-weight: lighter;">Last Login: </label>
-                            <label style="font-weight: bold;">
+                <div class="sv-detail-tile">
+<label class="sv-detail-label">Last Login: </label>
+                            <label class="sv-detail-value">
                                 {{ selectedUser?.lastLoginDate ? (selectedUser.lastLoginDate | date: 'MM/dd/yyyy') :
                                 'Never logged in' }}
                             </label>
-                        </div>
-                    </div>
                 </div>
 
-                <div class="col-12 md:col-6">
-                    <div class="grid">
-                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                            style="margin-top: 5px;">
-                            <label style="font-weight: lighter;">Date created: </label>
-                            <label style="font-weight: bold;">{{ selectedUser?.createDate | date: 'MM/dd/yyyy'}}</label>
-                        </div>
-                    </div>
+                <div class="sv-detail-tile">
+<label class="sv-detail-label">Date created: </label>
+                            <label class="sv-detail-value">{{ selectedUser?.createDate | date: 'MM/dd/yyyy'}}</label>
                 </div>
-                <div class="col-12 md:col-6">
-                    <div class="grid">
-                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                            style="margin-top: 5px;">
-                            <label style="font-weight: lighter;">Status: </label>
-                            <label style="font-weight: bold;">{{ selectedUser?.status}}</label>
-                        </div>
-                    </div>
+                <div class="sv-detail-tile">
+<label class="sv-detail-label">Status: </label>
+                            <label class="sv-detail-value">{{ selectedUser?.status}}</label>
                 </div>
 
-                <div class="col-12 md:col-12">
-                    <div class="grid">
-                        <div class="col-12 mb-2 lg:col-12 lg:mb-0 bg-gray-100 border-3 border-white rounded-lg"
-                            style="margin-top: 5px;">
-                            <label style="font-weight: lighter;">User Roles: </label>
+                <div class="sv-detail-tile sv-detail-wide">
+<label class="sv-detail-label">User Roles: </label>
                             <ng-container *ngIf="selectedUser?.roles?.length; else noRoles">
                                 <ng-container *ngFor="let role of selectedUser.roles">
                                     <span class="role-chip">{{ role.name || role }}</span>
@@ -121,8 +68,6 @@
                             <ng-template #noRoles>
                                 <span class="text-muted">No roles assigned</span>
                             </ng-template>
-                        </div>
-                    </div>
                 </div>
             </div>
 
@@ -136,23 +81,17 @@
     </ng-template>
 </p-dialog>
 
-<div class="grid" id="mainForm">
-    <p-toast key="tst" [baseZIndex]="99999"></p-toast>
-    <div class="col-12">
-        <div class="card">
+<p-toast key="tst" hideTransitionOptions="0ms" [baseZIndex]="99999"></p-toast>
+<p-confirmpopup key="confirm2"></p-confirmpopup>
+<section id="mainForm" class="sv-surface sv-form-panel">
+    <header class="sv-list-header">
+        <div>
             <h4>Provide User Details</h4>
-            <p-panel header="" [toggleable]="false">
-                <ng-template pTemplate="header">
-                    <div class="flex align-items-center text-primary">
-                        <span class="pi pi-user mr-2" style="font-size: 2rem"></span>
-                        <span class="font-bold text-lg">Complete the below form</span>
-                    </div>
-                </ng-template>
-                <div class="p-fluid">
-                    <div class="p-formgrid grid col-12">
-
-
-                        <div class="field col-6">
+            <p>Register a user or update the details and roles of an existing user.</p>
+        </div>
+    </header>
+    <div class="sv-editor-fields">
+        <div class="sv-field">
                             <label for="user-name">Name <span class="required">*</span></label>
                             <input id="user-name" [formControl]="nameControl" pInputText
                                 type="text" />
@@ -173,7 +112,7 @@
                         </div>
 
 
-                        <div class="field col-6">
+                        <div class="sv-field">
                             <label for="user-surname">Surname <span class="required">*</span></label>
                             <input id="user-surname" [formControl]="surnameControl" pInputText
                                 type="text" />
@@ -194,7 +133,7 @@
                         </div>
 
 
-                        <div class="col-12 mb-2 lg:col-6 lg:mb-0">
+                        <div class="sv-field">
                             <label for="user-title">Title <span class="required">*</span></label>
                             <p-autoComplete inputId="user-title" [formControl]="titleControl"
                                 [forceSelection]="true" [suggestions]="filteredTitleOptions"
@@ -206,7 +145,7 @@
                             </div>
                         </div>
 
-                        <div class="col-12 mb-2 lg:col-6 lg:mb-0">
+                        <div class="sv-field">
                             <label for="user-gender">Gender <span class="required">*</span></label>
                             <p-autoComplete inputId="user-gender" [formControl]="genderControl"
                                 [forceSelection]="true" [suggestions]="filteredGenderOptions"
@@ -219,7 +158,7 @@
                         </div>
 
 
-                        <div class="field col-6">
+                        <div class="sv-field">
                             <label for="user-idNumber">ID Number <span class="required">*</span></label>
                             <input id="user-idNumber" [formControl]="idNumberControl" pInputText
                                 type="text" />
@@ -231,7 +170,7 @@
                         </div>
 
 
-                        <div class="field col-6">
+                        <div class="sv-field">
                             <label for="user-email">Email <span class="required">*</span></label>
                             <input id="user-email" [formControl]="emailControl" pInputText
                                 type="email" />
@@ -245,7 +184,7 @@
                             </div>
                         </div>
 
-                        <div class="field col-6">
+                        <div class="sv-field">
                             <label for="user-cellNumber">Cell Number <span class="required">*</span></label>
                             <input id="user-cellNumber" [formControl]="cellNumberControl" pInputText
                                 type="text" />
@@ -259,172 +198,130 @@
                             </div>
                         </div>
 
-                        <div class="field col-6">
+                        <div class="sv-field">
                             <label for="user-roles">User roles <span class="required">*</span></label>
                             <p-multiSelect [options]="roleOptions" [(ngModel)]="selectedRoles" dataKey="code" inputId="user-roles"
                                 placeholder="Select user role(s)" optionLabel="name" display="chip"
-                                [maxSelectedLabels]="50" styleClass="w-full md:w-100" required
+                                [maxSelectedLabels]="50" class="sv-field-select" required
                                 #rolesMulti="ngModel"></p-multiSelect>
                             <div *ngIf="(selectedRoles?.length === 0 || !selectedRoles)" class="text-danger">
                                 <small class="error">Please select at least one user role.</small>
                             </div>
                         </div>
-
-                    </div>
-                </div>
-
-                <div *ngIf="!isFormValid()" class="error-message">
-                    <i class="pi pi-info-circle"></i>
-                    Please ensure all required fields are filled out before proceeding.
-                </div>
-
-                <ng-template pTemplate="footer">
-                    <span class="button-container">
-
-                        <p-toast></p-toast>
-                        <button style="margin-left: 15px;margin-top: 10px;" pButton pRipple label="Submit"
-                            icon="pi pi-save" (click)="saveData()" class="p-button-success mr-2 mb-2"
-                            [disabled]="!isFormValid() || saving"></button>
-                        <p-confirmpopup key="confirm2"></p-confirmpopup>
-                        <button style="margin-left: 15px;margin-top: 10px;" pButton pRipple label="Clear"
-                            icon="pi pi-times" (click)="clearData()" class="p-button-primary mr-2 mb-2"></button>
-                    </span>
-                </ng-template>
-            </p-panel>
-
-        </div>
     </div>
-</div>
+    <div *ngIf="!isFormValid()" class="sv-form-notice">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        Please ensure all required fields are filled out before proceeding.
+    </div>
+    <footer class="sv-form-actions">
+        <button pButton pRipple label="Clear" icon="pi pi-times" (click)="clearData()" class="p-button-outlined sv-secondary-button"></button>
+        <button pButton pRipple label="Submit" icon="pi pi-save" (click)="saveData()" class="sv-primary-button" [disabled]="!isFormValid() || saving"></button>
+    </footer>
+</section>
 
-<!-- Filter moved into the Registered Users caption area to keep controls together -->
 
-<div class="grid">
-    <div class="col-12">
-        <div class="card">
+<section class="sv-surface sv-list-panel sv-user-list">
+    <header class="sv-list-header">
+        <div>
             <h4>Registered Users</h4>
-            <p-table #dt1 [value]="dataList" dataKey="id" [rows]="5" [loading]="loading" [rowHover]="true"
-                styleClass="p-datatable-gridlines" [paginator]="true" [globalFilterFields]="['name','surname']"
-                responsiveLayout="scroll">
-                <ng-template pTemplate="caption">
-                    <div class="flex justify-content-between flex-column sm:flex-row">
-                        <div class="flex align-items-center mb-2">
-                            <button pButton label="Clear" class="p-button-outlined" icon="pi pi-filter-slash"
-                                (click)="clear(dt1)"></button>
-
-                            <p-multiSelect [options]="roleOptions" [(ngModel)]="selectedFilterRoles" dataKey="code" ariaLabel="Filter by roles" data-testid="role-filter"
-                                placeholder="Filter by role(s)" optionLabel="name" display="chip"
-                                [maxSelectedLabels]="5" styleClass="ml-2" (onChange)="filterByRoles()">
-                            </p-multiSelect>
-
-                            <button style="margin-left: .5rem;" pButton pRipple label="Clear Filter"
-                                icon="pi pi-times" (click)="clearRoleFilter()" class="p-button-outlined"></button>
-                        </div>
-
-                        <div class="mb-2">
-                            <span class="p-input-icon-left">
-                                <i class="pi pi-search"></i>
-                                <input pInputText type="text" #filter
-                                    (input)="dt1.filterGlobal($event.target.value, 'contains')" placeholder="Search Keyword"
-                                    class="w-full" />
-                            </span>
-                        </div>
-                    </div>
-                </ng-template>
-                <ng-template pTemplate="header">
-                    <tr>
-                        <th>
-                            <div class="flex justify-content-between align-items-center">
-                                Title
-                            </div>
-                        </th>
-                        <th pSortableColumn="name">Name <p-sortIcon field="name">
-                            </p-sortIcon>
-                            <p-columnFilter type="text" field="name" display="menu"
-                                placeholder="Search by name"></p-columnFilter>
-                        </th>
-
-                        <th pSortableColumn="surname">Surname <p-sortIcon field="surname">
-                            </p-sortIcon>
-                            <p-columnFilter type="text" field="surname" display="menu"
-                                placeholder="Search by surname"></p-columnFilter>
-                        </th>
-                        <th>
-                            <div class="flex justify-content-between align-items-center">
-                                ID Number
-                            </div>
-                        </th>
-                        <th>
-                            <div class="flex justify-content-between align-items-center">
-                                Email
-                            </div>
-                        </th>
-                        <th>
-                            <div class="flex justify-content-between align-items-center">
-                                Cell Number
-                            </div>
-                        </th>
-                        <th>
-                            <div class="flex justify-content-between align-items-center">
-                                Gender
-                            </div>
-                        </th>
-
-                        <th style="width: 15rem">
-                            <div class="flex justify-content-between align-items-center">
-
-                            </div>
-                        </th>
-                    </tr>
-                </ng-template>
-                <ng-template pTemplate="body" let-data>
-                    <tr>
-                        <td style="min-width: 12rem;">
-                            {{data.title}}
-                        </td>
-                        <td style="min-width: 12rem;">
-                            {{data.name || 'N/A'}}
-                        </td>
-                        <td style="min-width: 12rem;">
-                            {{data.surname || 'N/A'}}
-                        </td>
-                        <td style="min-width: 12rem;">
-                            {{data.rsaId || 'N/A'}}
-                        </td>
-                        <td style="min-width: 12rem;">
-                            {{data.email || 'N/A'}}
-                        </td>
-                        <td style="min-width: 12rem;">
-                            {{data.cellNumber || 'N/A'}}
-                        </td>
-                        <td style="min-width: 12rem;">
-                            {{data.gender}}
-                        </td>
-
-                        <td class="text-center" style="min-width: 8rem;">
-                            <button pTooltip="View user details" type="button" pButton pRipple icon="pi pi-eye" aria-label="View user details"
-                                (click)="showUserDetailsDialog(data)" style="margin-inline-end: 0.30rem;"
-                                class="p-button-info mr-2 mb-2"></button>
-                            <p-toast></p-toast>
-                            <button type="button" pButton pRipple icon="pi pi-database" aria-label="Edit user" (click)="updateData(data)"
-                                style="margin-inline-end: 0.30rem;" class="p-button-success mr-2 mb-2"></button>
-                            <p-confirmpopup key="confirm2"></p-confirmpopup>
-
-                            <button type="button" pButton pRipple icon="pi pi-trash" aria-label="Delete user" (click)="deleteData($event, data)"
-                                style="margin-inline-start: 0.30rem;" class="p-button-danger mr-2 mb-2"></button>
-                        </td>
-                    </tr>
-                </ng-template>
-                <ng-template pTemplate="emptymessage">
-                    <tr>
-                        <td colspan="7">No data found.</td>
-                    </tr>
-                </ng-template>
-                <ng-template pTemplate="loadingbody">
-                    <tr>
-                        <td colspan="7">Loading data. Please wait.</td>
-                    </tr>
-                </ng-template>
-            </p-table>
+            <p>Search and manage user records.</p>
         </div>
-    </div>
-</div>
+
+    </header>
+    <p-table class="sv-responsive-table" #dt1 [value]="dataList" dataKey="id" [rows]="5"
+        [rowsPerPageOptions]="[5, 10, 25]" [loading]="loading" [rowHover]="true"
+        [paginator]="true" [showCurrentPageReport]="true" currentPageReportTemplate="{first}–{last} of {totalRecords}"
+        [globalFilterFields]="['name','surname']">
+        <ng-template pTemplate="caption">
+            <div class="sv-table-toolbar">
+                <label class="sv-search">
+                    <i class="pi pi-search" aria-hidden="true"></i>
+                    <input pInputText type="text" #filter aria-label="Search users"
+                        (input)="dt1.filterGlobal($event.target.value, 'contains')" placeholder="Search Keyword" />
+                </label>
+                <div class="sv-table-tools">
+                    <p-multiselect [options]="roleOptions" [(ngModel)]="selectedFilterRoles" dataKey="code" ariaLabel="Filter by roles" data-testid="role-filter"
+                        placeholder="Filter by role(s)" optionLabel="name" display="chip" [maxSelectedLabels]="5"
+                        class="sv-role-filter" (onChange)="filterByRoles()"></p-multiselect>
+                    <button pButton label="Clear Filter" icon="pi pi-times" (click)="clearRoleFilter()" class="p-button-outlined sv-secondary-button"></button>
+                    <button pButton label="Clear" class="p-button-outlined sv-secondary-button"
+                        icon="pi pi-filter-slash" (click)="clear(dt1)"></button>
+                </div>
+            </div>
+        </ng-template>
+        <ng-template pTemplate="header">
+            <tr role="row">
+                <th scope="col">Title</th>
+                    <th scope="col" class="sv-sortable-header" pSortableColumn="name">
+                        <span>Name</span><p-sortIcon field="name"></p-sortIcon>
+                        <p-columnFilter type="text" field="name" display="menu" placeholder="Search by name"></p-columnFilter>
+                    </th>
+                    <th scope="col" class="sv-sortable-header" pSortableColumn="surname">
+                        <span>Surname</span><p-sortIcon field="surname"></p-sortIcon>
+                        <p-columnFilter type="text" field="surname" display="menu" placeholder="Search by surname"></p-columnFilter>
+                    </th>
+                    <th scope="col">ID Number</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Cell Number</th>
+                    <th scope="col">Gender</th>
+                <th scope="col" class="sv-actions-heading">Actions</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-data>
+            <tr role="row" class="sv-record-row">
+                <td role="cell" data-label="Title">
+                        <div class="sv-cell-value">{{data.title || 'N/A'}}</div>
+                    </td>
+                    <td role="cell" data-label="Name" class="sv-primary-cell">
+                        <div class="sv-cell-value">{{data.name || 'N/A'}}</div>
+                    </td>
+                    <td role="cell" data-label="Surname">
+                        <div class="sv-cell-value">{{data.surname || 'N/A'}}</div>
+                    </td>
+                    <td role="cell" data-label="ID Number">
+                        <div class="sv-cell-value">{{data.rsaId || 'N/A'}}</div>
+                    </td>
+                    <td role="cell" data-label="Email">
+                        <div class="sv-cell-value">{{data.email || 'N/A'}}</div>
+                    </td>
+                    <td role="cell" data-label="Cell Number">
+                        <div class="sv-cell-value">{{data.cellNumber || 'N/A'}}</div>
+                    </td>
+                    <td role="cell" data-label="Gender">
+                        <div class="sv-cell-value">{{data.gender || 'N/A'}}</div>
+                    </td>
+                <td role="cell" class="sv-actions-cell" data-label="Actions">
+                    <div class="sv-row-actions">
+                        <button type="button" pButton pRipple icon="pi pi-eye" aria-label="View user details" title="View user details"
+                            (click)="showUserDetailsDialog(data)" class="p-button-outlined sv-icon-button"></button>
+                        <button type="button" pButton pRipple icon="pi pi-pencil" aria-label="Edit user" title="Edit user"
+                            (click)="updateData(data)" class="p-button-outlined sv-icon-button"></button>
+                        <button type="button" pButton pRipple icon="pi pi-trash" aria-label="Delete user" title="Delete user"
+                            (click)="deleteData($event, data)" class="p-button-outlined p-button-danger sv-icon-button sv-danger-action"></button>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr class="sv-table-message-row">
+                <td colspan="8">
+                    <div class="sv-table-message" role="status">
+                        <i class="pi pi-inbox" aria-hidden="true"></i>
+                        <strong>No data found.</strong>
+                        <span>Try changing your search or clearing the filters.</span>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="loadingbody">
+            <tr class="sv-table-message-row">
+                <td colspan="8">
+                    <div class="sv-table-message" role="status">
+                        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+                        <strong>Loading data. Please wait.</strong>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</section>

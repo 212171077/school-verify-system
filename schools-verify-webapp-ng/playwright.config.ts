@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 const ci = Boolean(process.env.CI);
@@ -12,14 +13,14 @@ export default defineConfig({
   retries: ci ? 1 : 0,
   timeout: 30000 + slowMo * 150,
   expect: { timeout: 10000 + slowMo * 5 },
-  reporter: [['list'], ['html', { outputFolder: '../test-results/reports/html', open: 'never' }], ['json', { outputFile: '../test-results/reports/results.json' }]],
+  reporter: [['list'], ['html', { outputFolder: '../test-results/reports/html', open: 'never' }], ['json', { outputFile: '../test-results/reports/results.json' }], [require.resolve('./e2e/fixtures/screenshot-gallery'), { outputDir: resolve(__dirname, '../test-results/reports/screenshots') }]],
   outputDir: '../test-results/artifacts',
   use: {
     baseURL: 'http://127.0.0.1:' + port,
     headless,
     serviceWorkers: 'block',
     launchOptions: { slowMo, ...(process.env.E2E_CHROMIUM_EXECUTABLE ? { executablePath: process.env.E2E_CHROMIUM_EXECUTABLE } : {}) },
-    screenshot: 'only-on-failure',
+    screenshot: 'on',
     trace: 'retain-on-failure',
     video: process.env.E2E_CHROMIUM_EXECUTABLE ? 'off' : 'retain-on-failure',
   },

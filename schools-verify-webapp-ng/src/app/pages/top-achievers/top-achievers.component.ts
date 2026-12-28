@@ -1,18 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ButtonModule } from 'primeng/button';
-import { CardModule } from 'primeng/card';
-import { ToastModule } from 'primeng/toast';
-import { MessageService } from 'primeng/api';
-import { TopAchiever, MinisterialAward, NotedAchiever, TopAchieversData } from 'src/app/model/top-achiever';
+import { PublicHeaderComponent } from 'src/app/components/public-navigation/public-header.component';
+import { PublicFooterComponent } from 'src/app/components/public-navigation/public-footer.component';
+import { TopAchieversData } from 'src/app/model/top-achiever';
 
 @Component({
   selector: 'app-top-achievers',
   standalone: true,
-  imports: [CommonModule, ButtonModule, CardModule, ToastModule],
+  imports: [CommonModule, PublicHeaderComponent, PublicFooterComponent],
   templateUrl: './top-achievers.component.html',
-  styleUrls: ['./top-achievers.component.scss'],
-  providers: [MessageService]
+  styleUrls: ['./top-achievers.component.scss']
 })
 export class TopAchieversComponent implements OnInit {
 
@@ -22,8 +19,6 @@ export class TopAchieversComponent implements OnInit {
     notedAchievers: [],
     academicYear: '2025'
   };
-
-  constructor(private messageService: MessageService) {}
 
   ngOnInit(): void {
     this.loadTopAchieversData();
@@ -92,37 +87,9 @@ export class TopAchieversComponent implements OnInit {
     };
   }
 
-  getPlacementMedal(rank: number): string {
-    switch (rank) {
-      case 1:
-        return '🥇';
-      case 2:
-        return '🥈';
-      case 3:
-        return '🥉';
-      default:
-        return '';
-    }
-  }
-
-  getPlacementColor(rank: number): string {
-    switch (rank) {
-      case 1:
-        return '#FFD700'; // Gold
-      case 2:
-        return '#C0C0C0'; // Silver
-      case 3:
-        return '#CD7F32'; // Bronze
-      default:
-        return '#007bff';
-    }
-  }
-
-  getDefaultAvatar(): string {
-    return 'assets/layout/images/default-avatar.png';
-  }
-
-  onImageError(event: any): void {
-    event.target.src = this.getDefaultAvatar();
+  // The original portrait files are not present in the repository. Use the learner's
+  // initials rather than displaying a broken image or an unrelated stock portrait.
+  getInitials(name: string): string {
+    return name.split(/\s+/).slice(0, 2).map(word => word[0]?.toUpperCase()).join('');
   }
 }

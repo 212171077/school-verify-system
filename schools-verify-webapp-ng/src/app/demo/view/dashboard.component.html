@@ -1,78 +1,123 @@
-<div class="grid layout-dashboard">
-    <!-- Error Message Display -->
-    <div class="col-12" *ngIf="errorMessage">
-        <p-toast></p-toast>
-        <div class="card" style="background-color: #fadbd8; border: 1px solid #f5b7b1; padding: 1rem; border-radius: 4px;">
-            <p style="color: #a93226;">{{ errorMessage }}</p>
+<section class="sv-dashboard" aria-labelledby="dashboard-title">
+    <header class="dashboard-heading">
+        <div>
+            <p class="eyebrow">School management</p>
+            <h1 id="dashboard-title">Dashboard</h1>
+            <p class="dashboard-subtitle">An overview of schools, learners and the cases that need attention.</p>
+        </div>
+        <button pButton type="button" class="refresh-button" [outlined]="true" icon="pi pi-refresh"
+                label="Refresh" [disabled]="isLoading" (click)="loadDashboardStatistics()"></button>
+    </header>
+
+    <section *ngIf="errorMessage && !isLoading" class="dashboard-error" role="alert">
+        <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+        <div>
+            <h2>Dashboard unavailable</h2>
+            <p>{{ errorMessage }}</p>
+        </div>
+        <button pButton type="button" label="Try again" [outlined]="true" (click)="loadDashboardStatistics()"></button>
+    </section>
+
+    <div *ngIf="isLoading" class="dashboard-loading" role="status" aria-label="Loading dashboard">
+        <div class="metrics-grid">
+            <article *ngFor="let slot of [1, 2, 3, 4]" class="metric-card"><p-skeleton height="6rem"></p-skeleton></article>
+        </div>
+        <div class="breakdowns-grid">
+            <article *ngFor="let slot of [1, 2, 3]" class="breakdown-card"><p-skeleton height="15rem"></p-skeleton></article>
         </div>
     </div>
 
-    <!-- Loading State -->
-    <div class="col-12" *ngIf="isLoading">
-        <div class="card">
-            <p-skeleton height="4rem" class="mb-2"></p-skeleton>
-            <p-skeleton height="3rem"></p-skeleton>
-        </div>
-    </div>
-
-    <!-- Statistics Cards -->
-    <div class="col-12 md:col-6 lg:col-3" *ngIf="!isLoading">
-        <div class="overview-box card">
-            <div class="overview-box-value" style="color: #1b4f72;">{{ dashboardStats.totalSchools || 0 }}</div>
-            <div class="overview-box-title" style="color: #1b4f72;">NUMBER OF SCHOOLS</div>
-            <img src="assets/layout/images/dashboard/graph-tasks.svg" alt="">
-        </div>
-    </div>
-    <div class="col-12 md:col-6 lg:col-3" *ngIf="!isLoading">
-        <div class="overview-box card">
-            <div class="overview-box-value" style="color: #196f3d;">{{ dashboardStats.totalLearners || 0 }}</div>
-            <div class="overview-box-title" style="color: #196f3d;">NUMBER OF LEARNERS</div>
-            <img src="assets/layout/images/dashboard/graph-purchases.svg" alt="">
-        </div>
-    </div>
-    <div class="col-12 md:col-6 lg:col-3" *ngIf="!isLoading">
-        <div class="overview-box card">
-            <div class="overview-box-value" style="color: #4a235a;">{{ dashboardStats.totalEducators || 0 }}</div>
-            <div class="overview-box-title" style="color: #4a235a;">NUMBER OF EDUCATORS</div>
-            <img src="assets/layout/images/dashboard/graph-issues.svg" alt="">
-        </div>
-    </div>
-    <div class="col-12 md:col-6 lg:col-3" *ngIf="!isLoading">
-        <div class="overview-box card">
-            <div class="overview-box-value" style="color: #6e2c00;">{{ dashboardStats.totalOpenSchools || 0 }}</div>
-            <div class="overview-box-title" style="color: #6e2c00;">NUMBER OF OPEN SCHOOLS</div>
-            <img src="assets/layout/images/dashboard/graph-messages.svg" alt="">
-        </div>
-    </div>
-
-    <!-- Chart Cards -->
-    <div class="col-12 xl:col-4" *ngIf="!isLoading">
-        <div class="card">
-            <h5 class="card" style="text-align: center;">Reported Incidents</h5>
-            <div class="flex justify-center">
-                <p-chart type="doughnut" [data]="incidentsChartData" [options]="options" class="w-full md:w-[30rem]" />
+    <ng-container *ngIf="!isLoading && !errorMessage">
+        <section aria-labelledby="population-title">
+            <h2 id="population-title" class="section-heading">School overview</h2>
+            <div class="metrics-grid">
+                <article class="metric-card">
+                    <div class="metric-icon school-icon"><i class="pi pi-building" aria-hidden="true"></i></div>
+                    <div class="overview-box-title">NUMBER OF SCHOOLS</div>
+                    <div class="overview-box-value">{{ dashboardStats.totalSchools | number:'1.0-0' }}</div>
+                </article>
+                <article class="metric-card">
+                    <div class="metric-icon learner-icon"><i class="pi pi-users" aria-hidden="true"></i></div>
+                    <div class="overview-box-title">NUMBER OF LEARNERS</div>
+                    <div class="overview-box-value">{{ dashboardStats.totalLearners | number:'1.0-0' }}</div>
+                </article>
+                <article class="metric-card">
+                    <div class="metric-icon educator-icon"><i class="pi pi-id-card" aria-hidden="true"></i></div>
+                    <div class="overview-box-title">NUMBER OF EDUCATORS</div>
+                    <div class="overview-box-value">{{ dashboardStats.totalEducators | number:'1.0-0' }}</div>
+                </article>
+                <article class="metric-card">
+                    <div class="metric-icon open-icon"><i class="pi pi-check-circle" aria-hidden="true"></i></div>
+                    <div class="overview-box-title">NUMBER OF OPEN SCHOOLS</div>
+                    <div class="overview-box-value">{{ dashboardStats.totalOpenSchools | number:'1.0-0' }}</div>
+                </article>
             </div>
-            <h6 style="color: #566573;text-align: center;">Total number of incidents: {{ dashboardStats.totalReportedIncidents || 0 }}</h6>
-        </div>
-    </div>
-    <div class="col-12 xl:col-4" *ngIf="!isLoading">
-        <div class="card">
-            <h5 class="card" style="text-align: center;">Reported Schools</h5>
-            <div class="flex justify-center">
-                <p-chart type="doughnut" [data]="schoolsChartData" [options]="options" class="w-full md:w-[30rem]" />
-            </div>
-            <h6 style="color: #566573;text-align: center;">Total number of schools: {{ dashboardStats.totalReportedSchools || 0 }}</h6>
-        </div>
-    </div>
+        </section>
 
-    <div class="col-12 xl:col-4" *ngIf="!isLoading">
-        <div class="card">
-            <h5 class="card" style="text-align: center;">Tasks</h5>
-            <div class="flex justify-center">
-                <p-chart type="pie" [data]="tasksChartData" [options]="options" class="w-full md:w-[30rem]" />
+        <section class="cases-section" aria-labelledby="cases-title">
+            <div class="section-intro">
+                <div>
+                    <h2 id="cases-title" class="section-heading">Reports and tasks</h2>
+                    <p class="section-caption">System-wide totals and current status breakdowns.</p>
+                </div>
             </div>
-            <h6 style="color: #566573;text-align: center;">Total number of tasks: {{ dashboardStats.totalOpenTasks || 0 }}</h6>
-        </div>
-    </div>
+            <div class="breakdowns-grid">
+                <article class="breakdown-card" aria-labelledby="tasks-title">
+                    <header class="breakdown-heading">
+                        <div class="breakdown-icon task-icon"><i class="pi pi-check-square" aria-hidden="true"></i></div>
+                        <h3 id="tasks-title">Tasks</h3>
+                    </header>
+                    <p class="breakdown-total open-task-total">{{ dashboardStats.totalOpenTasks | number:'1.0-0' }}
+                        <span>open</span></p>
+                    <ng-container *ngTemplateOutlet="breakdown; context: { $implicit: taskBreakdown }"></ng-container>
+                    <button pButton type="button" class="breakdown-action" [outlined]="true"
+                            label="View assigned tasks" icon="pi pi-arrow-right" iconPos="right"
+                            (click)="appMain.openTasks()"></button>
+                </article>
 
-</div>
+                <article class="breakdown-card" aria-labelledby="reports-title">
+                    <header class="breakdown-heading">
+                        <div class="breakdown-icon report-icon"><i class="pi pi-flag" aria-hidden="true"></i></div>
+                        <h3 id="reports-title">Reported schools</h3>
+                    </header>
+                    <p class="breakdown-total">{{ dashboardStats.totalReportedSchools | number:'1.0-0' }}
+                        <span>total reports</span></p>
+                    <ng-container *ngTemplateOutlet="breakdown; context: { $implicit: schoolBreakdown }"></ng-container>
+                    <a *ngIf="schoolRoute" pButton [routerLink]="schoolRoute" class="breakdown-action" [outlined]="true"
+                       label="View school reports" icon="pi pi-arrow-right" iconPos="right"></a>
+                </article>
+
+                <article class="breakdown-card" aria-labelledby="incidents-title">
+                    <header class="breakdown-heading">
+                        <div class="breakdown-icon incident-icon"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i></div>
+                        <h3 id="incidents-title">Reported incidents</h3>
+                    </header>
+                    <p class="breakdown-total">{{ dashboardStats.totalReportedIncidents | number:'1.0-0' }}
+                        <span>total incidents</span></p>
+                    <ng-container *ngTemplateOutlet="breakdown; context: { $implicit: incidentBreakdown }"></ng-container>
+                    <a *ngIf="incidentRoute" pButton [routerLink]="incidentRoute" class="breakdown-action" [outlined]="true"
+                       label="View incidents" icon="pi pi-arrow-right" iconPos="right"></a>
+                </article>
+            </div>
+        </section>
+    </ng-container>
+</section>
+<ng-template #breakdown let-data>
+    <div class="breakdown-visual">
+        <ng-container *ngIf="data.hasData; else unavailable">
+            <div class="status-bar" [class.empty-status-bar]="!data.total" aria-hidden="true">
+                <span *ngFor="let segment of data.segments" [style.width.%]="segment.percent" [style.background]="segment.color"></span>
+            </div>
+            <ul class="status-list" aria-label="Status breakdown">
+                <li *ngFor="let segment of data.segments">
+                    <span class="status-name"><span class="status-dot" [style.background]="segment.color" aria-hidden="true"></span>{{ segment.label }}</span>
+                    <strong>{{ segment.value | number:'1.0-0' }}</strong>
+                </li>
+            </ul>
+            <p *ngIf="!data.total" class="status-note">No records in this category.</p>
+        </ng-container>
+        <ng-template #unavailable>
+            <div class="no-breakdown"><i class="pi pi-chart-bar" aria-hidden="true"></i><span>Status breakdown unavailable</span></div>
+        </ng-template>
+    </div>
+</ng-template>

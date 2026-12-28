@@ -1,51 +1,59 @@
 import { Component, OnInit } from '@angular/core';
-import { trigger, state, style, transition, animate } from '@angular/animations';
-import { AppComponent } from './app.component';
 import { AppMainComponent } from './app.main.component';
 
 @Component({
     standalone: false,
     selector: 'app-menu',
-    templateUrl: './app.menu.component.html',
-    animations: [
-        trigger('inline', [
-            state('hidden', style({
-                height: '0px',
-                overflow: 'hidden'
-            })),
-            state('visible', style({
-                height: '*',
-            })),
-            state('hiddenAnimated', style({
-                height: '0px',
-                overflow: 'hidden'
-            })),
-            state('visibleAnimated', style({
-                height: '*',
-            })),
-            transition('visibleAnimated => hiddenAnimated', animate('400ms cubic-bezier(0.86, 0, 0.07, 1)')),
-            transition('hiddenAnimated => visibleAnimated', animate('400ms cubic-bezier(0.86, 0, 0.07, 1)'))
-        ])
-    ]
+    templateUrl: './app.menu.component.html'
 })
 export class AppMenuComponent implements OnInit {
+    model: any[] = [];
 
-    model: any[];
+    constructor(public appMain: AppMainComponent) {}
 
-    constructor(public app: AppComponent, public appMain: AppMainComponent) { }
-
-    ngOnInit() {
+    ngOnInit(): void {
         const menuOptions = sessionStorage.getItem('userMenus');
-        this.model = menuOptions ? JSON.parse(menuOptions) : [];
+        if (!menuOptions) return;
+        try {
+            const parsed = JSON.parse(menuOptions);
+            this.model = Array.isArray(parsed) ? this.groupForWorkspace(parsed) : [];
+        } catch {
+            this.model = [];
+        }
     }
 
-    onMenuClick(event) {
-        this.appMain.onMenuClick(event);
+    private groupForWorkspace(groups: any[]): any[] {
+        const workspace: any[] = [];
+        const schools: any[] = [];
+        const reports: any[] = [];
+        const administration: any[] = [];
+        const other: any[] = [];
+        for (const group of groups) {
+            if (!Array.isArray(group.items)) { other.push(group); continue; }
+            const remaining: any[] = [];
+            for (const item of group.items) {
+                const route = Array.isArray(item.routerLink) ? item.routerLink.join('/') : '';
+                if (route === '/dashboard' || route.endsWith('/my-profile')) {
+                    workspace.push(item);
+                } else if (route.endsWith('/add-school') || route.endsWith('/all-schools')) {
+                    schools.push(item);
+                } else if (['/my-reported-schools', '/all-reported-schools', '/my-incidents', '/all-reported-incidents'].some(suffix => route.endsWith(suffix))) {
+                    reports.push(item);
+                } else if (route.endsWith('/user-management') || item.label?.toLowerCase() === 'lookups') {
+                    administration.push(item);
+                } else {
+                    remaining.push(item);
+                }
+            }
+            if (remaining.length) other.push({ ...group, items: remaining });
+        }
+        // Only regroup links actually supplied by the authenticated server; never introduce new routes.
+        return [
+            { label: 'Overview', items: workspace },
+            { label: 'Schools', items: schools },
+            { label: 'Reports & investigations', items: reports },
+            { label: 'Administration', items: administration },
+            ...other
+        ].filter(group => !Array.isArray(group.items) || group.items.length > 0);
     }
-
-
-
-
-
-
 }
