@@ -97,7 +97,7 @@ Run a focused set of the new live regressions:
 
 ## Responsive web design review
 
-The mock suite now collects **128 browser executions** (64 scenarios × two Chromium projects), and the live suite collects **148 executions** (74 scenarios × two projects). The browser suite includes desktop and Pixel 7 layout regressions for the shared navigation, dashboard, school list, registration form, public verification, login, user management and My Profile. Tests check viewport fit and mobile action placement as well as the existing functional assertions. Existing live scenarios remain the required database and authorization regression gate.
+The mock suite now collects **130 browser executions** (65 scenarios × two Chromium projects), and the live suite collects **150 executions** (75 scenarios × two projects). The browser suite includes desktop and Pixel 7 layout regressions for the shared navigation, dashboard, school list, registration form, public verification, login, user management and My Profile. Tests check viewport fit and mobile action placement as well as the existing functional assertions. Existing live scenarios remain the required database and authorization regression gate.
 
 The full mock and live runs now create screenshot galleries automatically. To run only the design checks and optionally export additional standalone PNGs of the production build with synthetic data:
 
@@ -119,3 +119,14 @@ Run the school and similar administrative actions, landing page and favicon chec
 ```
 
 The live tests cover cancellation, duplicate NATEMIS and invalid changes, role permissions, real persistence, separate accreditation and operating statuses, creation/reopening of supervisor tasks, stale/self-approval denial, approval and rejection, public directory filtering, legacy existing-ID registration updates, and confirmed deletion. Both test suites restrict browser traffic to loopback; Angular CLI analytics is disabled.
+
+## Legacy public school directory
+
+Original Gauteng imported directory records with a NULL approval status must remain visible if they have an actual linked Gauteng import, no registration creator and no open review task. Pending/rejected records and unverified NULL-status records remain excluded. Editing a legacy imported record moves it into the same supervisor-review flow; no schema or production data mutation is needed.
+
+```bash
+./run-e2e-tests.sh --headless 11-public-directory.spec.ts
+./run-e2e-live-tests.sh --headless 45-imported-school-review.spec.ts 46-legacy-public-directory.spec.ts
+```
+
+The tests check default list loading, empty-directory retry, keyword and field-filter controls on desktop/mobile, legacy visibility, and continued exclusion of explicit or outstanding reviews.

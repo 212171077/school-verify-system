@@ -24,6 +24,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import com.sibiya.c.model.lookups.*;
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -513,6 +514,10 @@ public class InstitutionService {
     public boolean hasDuplicateNatEmis(RegisterInstitutionRequest request) {
         return repository.findByNatEmisIgnoreCaseAndDeleted(request.getNatEmis().trim(), false).stream()
                 .anyMatch(school -> !school.getId().equals(request.getId()));
+    }
+
+    public Set<Long> findLegacyVerifiedIds() {
+        return repository.findLegacyVerifiedIds(Institution.class.getName());
     }
 
     public Institution findByUuid(String uuid) {

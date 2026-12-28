@@ -86,7 +86,8 @@
           <button *ngIf="searchValue" class="icon-button" type="button" aria-label="Clear search" (click)="clear(dt1)"><i class="pi pi-times" aria-hidden="true"></i></button>
         </div>
         <div class="directory-meta">
-          <p *ngIf="!loading && !loadError">{{ institutions.length | number }} school {{ institutions.length === 1 ? 'record' : 'records' }} available</p>
+          <p *ngIf="!loading && !loadError && institutions.length > 0">{{ institutions.length | number }} school {{ institutions.length === 1 ? 'record' : 'records' }} available</p>
+          <p *ngIf="!loading && !loadError && institutions.length === 0" class="load-error" role="status">The school directory currently has no records. <button class="text-button" type="button" (click)="loadInstitutions()">Retry</button></p>
           <p *ngIf="loading">Loading school records…</p>
           <p *ngIf="loadError" class="load-error" role="alert">Could not load the school directory. <button class="text-button" type="button" (click)="loadInstitutions()">Retry</button></p>
           <p class="status-note"><i class="pi pi-info-circle" aria-hidden="true"></i> Operating status refers to whether a school is open or closed.</p>
@@ -128,7 +129,7 @@
             </tr>
           </ng-template>
           <ng-template pTemplate="emptymessage">
-            <tr class="directory-message"><td colspan="7"><i class="pi pi-search" aria-hidden="true"></i> {{ loadError ? 'Unable to load school records.' : 'No schools found.' }}</td></tr>
+            <tr class="directory-message"><td colspan="7"><i class="pi pi-search" aria-hidden="true"></i> {{ loadError ? 'Unable to load school records.' : institutions.length === 0 ? 'School records are currently unavailable. Try again later.' : 'No schools found.' }}</td></tr>
           </ng-template>
           <ng-template pTemplate="loadingbody"><tr class="directory-message"><td colspan="7">Loading schools data. Please wait.</td></tr></ng-template>
         </p-table>

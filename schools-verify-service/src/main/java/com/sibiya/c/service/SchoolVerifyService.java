@@ -91,14 +91,19 @@ public class SchoolVerifyService {
     if (institution == null) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "School not found");
     }
-    if (!isAccredited(institution) && !accountAccess.isAdmin()
+    Set<Long> legacyVerified = legacyVerifiedIds(Collections.singletonList(institution));
+    if (!isAccredited(institution, legacyVerified) && !accountAccess.isAdmin()
         && (institution.getSupervisor() == null
             || !accountAccess.isSelf(institution.getSupervisor().getId()))
         && (institution.getCreatorUser() == null
             || !accountAccess.isSelf(institution.getCreatorUser().getId()))) {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN, "School is assigned to another user");
     }
-    return buildInstitutionDetails(institution);
+    InstitutionDetails details = buildInstitutionDetails(institution);
+    if (institution.getApprovalStatus() == null && legacyVerified.contains(institution.getId())) {
+      details.setApprovalStatus("LEGACY_VERIFIED");
+    }
+    return details;
   }
 
   public ResponseEntity<com.sibiya.c.payload.common.MessageResponse> sendContactUsMessage(
@@ -115,16 +120,25 @@ public class SchoolVerifyService {
             .build());
   }
 
-  private boolean isAccredited(Institution institution) {
+  private Set<Long> legacyVerifiedIds(List<Institution> institutions) {
+    // Avoid querying the legacy source for installations with complete statuses.
+    return institutions.stream().anyMatch(i -> i.getApprovalStatus() == null)
+        ? institutionService.findLegacyVerifiedIds() : Collections.emptySet();
+  }
+
+  private boolean isAccredited(Institution institution, Set<Long> legacyVerified) {
     ApprovalStatusEnum status = institution.getApprovalStatus();
     return status == ApprovalStatusEnum.APPROVED || status == ApprovalStatusEnum.PROVISIONAL_APPROVED
-        || status == ApprovalStatusEnum.ACTIVE || status == ApprovalStatusEnum.IN_ACTIVE;
+        || status == ApprovalStatusEnum.ACTIVE || status == ApprovalStatusEnum.IN_ACTIVE
+        || (status == null && legacyVerified.contains(institution.getId()));
   }
 
   public ResponseEntity<Object> findAccreditedInstitutions() {
-    List<Institution> accredited = institutionService.findAllInstitutions().stream()
-        .filter(this::isAccredited).collect(Collectors.toList());
-    return ResponseEntity.ok(buildInstitutionList(accredited));
+    List<Institution> all = institutionService.findAllInstitutions();
+    Set<Long> legacyVerified = legacyVerifiedIds(all);
+    List<Institution> accredited = all.stream()
+        .filter(institution -> isAccredited(institution, legacyVerified)).collect(Collectors.toList());
+    return ResponseEntity.ok(buildInstitutionList(accredited, legacyVerified));
   }
 
   public ResponseEntity<Object> findAllInstitutions() {
@@ -151,12 +165,18 @@ public class SchoolVerifyService {
   }
 
   private List<InstitutionDetails> buildInstitutionList(List<Institution> allInstitution) {
+    return buildInstitutionList(allInstitution, legacyVerifiedIds(allInstitution));
+  }
+
+  private List<InstitutionDetails> buildInstitutionList(List<Institution> allInstitution, Set<Long> legacyVerified) {
     List<InstitutionDetails> institutionList = new ArrayList<>();
     allInstitution.forEach(
         institution -> {
           try {
             InstitutionDetails inst = buildInstitutionDetails(institution);
-
+            if (institution.getApprovalStatus() == null && legacyVerified.contains(institution.getId())) {
+              inst.setApprovalStatus("LEGACY_VERIFIED");
+            }
             institutionList.add(inst);
           } catch (Exception e) {
             log.error("Failed to build Institution, ID: {}", institution.getId(), e);

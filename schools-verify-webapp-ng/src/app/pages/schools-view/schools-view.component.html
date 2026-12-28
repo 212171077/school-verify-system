@@ -90,7 +90,7 @@
                     </td>
                 <td role="cell" data-label="Accreditation">
                     <div class="sv-cell-value"><span class="sv-status"
-                        [ngClass]="{'sv-status-positive': ['APPROVED','PROVISIONAL_APPROVED','ACTIVE','IN_ACTIVE'].includes(data.approvalStatus),
+                        [ngClass]="{'sv-status-positive': ['APPROVED','PROVISIONAL_APPROVED','ACTIVE','IN_ACTIVE','LEGACY_VERIFIED'].includes(data.approvalStatus),
                         'sv-status-negative': data.approvalStatus === 'REJECTED'}">{{accreditationLabel(data)}}</span></div>
                 </td>
                 <td role="cell" class="sv-actions-cell" data-label="Actions">
