@@ -560,3 +560,14 @@ body .p-disabled { opacity: .58; }
     .sv-shell *, .sv-shell *::before, .sv-shell *::after { scroll-behavior: auto; }
     .sv-main, .sv-sidebar, .sv-nav-chevron { transition: none; }
 }
+
+/* Popup menu is appended to the body to avoid clipping inside the data table. */
+body .sv-report-action-menu {
+    min-width: min(260px, calc(100vw - 24px));
+    border: 1px solid var(--sv-border);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(23,51,73,.12);
+    padding: 5px;
+    .p-menu-item-link { min-height: 42px; border-radius: 6px; font-size: .88rem; }
+    .p-menu-item-icon { color: var(--sv-primary); }
+}

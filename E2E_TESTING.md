@@ -97,7 +97,7 @@ Run a focused set of the new live regressions:
 
 ## Responsive web design review
 
-The mock suite now collects **134 browser executions** (67 scenarios × two Chromium projects), and the live suite collects **150 executions** (75 scenarios × two projects). The browser suite includes desktop and Pixel 7 layout regressions for the shared navigation, dashboard, school list, registration form, public verification, login, user management and My Profile. Tests check viewport fit and mobile action placement as well as the existing functional assertions. Existing live scenarios remain the required database and authorization regression gate.
+The mock suite now collects **136 browser executions** (68 scenarios × two Chromium projects), and the live suite collects **150 executions** (75 scenarios × two projects). The browser suite includes desktop and Pixel 7 layout regressions for the shared navigation, dashboard, school list, registration form, public verification, login, user management and My Profile. Tests check viewport fit and mobile action placement as well as the existing functional assertions. Existing live scenarios remain the required database and authorization regression gate.
 
 The full mock and live runs now create screenshot galleries automatically. To run only the design checks and optionally export additional standalone PNGs of the production build with synthetic data:
 
@@ -132,3 +132,7 @@ Original Gauteng imported directory records with a NULL approval status must rem
 The tests check default list loading, empty-directory retry, keyword and field-filter controls on desktop/mobile, legacy visibility, and continued exclusion of explicit or outstanding reviews.
 
 The public directory shows vertically stacked school cards, six per page, on desktop and mobile. The count, remaining schools and Previous/Next controls are based on the complete filtered result set. The card regression uses 2,060 synthetic schools, tests keyword and field filtering across the full dataset, pagination reset, partial last page, no-match feedback and More Info. Screenshots of the six-card section and expanded filters are included in the gallery.
+
+## Investigation list alignment
+
+Run `./run-e2e-tests.sh --headless 13-report-table-layout.spec.ts 09-investigation-actions.spec.ts`. The new layout regression covers all four school/incident report lists at narrow desktop and mobile widths: every status label stays on one line, primary Feedback/Details and the More actions trigger stay aligned, and no horizontal table or page overflow occurs. The compact rows show the report identity, reference, reported date and status; the complete report narrative remains in Details. The menu exposes investigator, reporter and investigation history for the correct selected record. Tests cover multiple records, Escape dismissal, menu actions, role visibility and feedback persistence. The screenshot gallery includes the compact lists and opened menus.

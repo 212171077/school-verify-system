@@ -2,8 +2,18 @@ import { type Locator, type Page } from '@playwright/test';
 import { capturePage } from '../fixtures/page-screenshots';
 import { test, expect, open } from '../fixtures/test';
 
+async function openReportAction(page: Page, row: Locator, action: string) {
+  if (['View investigator', "View reporter's details", 'View investigation history'].includes(action)) {
+    await row.getByRole('button', { name: 'More actions', exact: true }).click();
+    await page.getByRole('menuitem', { name: action, exact: true }).click();
+    await expect(page.getByRole('menu')).toBeHidden();
+  } else {
+    await row.getByRole('button', { name: action, exact: true }).click();
+  }
+}
+
 async function inspectDialog(page: Page, row: Locator, button: string, title: string, contains: string) {
-  await row.getByRole('button', { name: button, exact: true }).click();
+  await openReportAction(page, row, button);
   const dialog = page.getByRole('dialog', { name: title, exact: true });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText(contains);
@@ -20,7 +30,7 @@ for (const kind of ['school', 'incident'] as const) {
   const feedbackApi = school ? 'save_investigation' : 'save_incident_investigation';
   const detailsButton = school ? 'View school details' : 'View incident details';
   const detailsTitle = school ? 'Reported School Details' : 'Incident Details';
-  const readActions = [detailsButton, 'View investigator', "View reporter's details", 'View investigation history'];
+  const readActions = [detailsButton, 'More actions'];
 
   test('every ' + kind + ' row action opens the correct record and investigator feedback persists', async ({ page, signIn, calls }) => {
     test.setTimeout(test.info().timeout + 60000);
@@ -150,7 +160,7 @@ for (const kind of ['school', 'incident'] as const) {
     await expect(row).toContainText('Closed');
     expect(await actionNames()).toEqual(readActions);
     await assertReadActions(final);
-    await row.getByRole('button', { name: 'View investigation history', exact: true }).click();
+    await openReportAction(page, row, 'View investigation history');
     const history = page.getByRole('dialog', { name: 'Investigator Feedback History', exact: true });
     await expect(history).toContainText(first);
     await expect(history).toContainText(final);

@@ -333,6 +333,87 @@
         &.sv-status-pending { color: #5b21b6; background: #ede9fe; }
     }
 
+    // Status labels and row controls are integral units. Give them their
+    // intrinsic width before allowing report descriptions and names to wrap.
+    .sv-report-list {
+        .sv-status-cell {
+            width: 1%;
+            white-space: nowrap;
+        }
+        .sv-status {
+            max-width: none;
+            white-space: nowrap;
+            overflow-wrap: normal;
+            word-break: normal;
+            flex-shrink: 0;
+        }
+        .sv-responsive-table .sv-actions-cell {
+            width: 1%;
+        }
+        .sv-responsive-table .sv-row-actions {
+            width: max-content;
+            flex-wrap: nowrap;
+            margin-inline: auto;
+            gap: 5px;
+        }
+        .sv-report-identity-heading { width: 34%; }
+        .sv-report-reference-heading { width: 18%; }
+        .sv-report-date-heading,
+        .sv-report-date-cell {
+            width: 1%;
+            white-space: nowrap;
+        }
+        .sv-report-identity {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+        .sv-report-symbol {
+            display: inline-grid;
+            place-items: center;
+            flex: 0 0 38px;
+            height: 38px;
+            border-radius: 9px;
+            background: var(--sv-primary-soft, #edf6fc);
+            color: var(--sv-primary, #086da5);
+            font-size: 17px;
+        }
+        .sv-report-identity strong {
+            display: block;
+            font-size: .98rem;
+            font-weight: 650;
+            line-height: 1.32;
+        }
+        .sv-report-secondary {
+            display: block;
+            color: var(--sv-muted, #64748b);
+            font-size: .8rem;
+            font-weight: 400;
+            margin-top: 4px;
+            line-height: 1.35;
+        }
+        .sv-report-secondary .pi { font-size: .78rem; margin-right: 3px; }
+        .sv-report-reference { font-weight: 550; font-variant-numeric: tabular-nums; }
+        .sv-responsive-table .p-datatable-tbody > tr > td { padding-block: 1.05rem; }
+        .sv-responsive-table .sv-row-actions { gap: 6px; }
+        .sv-responsive-table .sv-actions-heading { text-align: end; }
+        .sv-report-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: .25rem;
+        }
+        .sv-report-header-tools {
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+            gap: .15rem;
+
+            p-sorticon, p-columnfilter { margin-left: 0; }
+        }
+    }
+
     .sv-form-panel {
         padding: 1.35rem 1.5rem 1.2rem;
 
@@ -602,7 +683,51 @@
         }
     }
 
+    @container (max-width: 930px) {
+        .sv-report-list .sv-status-cell,
+        .sv-report-list .sv-report-date-cell,
+        .sv-report-list .sv-report-identity-heading,
+        .sv-report-list .sv-report-reference-heading { width: auto; }
+        .sv-report-list app-report-row-actions { width: 100%; }
+        .sv-report-list .sv-responsive-table .p-datatable-tbody > .sv-record-row > td { padding-block: .62rem; }
+        .sv-report-list .sv-responsive-table .p-datatable-thead > tr > .sv-sortable-header { border-radius: 7px; }
+        .sv-report-list .sv-responsive-table .sv-actions-cell { width: auto; }
+        .sv-report-list .sv-responsive-table .sv-row-actions {
+            width: auto;
+            min-width: 0;
+            max-width: 100%;
+            margin-inline: 0;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+        }
+
+    }
+
     @container (max-width: 470px) {
+        .sv-report-list .sv-responsive-table {
+            .p-datatable-tbody > .sv-record-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; }
+            .p-datatable-tbody > .sv-record-row > td {
+                grid-template-columns: minmax(0,1fr);
+                gap: .25rem;
+                padding-block: .65rem;
+            }
+            .p-datatable-tbody > .sv-record-row > .sv-report-identity-cell {
+                grid-column: 1 / -1;
+                &::before { display: none; }
+            }
+            .p-datatable-tbody > .sv-record-row > .sv-status-cell {
+                grid-column: 1 / -1;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .p-datatable-tbody > .sv-record-row > .sv-actions-cell {
+                grid-column: 1 / -1;
+                &::before { display: none; }
+            }
+            .sv-report-identity strong { font-size: 1rem; }
+            .sv-report-symbol { flex-basis: 38px; }
+        }
         .sv-responsive-table {
             .p-datatable-tbody > .sv-record-row {
                 grid-template-columns: minmax(0, 1fr);
