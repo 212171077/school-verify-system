@@ -1,3 +1,4 @@
+import { capturePage } from './page-screenshots';
 import { expect, Page } from '@playwright/test';
 
 async function chooseAutocomplete(page:Page,id:string,value:string){
@@ -63,6 +64,7 @@ export async function exerciseUserCrud(page:Page,project:string,afterCreate?:()=
  await form.locator('#user-email').fill(email);
  await toggleRole(page,'#mainForm p-multiselect','ROLE_INV');
  await expect(submit).toBeEnabled();
+ await capturePage(page, 'Create user');
  const created=page.waitForResponse(r=>r.url().endsWith('/api/user/register_user')&&r.request().method()==='POST');
  await submit.click();
  expect((await created).status()).toBe(200);
@@ -77,11 +79,13 @@ export async function exerciseUserCrud(page:Page,project:string,afterCreate?:()=
  const detail=page.getByRole('dialog').filter({hasText:email});
  await expect(detail).toBeVisible();
  await expect(detail).toContainText('ROLE_INV');
+ await capturePage(page, 'User details');
  await detail.getByRole('button',{name:'Ok',exact:true}).click();
  await expect(detail).toBeHidden();
 
  await row.getByRole('button',{name:'Edit user'}).click();
  await expect(form.locator('#user-surname')).toHaveValue(surname);
+ await capturePage(page, 'Edit user');
  await form.locator('#user-surname').fill(revised);
  await toggleRole(page,'#mainForm p-multiselect','ROLE_INV');
  await toggleRole(page,'#mainForm p-multiselect','ROLE_SPVS');
@@ -108,11 +112,13 @@ export async function exerciseOwnProfile(page:Page,project:string,oldPassword:st
  const email='profile-'+project+'@example.invalid', surname='ProfileUpdated'+project;
  await expect(page.getByRole('heading',{name:'My Profile'})).toBeVisible();
  await expect(page.getByText(email,{exact:true}).first()).toBeVisible();
+ await capturePage(page, 'My profile');
  await page.getByRole('button',{name:'Edit profile',exact:true}).click();
  const profile=page.getByRole('dialog',{name:'Update Personal Info'});
  await expect(profile).toBeVisible();
  await expect(profile.locator('#profile-title')).toHaveValue('Test Title');
  await expect(profile.locator('#profile-gender')).toHaveValue('Test Gender');
+ await capturePage(page, 'Edit profile');
  await chooseAutocomplete(page,'profile-title','Test Title');
  await chooseAutocomplete(page,'profile-gender','Test Gender');
  await profile.locator('#profile-surname').fill(surname);
@@ -131,6 +137,7 @@ export async function exerciseOwnProfile(page:Page,project:string,oldPassword:st
  await page.getByRole('button',{name:'Edit login details',exact:true}).click();
  const passwordDialog=page.getByRole('dialog',{name:'Update Login Details'});
  await expect(passwordDialog).toBeVisible();
+ await capturePage(page, 'Change password dialog');
  const passwordSubmit=passwordDialog.getByRole('button',{name:'Submit',exact:true});
  await expect(passwordSubmit).toBeDisabled();
  await passwordDialog.locator('#profile-oldPass').fill(oldPassword);

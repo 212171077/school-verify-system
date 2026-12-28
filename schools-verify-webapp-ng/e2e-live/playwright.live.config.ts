@@ -14,7 +14,7 @@ export default defineConfig({
   retries: 0,
   timeout: 90_000 + slowMo * 200,
   expect: { timeout: 15_000 + slowMo * 5 },
-  reporter: [['list'], ['html', { outputFolder: results + '/reports/html', open: 'never' }], ['json', { outputFile: results + '/reports/results.json' }]],
+  reporter: [['list'], ['html', { outputFolder: results + '/reports/html', open: 'never' }], ['json', { outputFile: results + '/reports/results.json' }], [require.resolve('../e2e/fixtures/screenshot-gallery'), { outputDir: results + '/reports/screenshots' }]],
   outputDir: results + '/artifacts',
   globalSetup: './global-setup.ts',
   use: {
@@ -22,7 +22,7 @@ export default defineConfig({
     headless,
     serviceWorkers: 'block',
     launchOptions: { slowMo, ...(process.env.E2E_CHROMIUM_EXECUTABLE ? { executablePath: process.env.E2E_CHROMIUM_EXECUTABLE } : {}) },
-    screenshot: 'only-on-failure', trace: 'retain-on-failure',
+    screenshot: 'on', trace: 'retain-on-failure',
     video: process.env.E2E_CHROMIUM_EXECUTABLE ? 'off' : 'retain-on-failure',
   },
   projects: [

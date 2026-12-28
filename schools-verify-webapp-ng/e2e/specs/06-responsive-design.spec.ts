@@ -1,3 +1,4 @@
+import { capturePage, captureSection } from '../fixtures/page-screenshots';
 import { test, expect, open, school } from '../fixtures/test';
 import { Page, TestInfo } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
@@ -6,6 +7,7 @@ import { join } from 'node:path';
 // These screenshots are real renders of the production web build with synthetic
 // API data. They are optional, local and never committed to the repository.
 async function capture(page: Page, info: TestInfo, name: string) {
+  await capturePage(page, name, info);
   const dir = process.env.E2E_DESIGN_SCREENSHOT_DIR;
   if (!dir) return;
   mkdirSync(dir, { recursive: true });
@@ -68,6 +70,7 @@ test('modern dashboard renders data and responsive role navigation', async ({ pa
   if (info.project.name === 'mobile') await toggle.click();
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   await expect(nav.getByRole('link', { name: 'All Schools', exact: true })).toBeVisible();
+  await capturePage(page, 'Main navigation', info);
   await nav.getByRole('link', { name: 'All Schools', exact: true }).click();
   await expect(page).toHaveURL(/pages\/all-schools/);
   await expect(page.getByRole('heading', { name: 'All Schools', exact: true })).toBeVisible();
@@ -179,5 +182,6 @@ test('public contact form validates and sends through the existing contact endpo
     message: 'Synthetic feedback for the new website.'
   });
   await expect(page.getByText('Thank you. Your message has been submitted.', { exact: true })).toBeVisible();
+  await captureSection(page.locator('#contactUs'), 'Contact form');
   await expect(page.locator('#contactMessage')).toHaveValue('');
 });

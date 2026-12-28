@@ -1,3 +1,4 @@
+import { capturePage } from '../../e2e/fixtures/page-screenshots';
 import {test,expect,open,db,sql,password,email,loginApi,getApi,mailCount,screenshot} from '../fixtures/test';
 test('real JWT, dashboard and logout',async({page,request,signIn},info)=>{
  await signIn('admin');const token=await page.evaluate(()=>sessionStorage.getItem('authToken')!);expect(token.split('.')).toHaveLength(3);
@@ -15,8 +16,9 @@ test('role authorization using signed tokens and denied unauthenticated access',
  expect([401,403]).toContain((await request.get('/api/user/find_all_user_details')).status());
 });
 test('first login changes real password',async({page,request},info)=>{
- const alias='first-'+info.project.name;await open(page,'login');await page.locator('#username').fill(email(alias));await page.locator('#password').fill(password);await page.locator('#password').press('Tab');
+ const alias='first-'+info.project.name;await open(page,'login');await expect(page.locator('#username')).toBeVisible();await capturePage(page, 'Login');await page.locator('#username').fill(email(alias));await page.locator('#password').fill(password);await page.locator('#password').press('Tab');
  await page.getByRole('button',{name:'Log In'}).press('Enter');await expect(page.locator('#confirmPassword')).toBeVisible();
+ await capturePage(page, 'First login password change');
  await page.locator('#password').fill('ChangedPassword123@');await page.locator('#confirmPassword').fill('ChangedPassword123@');await page.locator('#confirmPassword').press('Tab');
  await page.getByRole('button',{name:'Change Password'}).press('Enter');await expect(page.getByRole('heading',{name:'Gauteng Department of Education'})).toBeVisible();
  expect(db('SELECT change_password+0 FROM users WHERE email='+sql(email(alias)))).toBe('0');
@@ -26,7 +28,7 @@ test('first login changes real password',async({page,request},info)=>{
 test('password reset persists and sends captured email',async({page,request},info)=>{
  const alias='reset-'+info.project.name,recipient=email(alias),id=info.project.name==='desktop'?'9001010000050':'9001010000060';
  const before=db('SELECT password FROM users WHERE email='+sql(recipient));
- await open(page,'login');await page.getByText('Forgot Password?',{exact:true}).click();await page.locator('#idNumber').fill(id);await page.locator('#email').fill(recipient);
+ await open(page,'login');await page.getByText('Forgot Password?',{exact:true}).click();await expect(page.locator('#idNumber')).toBeVisible();await capturePage(page, 'Forgot password');await page.locator('#idNumber').fill(id);await page.locator('#email').fill(recipient);
  await page.getByRole('button',{name:'Submit'}).click();await expect.poll(()=>db('SELECT password FROM users WHERE email='+sql(recipient))).not.toBe(before);
  expect(db('SELECT change_password+0 FROM users WHERE email='+sql(recipient))).toBe('1');
  await expect.poll(()=>mailCount(recipient,'New Password for Your Account'),{timeout:30000}).toBeGreaterThan(0);

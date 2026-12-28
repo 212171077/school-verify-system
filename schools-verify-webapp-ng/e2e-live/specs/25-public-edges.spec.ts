@@ -1,3 +1,4 @@
+import { captureSection } from '../../e2e/fixtures/page-screenshots';
 import {test,expect,open,db,sql,loginApi,getApi,mailCount} from '../fixtures/test';
 
 test('public school search no-match and invalid reference show accurate feedback',async({page})=>{
@@ -17,6 +18,7 @@ test('public report wizard validates and creates a trackable real record',async(
  const next=page.getByRole('button',{name:'Next',exact:true});
  await next.click();
  await expect(page.locator('#userName')).toBeVisible();
+ await captureSection(page.locator('#reportSchool'), 'Report school — personal details');
  for(const [key,val] of Object.entries({userName:'Synthetic',userSurname:'Wizard',userEmail:'invalid-email',userCellNumber:'0710000000'})){
   await page.locator('#'+key).fill(val);
  }
@@ -24,8 +26,12 @@ test('public report wizard validates and creates a trackable real record',async(
  await expect(page.locator('#userEmail')).toBeVisible();
  await page.locator('#userEmail').fill(recipient);
  await next.click();
+ await expect(page.locator('#instName')).toBeVisible();
+ await captureSection(page.locator('#reportSchool'), 'Report school — school details');
  for(const [key,val] of Object.entries({instName:name,instKnownAs:'Wizard School',additionalInfo:'E2E wizard details'}))await page.locator('#'+key).fill(val);
  await next.click();
+ await expect(page.locator('#instAddressLine1')).toBeVisible();
+ await captureSection(page.locator('#reportSchool'), 'Report school — address');
  for(const [key,val] of Object.entries({instAddressLine1:'Test Road',instAddressLine2:'',cityName:'Test TownCity',instSuburb:'Test Suburb',instPostalCode:'1234'}))await page.locator('#'+key).fill(val);
  await page.getByRole('button',{name:'Submit',exact:true}).click();
  await expect.poll(()=>db('SELECT COUNT(*) FROM reported_institutions WHERE ref_number IS NOT NULL AND deleted=0 AND institution_name='+sql(name)),{timeout:30000}).toBe('1');

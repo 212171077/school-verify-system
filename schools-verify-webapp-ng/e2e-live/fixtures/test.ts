@@ -1,4 +1,5 @@
 import { test as base, expect, Page, APIRequestContext, TestInfo } from '@playwright/test';
+import { capturePage } from '../../e2e/fixtures/page-screenshots';
 import { db, environment, sql } from './guard';
 
 export const password = 'E2ePassword123@';
@@ -40,7 +41,7 @@ export const test = base.extend<{ signIn: (username: string, pass?: string) => P
 export {expect, db, sql};
 export async function open(page:Page, route:string) {await page.goto('/#/'+route.replace(/^\//,''));}
 export async function screenshot(page:Page, name:string, info:TestInfo) {
-  await info.attach(name,{body:await page.screenshot({animations:'disabled',fullPage:true}),contentType:'image/png'});
+  await capturePage(page, name, info);
 }
 export async function select(page:Page, locator:string, name:string) {
   await page.locator(locator).locator('.p-select').click();

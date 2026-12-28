@@ -34,7 +34,17 @@ npx playwright show-report ../test-results/reports/html
 npx playwright show-report ../test-results/live/reports/html
 ```
 
-Live startup, readiness, container status and container logs: `test-results/live/logs/`. The runner prints failing endpoint/status and recent stack logs before automatic teardown. For slower hosts, use `E2E_READY_TIMEOUT_SECONDS=300 ./run-e2e-live-tests.sh --headless`. The host readiness regression tests run with `node --test e2e-live/wait-ready.test.mjs` (no Docker required). Reports include traces/screenshots on failure and JSON results. GitHub Actions runs both suites on PRs and pushes to master; results are uploaded even on failure. If the runner reports a build failure, inspect startup.log and stack.log. The first build requires downloads of Docker images, npm packages and Maven dependencies.
+Live startup, readiness, container status and container logs: `test-results/live/logs/`. The runner prints failing endpoint/status and recent stack logs before automatic teardown. For slower hosts, use `E2E_READY_TIMEOUT_SECONDS=300 ./run-e2e-live-tests.sh --headless`. The host readiness regression tests run with `node --test e2e-live/wait-ready.test.mjs` (no Docker required). Reports include traces on failure, screenshots on every browser test, named intermediate screenshots, and JSON results. GitHub Actions runs both suites on PRs and pushes to master; results are uploaded even on failure. If the runner reports a build failure, inspect startup.log and stack.log. The first build requires downloads of Docker images, npm packages and Maven dependencies.
+
+### Automatic screenshot gallery (desktop and mobile)
+Each normal test run automatically saves screenshots on successful and failed browser tests. Named checkpoints additionally capture populated pages, all 25 lookup screens, each school-registration and public-report wizard step, school approval, investigation and account dialogs, profile, public pages and exception screens. API-only tests do not open a browser, so they have no screenshot. The legacy Roma UI-kit/demo routes are not School Verify product pages and are excluded.
+
+Open either of these files in your browser from the repository root after running the corresponding suite:
+
+- Mock UI: `test-results/reports/screenshots/index.html`
+- Docker integration: `test-results/live/reports/screenshots/index.html`
+
+The gallery groups screenshots by desktop/mobile, with the originating test and result. Click any thumbnail to open the full PNG. Images are saved next to the gallery under `images/`; keep that folder with the index when copying or extracting CI artifacts. The latest run replaces its own gallery (mock and live remain separate). Screenshots also appear as attachments in the normal Playwright HTML report. Existing GitHub Actions artifact uploads include the galleries even on failures. No production credentials or data are used.
 
 ## Important test scope
 The direct browser mock suite is the fast feedback path. Live tests authenticate with separate synthetic admin, supervisor, investigator and ordinary-user accounts, verify access restrictions, approval and reporting, exercise lookup persistence, and inspect captured password-reset/approval email. Desktop and mobile projects use separate mutation records in a freshly created database. Any failing application behavior is reported rather than silently corrected in the tests. The live stack requires a Docker daemon to verify end-to-end on MySQL.
@@ -87,9 +97,9 @@ Run a focused set of the new live regressions:
 
 ## Responsive web design review
 
-The mock suite now collects **110 browser executions** (55 scenarios × two Chromium projects). The 134 existing full-stack scenarios remain in the live suite. The browser suite includes desktop and Pixel 7 layout regressions for the shared navigation, dashboard, school list, registration form, public verification, login, user management and My Profile. Tests check viewport fit and mobile action placement as well as the existing functional assertions. Existing live scenarios remain the required database and authorization regression gate.
+The mock suite now collects **112 browser executions** (56 scenarios × two Chromium projects), and the live suite collects **136 executions** (68 scenarios × two projects). The browser suite includes desktop and Pixel 7 layout regressions for the shared navigation, dashboard, school list, registration form, public verification, login, user management and My Profile. Tests check viewport fit and mobile action placement as well as the existing functional assertions. Existing live scenarios remain the required database and authorization regression gate.
 
-To run the design checks and save genuine screenshots of the production Angular build with synthetic data:
+The full mock and live runs now create screenshot galleries automatically. To run only the design checks and optionally export additional standalone PNGs of the production build with synthetic data:
 
 ```bash
 E2E_DESIGN_SCREENSHOT_DIR="$PWD/design-screenshots" ./run-e2e-tests.sh --headless 06-responsive-design

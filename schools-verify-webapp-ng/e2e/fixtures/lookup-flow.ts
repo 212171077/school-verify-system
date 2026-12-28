@@ -1,3 +1,4 @@
+import { capturePage } from './page-screenshots';
 import { expect, Page } from '@playwright/test';
 import { lookups } from './lookups';
 export async function lookupCrud(page:Page,spec:typeof lookups[number],tag:string,assertDb?:(description:string,count:number)=>void) {
@@ -12,7 +13,10 @@ export async function lookupCrud(page:Page,spec:typeof lookups[number],tag:strin
  await search.fill(original);
  let row=page.locator('p-table tbody tr').filter({hasText:original});
  await expect(row).toBeVisible();assertDb?.(original,1);
+ await capturePage(page, spec.heading + ' lookup');
  await row.getByRole('button',{name:'Edit lookup',exact:true}).click();
+ await expect(inputs.nth(0)).toHaveValue(original);
+ await capturePage(page, spec.heading + ' edit');
  await inputs.nth(0).fill(revised);await submit.click();
  await search.fill(revised);
  row=page.locator('p-table tbody tr').filter({hasText:revised});
