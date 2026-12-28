@@ -26,6 +26,17 @@ test('contact card fills desktop space with a decorative email illustration with
       expect(Math.abs(a.y - b.y)).toBeLessThanOrEqual(1);
       expect(Math.abs(a.y + a.height - b.y - b.height)).toBeLessThanOrEqual(1);
       expect(svg.width).toBeGreaterThan(120);
+      // Heading, artwork and copy share the same optical centre. The
+      // group is centred vertically without changing the form's alignment.
+      const mid = (box: {x:number; width:number}) => box.x + box.width / 2;
+      const note = (await intro.locator('.privacy-note').boundingBox())!;
+      for (const box of [title, svg, description, note]) {
+        expect(Math.abs(mid(box) - mid(a))).toBeLessThanOrEqual(1);
+      }
+      expect(await intro.evaluate(el => getComputedStyle(el).textAlign)).toBe('center');
+      const kicker = (await intro.locator('.section-kicker').boundingBox())!;
+      expect(Math.abs((kicker.y - a.y) - (a.y + a.height - note.y - note.height))).toBeLessThanOrEqual(2);
+
       expect(svg.y).toBeGreaterThanOrEqual(title.y + title.height);
       expect(description.y).toBeGreaterThanOrEqual(svg.y + svg.height);
       expect(privacy.y).toBeGreaterThan(description.y + description.height);
@@ -34,6 +45,7 @@ test('contact card fills desktop space with a decorative email illustration with
       expect(svg.y + svg.height).toBeLessThanOrEqual(a.y + a.height + 1);
     } else {
       await expect(illustration).toBeHidden();
+      expect(await intro.evaluate(el => getComputedStyle(el).textAlign)).not.toBe('center');
       expect(b.y).toBeGreaterThan(a.y + a.height);
       expect(Math.abs(a.width - b.width)).toBeLessThanOrEqual(1);
     }

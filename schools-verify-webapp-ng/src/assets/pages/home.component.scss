@@ -181,6 +181,14 @@ textarea.form-control { resize: vertical; min-height: 110px; }
 .contact-copy .privacy-note { margin-top: 12px; }
 .contact-illustration { flex: 1; display: grid; place-items: center; margin-block: 12px; }
 .contact-illustration svg { display: block; width: min(100%, 240px); height: auto; }
+@media (min-width: 761px) {
+  .contact-intro { align-items: center; justify-content: center; text-align: center; gap: 12px; }
+  .contact-intro h2 { margin-bottom: 0; }
+  .contact-illustration { flex: 0 0 auto; width: 100%; margin: 0; }
+  .contact-copy { width: 100%; max-width: 290px; }
+  .contact-copy > p:first-child { margin-bottom: 0; }
+  .contact-copy .privacy-note { justify-content: center; margin-top: 12px; }
+}
 .data-privacy-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px; align-items: start; color: var(--sv-text); font-size: 14px; line-height: 1.75; margin-top: 22px; }
 .privacy-column { min-width: 0; }
 .privacy-column + .privacy-column { border-left: 1px solid var(--sv-border); padding-left: 36px; }
