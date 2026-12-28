@@ -314,9 +314,10 @@
 
       <aside class="status-column">
         <section class="surface status-card" id="checkStatus" aria-labelledby="status-title">
-          <span class="action-icon"><i class="pi pi-file" aria-hidden="true"></i></span>
-          <span class="section-kicker">Report tracking</span>
-          <h2 id="status-title">Check Reported School Status</h2>
+          <div class="service-card-heading">
+            <span class="action-icon"><i class="pi pi-file" aria-hidden="true"></i></span>
+            <div><span class="section-kicker">Report tracking</span><h2 id="status-title">Check Reported School Status</h2></div>
+          </div>
           <p>Enter your reference number to check the status of your report.</p>
           <form (ngSubmit)="findReportedInstitution()" #statusForm="ngForm" class="check-status-form">
             <div class="form-group">
@@ -326,11 +327,13 @@
             </div>
             <button type="submit" class="sv-button" [disabled]="statusSubmitting">{{ statusSubmitting ? 'Checking…' : 'Check Status' }} <i class="pi pi-arrow-right" aria-hidden="true"></i></button>
           </form>
-          <p class="status-help"><i class="pi pi-envelope" aria-hidden="true"></i> Your reference number is in the email you received after submitting a report.</p>
+          <p class="status-help"><i class="pi pi-envelope" aria-hidden="true"></i><span>Your reference number is in the email you received after submitting a report.</span></p>
         </section>
         <section class="surface help-card">
-          <span class="action-icon"><i class="pi pi-question-circle" aria-hidden="true"></i></span>
-          <h3>Need assistance?</h3>
+          <div class="service-card-heading">
+            <span class="action-icon"><i class="pi pi-question-circle" aria-hidden="true"></i></span>
+            <h3>Need assistance?</h3>
+          </div>
           <p>For other enquiries about School Verify, send us a message.</p>
           <button type="button" class="sv-button sv-button-secondary" (click)="scrollToDiv('contactUs')">Contact us <i class="pi pi-arrow-right" aria-hidden="true"></i></button>
         </section>
