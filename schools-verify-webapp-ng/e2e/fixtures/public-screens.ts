@@ -82,7 +82,12 @@ export async function reviewPublicNavigation(page: Page) {
     await expect(page).toHaveURL(new RegExp('/#/#' + id + '$'));
     await expect(page.getByRole('heading', { name: 'Gauteng Department of Education' })).toBeVisible();
     await expect(page.locator('.directory-meta')).toContainText(/Showing \d+–\d+ of [\d,]+ schools?/);
-    await expect(page.locator('#' + id).getByRole('heading').first()).toBeInViewport();
+    const heading = page.locator('#' + id).getByRole('heading').first();
+    await expect(heading).toBeInViewport();
+    await expect.poll(async () => {
+      const [title, header] = await Promise.all([heading.boundingBox(), page.locator('app-public-header header').boundingBox()]);
+      return title!.y - header!.y - header!.height;
+    }).toBeGreaterThanOrEqual(0);
     if (mobile) await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   }
   async function showAchievers() {

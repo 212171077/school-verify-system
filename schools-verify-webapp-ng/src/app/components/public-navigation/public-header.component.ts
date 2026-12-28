@@ -8,7 +8,10 @@ import { PublicScrollLinkDirective } from './public-scroll-link.directive';
   standalone: true,
   imports: [RouterLink, RouterLinkActive, PublicScrollLinkDirective],
   templateUrl: './public-header.component.html',
-  styleUrls: ['./public-navigation.scss']
+  styleUrls: ['./public-navigation.scss'],
+  // Stick the component host, not the inner header whose containing block
+  // is only one header tall. This also works on the Top Achievers page.
+  styles: [':host { position: sticky; top: 0; z-index: 40; }']
 })
 export class PublicHeaderComponent {
   mobileMenuOpen = false;
