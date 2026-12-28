@@ -1,0 +1,46 @@
+<p-dialog header="Edit school" [(visible)]="visible" [modal]="true" [draggable]="false"
+  [closable]="!saving" [closeOnEscape]="!saving" [style]="{width:'min(960px, 94vw)'}"
+  styleClass="sv-directory-dialog" (onHide)="closed.emit()">
+  <div *ngIf="loading" class="editor-state" role="status"><i class="pi pi-spin pi-spinner"></i> Loading school details…</div>
+  <div *ngIf="failed" class="editor-state" role="alert">
+    {{error}} <button pButton type="button" label="Retry" icon="pi pi-refresh" [outlined]="true" (click)="load()"></button>
+  </div>
+  <div *ngIf="!loading && !failed" class="editor">
+    <p class="editor-intro">Update the school's information and submit it for supervisor approval. The school will not appear in public verification until the update is approved.</p>
+    <nav class="editor-tabs" aria-label="School details sections">
+      <button *ngFor="let group of groups; let index = index" type="button"
+        [class.active]="index === groupIndex" [attr.aria-current]="index === groupIndex ? 'true' : null"
+        (click)="groupIndex = index" [disabled]="saving">{{group.title}}</button>
+    </nav>
+    <h3>{{groups[groupIndex].title}}</h3>
+    <div class="editor-grid">
+      <div class="editor-field" *ngFor="let field of groups[groupIndex].fields">
+        <label [for]="'edit-school-' + field.key">{{field.label}}</label>
+        <p-select *ngIf="field.type === 'select'; else inputField"
+          [inputId]="'edit-school-' + field.key" [(ngModel)]="values[field.key]"
+          [options]="options(field)" optionLabel="label" optionValue="value" placeholder="Select an option"
+          [showClear]="!field.required" [filter]="!!field.lookup"
+          [disabled]="saving || (!!field.lookup && !optionMap[field.lookup])"
+          appendTo="body" [style]="{width:'100%'}"></p-select>
+        <ng-template #inputField>
+          <input *ngIf="field.type !== 'number'; else numericField" pInputText
+            [id]="'edit-school-' + field.key" [type]="field.type === 'date' ? 'date' : 'text'"
+            [attr.maxlength]="field.maxLength || null" [(ngModel)]="values[field.key]" [disabled]="saving" />
+          <ng-template #numericField>
+            <input pInputText [id]="'edit-school-' + field.key" type="number" min="0"
+              max="2147483647" step="1" [(ngModel)]="values[field.key]" [disabled]="saving" />
+          </ng-template>
+        </ng-template>
+        <div *ngIf="field.lookup && optionErrors.has(field.lookup)" class="lookup-error">
+          Options unavailable. <button type="button" (click)="loadOptions(field.lookup)">Retry</button>
+        </div>
+      </div>
+    </div>
+    <p class="editor-error" *ngIf="error" role="alert"><i class="pi pi-exclamation-circle" aria-hidden="true"></i> {{error}}</p>
+  </div>
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Cancel" severity="secondary" [outlined]="true" (click)="closed.emit()" [disabled]="saving"></button>
+    <button pButton type="button" label="Submit for approval" icon="pi pi-check" (click)="save()"
+      [loading]="saving" [disabled]="saving || loading || failed || !hasChanges"></button>
+  </ng-template>
+</p-dialog>

@@ -270,6 +270,16 @@ export class SchoolsVerifyService {
     });
   }
 
+  getSchoolEditor(id: number): Observable<Record<string, string | number | null>> {
+    const headers = new HttpHeaders({ Authorization: 'Bearer ' + this.getToken() });
+    return this.http.get<Record<string, string | number | null>>(`${this.hostName}/school_editor/${id}`, { headers });
+  }
+
+  editSchool(id: number, changes: Record<string, string | number | null>): Observable<unknown> {
+    const headers = new HttpHeaders({ Authorization: 'Bearer ' + this.getToken() });
+    return this.http.patch(`${this.hostName}/school_editor/${id}`, changes, { headers });
+  }
+
   schoolsVerifyGenericDelete(serviceName: string) {
     const headers = new HttpHeaders({
       "Content-Type": "application/json",
@@ -364,6 +374,7 @@ export class SchoolsVerifyService {
   private mapInstitution(inst: any): InstitutionDetails {
     return {
       id: inst.id,
+      approvalStatus: inst.approvalStatus,
       name: inst.name,
       dataYear: inst.dataYear,
       natEmis: inst.natEmis,

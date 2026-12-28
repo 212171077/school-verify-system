@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ReportedSchoolsViewComponent } from '../reported-schools-view/reported-schools-view.component';
 import { SchoolsVerifyService } from 'src/app/services/schools-verify.service';
+import { sessionHasRole } from 'src/app/utilities/session-role';
 
 @Component({
   selector: 'app-my-reported-schools',
@@ -18,7 +19,7 @@ export class MyReportedSchoolsComponent {
       viewReporter: true,
       viewInvestigationHistory: true,
       viewFeedback: true,
-      updateEnabled: true,
+      updateEnabled: sessionHasRole('ROLE_INV'),
       buttonColumnSize: "20",
     };
   }

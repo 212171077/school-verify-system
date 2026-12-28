@@ -4,6 +4,10 @@ import com.sibiya.c.model.dto.*;
 import com.sibiya.c.payload.common.MessageResponse;
 import com.sibiya.c.service.*;
 import java.util.List;
+import java.util.Map;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.sibiya.c.security.services.impl.UserDetailsImpl;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import javax.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/schools-verify")
 public class SchoolsVerifyController {
   private final SchoolVerifyService schoolVerifyService;
+  private final InstitutionService institutionService;
   private final LookupService lookupService;
   private final TaskService taskService;
   private final InvestigationService investigationService;
@@ -165,6 +170,20 @@ public class SchoolsVerifyController {
   public ResponseEntity<?> saveInvestigation(
       @Valid @RequestBody IncidentInvestigationRequest request) {
     return investigationService.saveInvestigation(request);
+  }
+
+  @GetMapping("/school_editor/{id}")
+  @PreAuthorize("hasRole('ADMIN')")
+  public Map<String, Object> getSchoolEditor(@PathVariable("id") Long id) {
+    return institutionService.getSchoolEditor(id);
+  }
+
+  @PatchMapping("/school_editor/{id}")
+  @PreAuthorize("hasRole('ADMIN')")
+  public ResponseEntity<MessageResponse> editSchool(@PathVariable("id") Long id,
+      @RequestBody Map<String, JsonNode> changes, @AuthenticationPrincipal UserDetailsImpl actor) {
+    institutionService.editSchool(id, changes, actor.getId());
+    return ResponseEntity.ok(MessageResponse.builder().success(true).message("School update submitted for approval").build());
   }
 
   @DeleteMapping("/delete_institution_by_id/{id}")

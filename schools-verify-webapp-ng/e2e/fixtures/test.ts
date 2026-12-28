@@ -2,7 +2,7 @@ import { test as base, expect, Page } from '@playwright/test';
 import { lookups } from './lookups';
 export const password='E2ePassword123@';
 export const email=(alias:string)=>alias+'@example.invalid';
-export const school={id:1,uuid:'e2e-seed-school',name:'E2e Seed School',officialInstitutionName:'E2e Seed School',natEmis:'123456789',dataYear:'2026',instStatus:'Open',province:'Test Province',phasePED:'Primary',address:'10 Test Road',telNum:'0110000000',sector:'Public',learners:'100',educators:'10',learnersAndEducators:'100 Learners and 10 Educators',statusDescription:'Open',image:'assets/images/institution.png'};
+export const school={id:1,uuid:'e2e-seed-school',name:'E2e Seed School',officialInstitutionName:'E2e Seed School',natEmis:'123456789',dataYear:'2026',instStatus:'Open',province:'Test Province',phasePED:'Primary',address:'10 Test Road',telNum:'0110000000',sector:'Public',learners:'100',educators:'10',learnersAndEducators:'100 Learners and 10 Educators',statusDescription:'Open',approvalStatus:'APPROVED',image:'assets/images/institution.png'};
 export const reported={id:1,success:true,institutionName:'E2e Report desktop',knownAs:'Test School',refNumber:'E2E-desktop',status:'Submitted',additionalInfo:'Synthetic report',investigatorFeedback:'',createDate:'2026-01-01',reporterName:'Synthetic',reporterSurname:'Reporter'};
 const incident={id:1,refNumber:'INC-desktop',type:'Synthetic incident desktop',status:'Submitted',location:'Test Campus',description:'Synthetic incident',createDate:'2026-01-01',date:'2026-01-01',time:'10:00'};
 const roleCodes=['ROLE_ADMIN','ROLE_SPVS','ROLE_INV','ROLE_USER','ROLE_PARENT','ROLE_GUARDIAN','ROLE_STUDENT'];
@@ -37,6 +37,15 @@ export const test=base.extend<{signIn:(alias?:string)=>Promise<void>,calls:{path
  calls:async({},use)=>{await use([]);},
  page:async({page,context,calls},use,info)=>{
   let id=20;
+  let schoolDeleted = false;
+  const schoolRecord = {...school};
+  const schoolEditor: Record<string, string | number | null> = {
+   officialInstitutionName: school.name, natEmis: school.natEmis, dataYear:'2026',
+   instStatus:'OPEN', province:'Test Province', sector:'Test Sector', phasePED:'Test PhasePED',
+   registrationDate:'2026-01-01', telNum:school.telNum, townCity:'Test TownCity',
+   addressLine1:'10 Test Road', addressLine2:'Campus', postCode:'1234', learners:100, educators:10,
+   section:'SECTION_21', noFeeSchool:'NO', urbanRuralEnum:'URBAN'
+  };
   const users=[
    mockUser(1,'admin','Admin','ROLE_ADMIN'),mockUser(2,'supervisor','Supervisor','ROLE_SPVS'),
    mockUser(3,'investigator','Investigator','ROLE_INV'),mockUser(4,'worker','Worker'),
@@ -128,8 +137,31 @@ export const test=base.extend<{signIn:(alias?:string)=>Promise<void>,calls:{path
    }
    if(key==='get_dashboard_statistics')return respond({success:true,totalSchools:1,totalLearners:100,totalEducators:10,totalOpenSchools:1,totalReportedIncidents:1,totalReportedSchools:1,totalOpenTasks:0,incidentsChartData:charts,schoolsChartData:charts,tasksChartData:charts});
    if(path.includes('/find_tasks_by_user_id/'))return respond([]);
-   if(key==='find_accredited_institutions'||key==='find_all_institutions'||path.includes('/find_pending_institution/'))return respond([school]);
-   if(path.includes('/find_institution_by_uuid/'))return respond(school);
+   if(path.includes('/school_editor/')){
+    if(!is('ROLE_ADMIN'))return denied();
+    if(schoolDeleted||Number(key)!==school.id)return respond({message:'School not found'},404);
+    if(req.method()==='GET')return respond(schoolEditor);
+    if(req.method()==='PATCH'){
+     if(schoolRecord.approvalStatus==='PENDING_APPROVAL')return respond({message:'This school is already awaiting review'},409);
+     if(data.natEmis==='duplicate')return respond({message:'NATEMIS already registered'},409);
+     Object.assign(schoolEditor,data);
+     Object.assign(schoolRecord,{
+      name:schoolEditor.officialInstitutionName, officialInstitutionName:schoolEditor.officialInstitutionName,
+      natEmis:schoolEditor.natEmis, telNum:schoolEditor.telNum, approvalStatus:'PENDING_APPROVAL',
+      province:schoolEditor.province, sector:schoolEditor.sector,
+      instStatus:schoolEditor.instStatus==='OPEN'?'Open':'Closed',
+      learners:String(schoolEditor.learners), educators:String(schoolEditor.educators)
+     });
+     return respond({success:true,message:'School updated'});
+    }
+   }
+   if(path.includes('/delete_institution_by_id/')){
+    if(!is('ROLE_ADMIN'))return denied();
+    if(schoolDeleted||Number(key)!==school.id)return respond({message:'School not found'},404);
+    schoolDeleted=true;return respond({success:true});
+   }
+   if(key==='find_accredited_institutions'||key==='find_all_institutions'||path.includes('/find_pending_institution/'))return respond(schoolDeleted||(key==='find_accredited_institutions'&&schoolRecord.approvalStatus==='PENDING_APPROVAL')?[]:[schoolRecord]);
+   if(path.includes('/find_institution_by_uuid/'))return respond(schoolRecord);
    if(key==='find_all_reported_institution')return respond([reported]);
    if(path.includes('/find_open_reported_institution/'))return respond(Number(key)===3?[reported]:[]);
    if(key==='find_all_incidents')return respond([incident]);

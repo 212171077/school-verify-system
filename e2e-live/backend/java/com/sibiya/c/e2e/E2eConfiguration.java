@@ -104,7 +104,31 @@ public class E2eConfiguration {
     User deletedInvestigator=user("deleted-investigator","DeletedInvestigator","9001010000350","ROLE_INV",roles,encoder,false);
     deletedInvestigator.setDeleted(true);
     school("E2e Seed School","e2e-seed-school",ApprovalStatusEnum.APPROVED,admin,supervisor);
+    Institution linked = school("Madiba Legacy School","e2e-legacy-madiba",null,null,null);
+    linked.setGautengSchoolImport(officialImport(linked.getNatEmis(), linked.getOfficialInstitutionName()));
+    linked.setSection(null); linked.setNoFeeSchoolEnum(null); linked.setUrbanRuralEnum(null); linked.setAddress(null);
+    Institution unlinked = school("E2e Official Unlinked","e2e-legacy-unlinked",null,null,null);
+    officialImport(unlinked.getNatEmis(), unlinked.getOfficialInstitutionName());
+    Institution priorApproved = school("E2e Legacy Prior Approved","e2e-legacy-prior-approved",null,admin,supervisor);
+    priorApproved.setApprovedBy(supervisor);
+    school("E2e Unverified Unknown","e2e-unverified-unknown",null,worker,null);
+    Institution mismatched = school("E2e Unverified Mismatch","e2e-unverified-mismatch",null,worker,null);
+    mismatched.setGautengSchoolImport(officialImport("e2e-different-emis", mismatched.getOfficialInstitutionName()));
+    Institution rejectedImport = school("E2e Rejected Import","e2e-rejected-import",ApprovalStatusEnum.REJECTED,null,supervisor);
+    rejectedImport.setGautengSchoolImport(officialImport(rejectedImport.getNatEmis(), rejectedImport.getOfficialInstitutionName()));
+    Institution pendingImport = school("E2e Pending Import","e2e-pending-import",ApprovalStatusEnum.PENDING_APPROVAL,null,supervisor);
+    pendingImport.setGautengSchoolImport(officialImport(pendingImport.getNatEmis(), pendingImport.getOfficialInstitutionName()));
+    Institution openReview = school("E2e Legacy Under Review","e2e-legacy-review",null,null,supervisor);
+    openReview.setGautengSchoolImport(officialImport(openReview.getNatEmis(), openReview.getOfficialInstitutionName()));
+    Task openTask = new Task(); openTask.setClassId(openReview.getId()); openTask.setClassName(Institution.class.getName());
+    openTask.setDescription("Review legacy school"); openTask.setObjective("Review pending school");
+    openTask.setUrl("#/dashboard/pages/school-approval?uuid="+openReview.getUuid()); openTask.setUser(supervisor);
+    openTask.setCreatedByUser(admin); openTask.setCompleted(false); openTask.setDeleted(false);
+    openTask.setCreateDate(now); openTask.setLastUpdateDate(now); openTask.setDeadline(new Date(now.getTime()+86400000L)); openTask.setImage("institution-reg.png"); em.persist(openTask);
     for (String project:Arrays.asList("desktop","mobile")) {
+      // A legacy imported accredited record has no approval task or assigned supervisor.
+      Institution imported = school("E2e Imported Editor "+project, "e2e-imported-editor-"+project, null,null,null);
+      imported.setGautengSchoolImport(officialImport(imported.getNatEmis(), imported.getOfficialInstitutionName()));
       Institution pending=school("E2e Pending "+project,"e2e-pending-"+project,ApprovalStatusEnum.PENDING_APPROVAL,admin,supervisor);
       Task task=new Task(); task.setDescription("Approve registered school"); task.setObjective("Review test school");
       task.setUrl("#/dashboard/pages/school-approval?uuid="+pending.getUuid()); task.setUser(supervisor);
@@ -139,6 +163,11 @@ public class E2eConfiguration {
     config("IMAGES_URL","assets/images/"); config("CONTACT_US","support@example.invalid");
     config("MAIL_USER","no-real-mail@example.invalid"); config("MAIL_PASS","synthetic-only");
     config("DATA_PRIVACY_URL","/#/");
+  }
+  private GautengSchoolImport officialImport(String natEmis,String name) {
+    GautengSchoolImport source = new GautengSchoolImport();
+    source.setNatEmis(natEmis); source.setOfficialInstitutionName(name); source.setStatus("OPEN");
+    source.setProvince("Gauteng"); source.setCreateDate(now); em.persist(source); return source;
   }
   private Institution school(String name,String uuid,ApprovalStatusEnum status,User admin,User supervisor) {
     Institution inst=new Institution(); inst.setOfficialInstitutionName(name); inst.setUuid(uuid); inst.setNatEmis(uuid);

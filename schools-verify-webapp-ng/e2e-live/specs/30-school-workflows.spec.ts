@@ -2,7 +2,7 @@ import { capturePage, captureSection } from '../../e2e/fixtures/page-screenshots
 import {test,expect,open,db,sql,loginApi,getApi,postApi,mailCount} from '../fixtures/test';
 test('public school search reads real approved school',async({page})=>{
  await open(page,'');await page.getByPlaceholder('Search by Keyword').fill('E2e Seed School');
- const row=page.locator('p-table tbody tr').filter({hasText:/E2e Seed School/i});await expect(row).toBeVisible();await captureSection(page.locator('#searchSchool'), 'Public school search results');await row.getByRole('button').click();
+ const row=page.locator('.school-result-card').filter({hasText:/E2e Seed School/i});await expect(row).toBeVisible();await captureSection(page.locator('#searchSchool'), 'Public school search results');await row.getByRole('button').click();
  await expect(page.locator('.p-dialog:visible')).toContainText(/E2e Seed School/i);
  await capturePage(page, 'Public school details');
 });

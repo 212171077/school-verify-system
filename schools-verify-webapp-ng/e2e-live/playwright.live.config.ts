@@ -1,3 +1,4 @@
+import { isolatedChromiumArgs } from '../e2e/fixtures/chromium-isolation';
 import { defineConfig, devices } from '@playwright/test';
 import { resolve } from 'node:path';
 
@@ -21,7 +22,7 @@ export default defineConfig({
     baseURL: process.env.E2E_LIVE_BASE_URL,
     headless,
     serviceWorkers: 'block',
-    launchOptions: { slowMo, ...(process.env.E2E_CHROMIUM_EXECUTABLE ? { executablePath: process.env.E2E_CHROMIUM_EXECUTABLE } : {}) },
+    launchOptions: { args: isolatedChromiumArgs, slowMo, ...(process.env.E2E_CHROMIUM_EXECUTABLE ? { executablePath: process.env.E2E_CHROMIUM_EXECUTABLE } : {}) },
     screenshot: 'on', trace: 'retain-on-failure',
     video: process.env.E2E_CHROMIUM_EXECUTABLE ? 'off' : 'retain-on-failure',
   },

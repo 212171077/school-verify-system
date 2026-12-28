@@ -1,4 +1,5 @@
 export class InstitutionDetails {
+    approvalStatus?: string;
     id?: number; 
     name?: string;
     dataYear?: string;

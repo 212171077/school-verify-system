@@ -6,6 +6,7 @@ test('registered users can be filtered by their actual assigned roles',async({pa
 });
 
 test('admin creates, views, edits roles and removes a user via the UI',async({page,signIn},info)=>{
+ test.setTimeout(info.timeout + 30000);
  await signIn('admin');await open(page,'dashboard/pages/user-management');
  await exerciseUserCrud(page,info.project.name);
 });

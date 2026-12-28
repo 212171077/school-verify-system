@@ -97,7 +97,7 @@ Run a focused set of the new live regressions:
 
 ## Responsive web design review
 
-The mock suite now collects **112 browser executions** (56 scenarios × two Chromium projects), and the live suite collects **136 executions** (68 scenarios × two projects). The browser suite includes desktop and Pixel 7 layout regressions for the shared navigation, dashboard, school list, registration form, public verification, login, user management and My Profile. Tests check viewport fit and mobile action placement as well as the existing functional assertions. Existing live scenarios remain the required database and authorization regression gate.
+The mock suite now collects **134 browser executions** (67 scenarios × two Chromium projects), and the live suite collects **150 executions** (75 scenarios × two projects). The browser suite includes desktop and Pixel 7 layout regressions for the shared navigation, dashboard, school list, registration form, public verification, login, user management and My Profile. Tests check viewport fit and mobile action placement as well as the existing functional assertions. Existing live scenarios remain the required database and authorization regression gate.
 
 The full mock and live runs now create screenshot galleries automatically. To run only the design checks and optionally export additional standalone PNGs of the production build with synthetic data:
 
@@ -106,3 +106,29 @@ E2E_DESIGN_SCREENSHOT_DIR="$PWD/design-screenshots" ./run-e2e-tests.sh --headles
 ```
 
 Screenshots are local review artifacts; do not commit screenshots, real user data or credentials. The mock data is illustrative, not actual school statistics. The redesign only affects the Angular web app.
+
+## School edit and reapproval regression
+
+The All Schools editor submits only changed fields, preserves the school identity and creator, and sends the record back to Pending approval. The public directory excludes the edited school until approval. The assigned supervisor receives an existing reopened review task, or a new task for an imported school without one. The editor cannot decide their own update, a stale review is rejected, and a pending school cannot be edited again until its review is complete.
+
+Run the school and similar administrative actions, landing page and favicon checks:
+
+```bash
+./run-e2e-tests.sh --headless 05-user-ui.spec.ts 09-investigation-actions.spec.ts 09-public-welcome.spec.ts 09-brand-icon.spec.ts 10-school-editor.spec.ts
+./run-e2e-live-tests.sh --headless 44-school-editor.spec.ts 45-imported-school-review.spec.ts
+```
+
+The live tests cover cancellation, duplicate NATEMIS and invalid changes, role permissions, real persistence, separate accreditation and operating statuses, creation/reopening of supervisor tasks, stale/self-approval denial, approval and rejection, public directory filtering, legacy existing-ID registration updates, and confirmed deletion. Both test suites restrict browser traffic to loopback; Angular CLI analytics is disabled.
+
+## Legacy public school directory
+
+Original Gauteng imported directory records with a NULL approval status must remain visible if they have an actual linked Gauteng import, no registration creator and no open review task. Pending/rejected records and unverified NULL-status records remain excluded. Editing a legacy imported record moves it into the same supervisor-review flow; no schema or production data mutation is needed.
+
+```bash
+./run-e2e-tests.sh --headless 11-public-directory.spec.ts 12-public-card-directory.spec.ts
+./run-e2e-live-tests.sh --headless 45-imported-school-review.spec.ts 46-legacy-public-directory.spec.ts
+```
+
+The tests check default list loading, empty-directory retry, keyword and field-filter controls on desktop/mobile, legacy visibility, and continued exclusion of explicit or outstanding reviews.
+
+The public directory shows vertically stacked school cards, six per page, on desktop and mobile. The count, remaining schools and Previous/Next controls are based on the complete filtered result set. The card regression uses 2,060 synthetic schools, tests keyword and field filtering across the full dataset, pagination reset, partial last page, no-match feedback and More Info. Screenshots of the six-card section and expanded filters are included in the gallery.
