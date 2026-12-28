@@ -1,3 +1,4 @@
+import { LATEST_TOAST_PROVIDER } from 'src/app/services/latest-toast.service';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, FormGroup, Validators, FormBuilder, ReactiveFormsModule } from '@angular/forms';
@@ -28,7 +29,7 @@ import { MessageService } from 'primeng/api';
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
-  providers: [MessageService]
+  providers: [LATEST_TOAST_PROVIDER]
 })
 export class HomeComponent {
   referenceNumber = '';

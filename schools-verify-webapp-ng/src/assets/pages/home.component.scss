@@ -154,11 +154,15 @@ textarea.form-control { resize: vertical; min-height: 110px; }
 .about-card p { color: var(--sv-muted); margin: 0; font-size: 14px; }
 .contact-card { display: grid; grid-template-columns: minmax(180px, .72fr) minmax(0,1.4fr); gap: 35px; align-items: start; }
 .contact-card > div:first-child p { color: var(--sv-muted); }
-.data-privacy-content { color: var(--sv-text); font-size: 14px; line-height: 1.75; max-width: 82ch; }
-.data-privacy-content h4 { font-size: 17px; color: var(--sv-navy); margin: 24px 0 8px; font-weight: 650; }
+.data-privacy-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px; align-items: start; color: var(--sv-text); font-size: 14px; line-height: 1.75; margin-top: 22px; }
+.privacy-column { min-width: 0; }
+.privacy-column + .privacy-column { border-left: 1px solid var(--sv-border); padding-left: 36px; }
+.privacy-policy-section + .privacy-policy-section { border-top: 1px solid var(--sv-border); margin-top: 22px; padding-top: 18px; }
+.data-privacy-content h3 { font-size: 17px; color: var(--sv-navy); margin: 0 0 9px; font-weight: 650; line-height: 1.4; }
 .data-privacy-content p { color: var(--sv-muted); margin: 0 0 12px; }
-.data-privacy-content ul { margin: 8px 0 18px; padding-left: 22px; color: var(--sv-muted); }
+.data-privacy-content ul { margin: 8px 0 12px; padding-left: 22px; color: var(--sv-muted); }
 .data-privacy-content li { margin-bottom: 7px; }
+.privacy-policy-section > :last-child { margin-bottom: 0; }
 .public-footer { margin-top: 42px; padding-block: 22px; background: #173349; color: #d7e8f1; }
 .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; }
 .footer-inner img { display: block; width: 145px; height: auto; }
@@ -221,6 +225,8 @@ textarea.form-control { resize: vertical; min-height: 110px; }
   .service-grid { grid-template-columns: 1fr; margin-top: 18px; }
   .about-section,.contact-section,.privacy-section { margin-top: 25px; }
   .about-grid,.contact-card { grid-template-columns: 1fr; }
+  .data-privacy-content { grid-template-columns: 1fr; gap: 22px; margin-top: 18px; }
+  .privacy-column + .privacy-column { border-left: 0; border-top: 1px solid var(--sv-border); padding: 18px 0 0; }
   .contact-card { gap: 20px; }
   .surface { padding: 18px; }
   .footer-inner { justify-content: flex-start; }

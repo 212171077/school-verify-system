@@ -1,7 +1,17 @@
+import { expectLatestToast } from '../fixtures/latest-toast';
 import { capturePage, captureSection } from '../fixtures/page-screenshots';
 import {test,expect,open,login,password,email,reported} from '../fixtures/test';
 test('invalid credentials, successful login and logout',async({page,signIn})=>{
- await login(page,'admin','invalid');await expect(page.getByText(/Sorry, we could not log you in/)).toBeVisible();
+ await login(page,'admin','invalid');
+ await expectLatestToast(page, /Sorry, we could not log you in/);
+ // A quick repeat failure on the same page must replace the earlier error.
+ const logIn = page.getByRole('button', {name:'Log In', exact:true});
+ const rejected = page.waitForResponse(r => r.url().endsWith('/auth/login'));
+ await expect(logIn).toBeEnabled();
+ await logIn.press('Enter');
+ expect((await rejected).status()).toBe(401);
+ await expect(logIn).toBeEnabled();
+ await expectLatestToast(page, /Sorry, we could not log you in/);
  await signIn();await expect(page.locator('.overview-box-value').first()).toHaveText('1');
  await capturePage(page, 'Dashboard');
  await page.locator('.logout-btn').click();await expect(page.getByRole('heading',{name:'Gauteng Department of Education'})).toBeVisible();

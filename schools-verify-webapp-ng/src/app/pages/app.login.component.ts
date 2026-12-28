@@ -1,3 +1,4 @@
+import { LATEST_TOAST_PROVIDER } from 'src/app/services/latest-toast.service';
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { SchoolsVerifyService } from '../services/schools-verify.service';
@@ -9,7 +10,7 @@ import { finalize } from 'rxjs';
   selector: 'app-login',
   templateUrl: './app.login.component.html',
   styleUrls: ['./app.login.component.scss'],
-  providers: [MessageService]
+  providers: [LATEST_TOAST_PROVIDER]
 })
 export class AppLoginComponent {
   displayForm: string = 'login';

@@ -19,6 +19,28 @@ export async function reviewPublicScreens(page: Page) {
     expect(Math.abs(privacy!.x - other!.x)).toBeLessThanOrEqual(1);
     expect(Math.abs(privacy!.width - other!.width)).toBeLessThanOrEqual(1);
   }
+  // Use both sides of the card on desktop, then stack the same policy
+  // sections in reading order on narrow screens.
+  const content = privacyCard.locator('.data-privacy-content');
+  await expect(content.getByRole('heading', { level: 3 })).toHaveCount(5);
+  const columns = content.locator('.privacy-column');
+  await expect(columns).toHaveCount(2);
+  const [whole, left, right] = await Promise.all([
+    content.boundingBox(), columns.nth(0).boundingBox(), columns.nth(1).boundingBox()
+  ]);
+  expect(whole).not.toBeNull();
+  expect(left).not.toBeNull();
+  expect(right).not.toBeNull();
+  if (page.viewportSize()!.width > 760) {
+    expect(Math.abs(left!.y - right!.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(left!.width - right!.width)).toBeLessThanOrEqual(1);
+    expect(right!.x).toBeGreaterThan(left!.x + left!.width);
+    expect(Math.abs(right!.x + right!.width - (whole!.x + whole!.width))).toBeLessThanOrEqual(1);
+  } else {
+    expect(Math.abs(left!.x - right!.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(left!.width - right!.width)).toBeLessThanOrEqual(1);
+    expect(right!.y).toBeGreaterThan(left!.y + left!.height);
+  }
   await capturePage(page, 'Public homepage');
   for (const [selector, heading] of [['#aboutUs', 'About Us'], ['#contactUs', 'Contact us'], ['#dataPrivacy', 'Data Privacy']]) {
     const section = page.locator(selector);

@@ -1,3 +1,4 @@
+import { LATEST_TOAST_PROVIDER } from 'src/app/services/latest-toast.service';
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -45,7 +46,7 @@ import { SchoolsVerifyService } from 'src/app/services/schools-verify.service';
   ],
   templateUrl: './incidents-view.component.html',
   styleUrls: ['./incidents-view.component.scss'],
-  providers: [MessageService, ConfirmationService],
+  providers: [LATEST_TOAST_PROVIDER, ConfirmationService],
 })
 export class IncidentsViewComponent implements OnInit {
   @ViewChild("filter") filter: ElementRef;

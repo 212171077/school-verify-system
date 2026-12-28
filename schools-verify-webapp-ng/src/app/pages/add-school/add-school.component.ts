@@ -1,3 +1,4 @@
+import { LATEST_TOAST_PROVIDER } from 'src/app/services/latest-toast.service';
 
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
@@ -38,7 +39,7 @@ import { SchoolsVerifyService } from 'src/app/services/schools-verify.service';
     ToastModule,
     ConfirmPopupModule,
   ],
-  providers: [MessageService, ConfirmationService],
+  providers: [LATEST_TOAST_PROVIDER, ConfirmationService],
 })
 
 export class AddSchoolComponent implements OnInit {

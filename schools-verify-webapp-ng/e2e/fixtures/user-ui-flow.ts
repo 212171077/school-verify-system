@@ -1,3 +1,4 @@
+import { expectLatestToast } from './latest-toast';
 import { capturePage } from './page-screenshots';
 import { expect, Page } from '@playwright/test';
 
@@ -68,6 +69,7 @@ export async function exerciseUserCrud(page:Page,project:string,afterCreate?:()=
  const created=page.waitForResponse(r=>r.url().endsWith('/api/user/register_user')&&r.request().method()==='POST');
  await submit.click();
  expect((await created).status()).toBe(200);
+ await expectLatestToast(page, 'User details updated successfully.');
  const search=page.getByPlaceholder('Search Keyword');
  await search.fill(surname);
  const rows=page.locator('p-table tbody tr');
@@ -93,6 +95,7 @@ export async function exerciseUserCrud(page:Page,project:string,afterCreate?:()=
  const updated=page.waitForResponse(r=>r.url().endsWith('/api/user/register_user')&&r.request().method()==='POST');
  await submit.click();
  expect((await updated).status()).toBe(200);
+ await expectLatestToast(page, 'User details updated successfully.');
  await search.fill(revised);
  await expect(row).toBeVisible();
  await expect(row).toContainText(revised);
@@ -104,6 +107,7 @@ export async function exerciseUserCrud(page:Page,project:string,afterCreate?:()=
  const deleted=page.waitForResponse(r=>r.url().includes('/api/user/delete_user_by_id/')&&r.request().method()==='DELETE');
  await confirmation.getByRole('button',{name:'Yes',exact:true}).click();
  expect((await deleted).status()).toBe(200);
+ await expectLatestToast(page, 'User deleted successfully.');
  await expect(row).toHaveCount(0);
  await afterDelete?.();
 }
@@ -129,6 +133,7 @@ export async function exerciseOwnProfile(page:Page,project:string,oldPassword:st
  await profileSubmit.click();
  const profileResponse=await updated;
  expect(profileResponse.status()).toBe(200);
+ await expectLatestToast(page, 'Your user details have been updated');
  expect(profileResponse.request().postDataJSON()).toMatchObject({title:{option:'Test Title'},gender:{option:'Test Gender'}});
  await expect(profile).toBeHidden();
  await expect(page.getByText(surname,{exact:true})).toBeVisible();
@@ -149,6 +154,7 @@ export async function exerciseOwnProfile(page:Page,project:string,oldPassword:st
  const changed=page.waitForResponse(r=>r.url().endsWith('/api/user/update_password')&&r.request().method()==='POST');
  await passwordSubmit.click();
  expect((await changed).status()).toBe(200);
+ await expectLatestToast(page, 'Your login details have been updated');
  await expect(passwordDialog).toBeHidden();
 
  // Upload a generated 2x2 pixel PNG, not any personal image.
@@ -156,6 +162,7 @@ export async function exerciseOwnProfile(page:Page,project:string,oldPassword:st
  const uploaded=page.waitForResponse(r=>r.url().endsWith('/api/user/update_profile_image')&&r.request().method()==='POST');
  await page.locator('#profileImageInput').setInputFiles({name:'synthetic-avatar.png',mimeType:'image/png',buffer:image});
  expect((await uploaded).status()).toBe(200);
+ await expectLatestToast(page, 'Profile image updated successfully');
  const avatar=page.locator('#mainForm').getByRole('img',{name:'Profile Image',exact:true});
  await expect(avatar).toBeVisible();
  await expect.poll(()=>avatar.evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0);
