@@ -240,20 +240,17 @@
         <ng-template pTemplate="header">
             <tr role="row">
                 <th scope="col" class="sv-sortable-header" pSortableColumn="institutionName">
-                        <span>School Name</span><p-sortIcon field="institutionName"></p-sortIcon>
-                        <p-columnFilter type="text" field="institutionName" display="menu" placeholder="Search by school name"></p-columnFilter>
+                        <div class="sv-report-header"><span>School Name</span><span class="sv-report-header-tools"><p-sortIcon field="institutionName"></p-sortIcon><p-columnFilter type="text" field="institutionName" display="menu" placeholder="Search by school name"></p-columnFilter></span></div>
                     </th>
                     <th scope="col" class="sv-sortable-header" pSortableColumn="knownAs">
-                        <span>Known As</span><p-sortIcon field="knownAs"></p-sortIcon>
-                        <p-columnFilter type="text" field="knownAs" display="menu" placeholder="Search by known as name"></p-columnFilter>
+                        <div class="sv-report-header"><span>Known As</span><span class="sv-report-header-tools"><p-sortIcon field="knownAs"></p-sortIcon><p-columnFilter type="text" field="knownAs" display="menu" placeholder="Search by known as name"></p-columnFilter></span></div>
                     </th>
                     <th scope="col" class="sv-sortable-header" pSortableColumn="refNumber">
-                        <span>Reference Number</span><p-sortIcon field="refNumber"></p-sortIcon>
-                        <p-columnFilter type="text" field="refNumber" display="menu" placeholder="Search by reference"></p-columnFilter>
+                        <div class="sv-report-header"><span>Reference Number</span><span class="sv-report-header-tools"><p-sortIcon field="refNumber"></p-sortIcon><p-columnFilter type="text" field="refNumber" display="menu" placeholder="Search by reference"></p-columnFilter></span></div>
                     </th>
                     <th scope="col">Additional Info</th>
                     <th scope="col">Created Date</th>
-                    <th scope="col">Status</th>
+                    <th scope="col" class="sv-status-cell">Status</th>
                 <th scope="col" class="sv-actions-heading">Actions</th>
             </tr>
         </ng-template>
@@ -274,7 +271,7 @@
                     <td role="cell" data-label="Created Date">
                         <div class="sv-cell-value">{{(data.createDate | date: 'dd MMM yyyy') || 'N/A'}}</div>
                     </td>
-                    <td role="cell" data-label="Status">
+                    <td role="cell" data-label="Status" class="sv-status-cell">
                         <div class="sv-cell-value"><span class="sv-status" [ngClass]="{
                             'sv-status-info': data.status === 'Submitted',
                             'sv-status-warning': data.status === 'Under Investigation',
@@ -295,7 +292,7 @@
                             (click)="showInvestigatorDialog(data)" class="p-button-outlined sv-icon-button"></button>
                         <button *ngIf="configs.viewReporter" type="button" pButton pRipple icon="pi pi-id-card" aria-label="View reporter's details" title="View reporter's details"
                             (click)="showReporterDialog(data)" class="p-button-outlined sv-icon-button"></button>
-                        <button type="button" pButton pRipple icon="pi pi-verified" aria-label="View investigation history" title="View investigation history"
+                        <button type="button" pButton pRipple icon="pi pi-history" aria-label="View investigation history" title="View investigation history"
                             (click)="showInvestigationFeedback(data)" class="p-button-outlined sv-icon-button"></button>
                     </div>
                 </td>

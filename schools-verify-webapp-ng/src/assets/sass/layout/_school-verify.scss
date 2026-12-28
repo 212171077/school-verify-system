@@ -86,10 +86,10 @@ body .p-button:not(.p-button-outlined):not(.p-button-text):not(.p-button-link):n
 }
 body .p-button.p-button-outlined:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warning):not(.p-button-warn):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast) {
     color: var(--sv-primary);
-    border-color: var(--sv-primary);
-    background: transparent;
+    border-color: var(--sv-button-outline-border, var(--sv-primary));
+    background: var(--sv-button-outline-bg, transparent);
 
-    &:not(:disabled):hover { background: var(--sv-primary-soft); color: var(--sv-primary-hover); }
+    &:not(:disabled):hover { background: var(--sv-primary-soft); color: var(--sv-primary-hover); border-color: var(--sv-primary); }
 }
 
 
