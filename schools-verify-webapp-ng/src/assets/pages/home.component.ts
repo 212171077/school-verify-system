@@ -5,7 +5,7 @@ import { FormsModule, FormGroup, Validators, FormBuilder, ReactiveFormsModule } 
 import { Router } from '@angular/router';
 import { PublicHeaderComponent } from 'src/app/components/public-navigation/public-header.component';
 import { PublicFooterComponent } from 'src/app/components/public-navigation/public-footer.component';
-import { RevealOnScrollDirective } from 'src/app/directives/reveal-on-scroll.directive';
+import { LandingScrollRevealService, RevealOnScrollDirective } from 'src/app/directives/reveal-on-scroll.directive';
 import { finalize } from 'rxjs';
 import { InstitutionDetails } from 'src/app/model/institution-details';
 import { ReportedInstitution } from 'src/app/model/reported-institution';
@@ -33,7 +33,7 @@ import { MessageService } from 'primeng/api';
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
-  providers: [LATEST_TOAST_PROVIDER]
+  providers: [LATEST_TOAST_PROVIDER, LandingScrollRevealService]
 })
 export class HomeComponent {
   referenceNumber = '';

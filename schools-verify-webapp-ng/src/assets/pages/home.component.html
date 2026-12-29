@@ -3,7 +3,7 @@
   <app-public-header></app-public-header>
 
   <main>
-    <section class="hero" aria-labelledby="welcome-title">
+    <section class="hero" aria-labelledby="welcome-title" svRevealOnScroll>
       <div class="public-shell hero-layout">
         <div class="hero-copy">
           <div class="hero-eyebrow"><span class="eyebrow-dot"></span> Welcome to School Verify</div>
@@ -56,7 +56,7 @@
       </div>
     </section>
 
-    <section class="public-shell quick-actions" aria-label="School Verify services">
+    <section class="public-shell quick-actions" aria-label="School Verify services" svRevealOnScroll>
       <button type="button" class="action-card" (click)="scrollToDiv('reportSchool')">
         <span class="action-icon"><i class="pi pi-exclamation-circle" aria-hidden="true"></i></span>
         <span><strong>Report a school</strong><span>Tell us about a suspected bogus school.</span></span><i class="pi pi-arrow-right action-arrow" aria-hidden="true"></i>
@@ -109,7 +109,7 @@
           <p class="status-note"><i class="pi pi-info-circle" aria-hidden="true"></i> Operating status refers to whether a school is open or closed.</p>
         </div>
         <div *ngIf="!loading && !loadError && filteredInstitutions.length" class="school-card-grid" aria-label="School search results">
-          <article *ngFor="let institution of pageInstitutions" class="school-result-card" svRevealOnScroll>
+          <article *ngFor="let institution of pageInstitutions" class="school-result-card" svRevealOnScroll="school">
             <div class="school-card-header">
               <span class="school-card-icon"><i class="pi pi-building" aria-hidden="true"></i></span>
               <div class="school-card-identity">
