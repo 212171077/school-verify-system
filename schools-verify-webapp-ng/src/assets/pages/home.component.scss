@@ -359,11 +359,28 @@ textarea.form-control { resize: vertical; min-height: 110px; }
 }
 // Replay on entering the viewport. Opacity animates on the card itself so
 // its geometry and observation bounds remain stable. Only the contents move.
-.sv-scroll-revealed:not(.hero):not(.quick-actions):not(.school-result-card) {
+.sv-scroll-revealed {
   animation: landing-scroll-reveal 440ms cubic-bezier(.2,.75,.25,1) 1 backwards;
 }
-.about-card.sv-scroll-revealed:nth-child(2) { animation-delay: 70ms; }
-.about-card.sv-scroll-revealed:nth-child(3) { animation-delay: 140ms; }
+.hero.sv-scroll-revealed, .quick-actions.sv-scroll-revealed { animation: none; }
+// Stagger the information cards and their internal content independently.
+.about-card.sv-scroll-revealed {
+  animation: detail-scroll-reveal 330ms ease-out var(--sv-reveal-delay, 0ms) 1 both;
+}
+.about-card.sv-scroll-revealed > *, .privacy-policy-section.sv-scroll-revealed > h3 {
+  animation: detail-content-enter 360ms ease-out var(--sv-reveal-delay, 0ms) 1 both;
+}
+.contact-intro.sv-scroll-revealed, .contact-fields > .sv-scroll-revealed {
+  animation: detail-scroll-reveal 320ms ease-out var(--sv-reveal-delay, 0ms) 1 both;
+}
+.contact-intro.sv-scroll-revealed .contact-illustration svg {
+  transform-origin: center;
+  animation: contact-illustration-enter 500ms ease-out var(--sv-reveal-delay, 0ms) 1 both;
+}
+.privacy-card .sv-scroll-revealed {
+  animation: detail-scroll-reveal 360ms ease-out var(--sv-reveal-delay, 0ms) 1 both;
+}
+
 .school-result-card.sv-scroll-revealed {
   animation: school-scroll-reveal 220ms ease-out var(--sv-reveal-delay, 0ms) 1 both;
 }
@@ -374,7 +391,9 @@ textarea.form-control { resize: vertical; min-height: 110px; }
 }
 // Keyboard focus immediately exposes any control, even mid-sequence.
 .sv-scroll-revealed:focus-within,
-.school-result-card.sv-scroll-revealed:focus-within > * {
+.school-result-card.sv-scroll-revealed:focus-within > *,
+.sv-scroll-completed,
+.sv-scroll-completed .contact-illustration svg {
   animation: none !important;
   opacity: 1;
   transform: none;
@@ -382,6 +401,18 @@ textarea.form-control { resize: vertical; min-height: 110px; }
 @keyframes landing-scroll-reveal {
   from { opacity: .36; }
   to { opacity: 1; }
+}
+@keyframes detail-scroll-reveal {
+  from { opacity: .17; }
+  to { opacity: 1; }
+}
+@keyframes detail-content-enter {
+  from { transform: translateY(8px); }
+  to { transform: translateY(0); }
+}
+@keyframes contact-illustration-enter {
+  from { transform: translateY(10px) scale(.94); }
+  to { transform: translateY(0) scale(1); }
 }
 @keyframes school-scroll-reveal {
   from { opacity: 0; }

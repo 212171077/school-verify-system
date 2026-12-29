@@ -345,15 +345,15 @@
     <section class="public-shell about-section" id="aboutUs" aria-labelledby="about-title">
       <div class="section-heading" svRevealOnScroll><div><span class="section-kicker">Gauteng Department of Education</span><h2 id="about-title">About Us</h2></div></div>
       <div class="about-grid">
-        <article class="surface about-card" svRevealOnScroll><span class="action-icon"><i class="pi pi-book" aria-hidden="true"></i></span><h3>Our mandate</h3><p>The Gauteng Department of Education is mandated to provide compulsory basic education to all learners in the province progressively, including learners with special needs and early childhood education. The Department therefore seeks to provide access to quality teaching, learning and assessment for all learners in the Gauteng Province.</p></article>
-        <article class="surface about-card" svRevealOnScroll><span class="action-icon"><i class="pi pi-briefcase" aria-hidden="true"></i></span><h3>Our mission</h3><p>We are committed to provide functional and modern schools that enable quality teaching and learning that protect and promote the right of every learner to quality, equitable and relevant education.</p></article>
-        <article class="surface about-card" svRevealOnScroll><span class="action-icon"><i class="pi pi-star" aria-hidden="true"></i></span><h3>Our vision</h3><p>Every learner feels valued and inspired in our innovative education system.</p></article>
+        <article class="surface about-card" svRevealOnScroll="about"><span class="action-icon"><i class="pi pi-book" aria-hidden="true"></i></span><h3>Our mandate</h3><p>The Gauteng Department of Education is mandated to provide compulsory basic education to all learners in the province progressively, including learners with special needs and early childhood education. The Department therefore seeks to provide access to quality teaching, learning and assessment for all learners in the Gauteng Province.</p></article>
+        <article class="surface about-card" svRevealOnScroll="about"><span class="action-icon"><i class="pi pi-briefcase" aria-hidden="true"></i></span><h3>Our mission</h3><p>We are committed to provide functional and modern schools that enable quality teaching and learning that protect and promote the right of every learner to quality, equitable and relevant education.</p></article>
+        <article class="surface about-card" svRevealOnScroll="about"><span class="action-icon"><i class="pi pi-star" aria-hidden="true"></i></span><h3>Our vision</h3><p>Every learner feels valued and inspired in our innovative education system.</p></article>
       </div>
     </section>
 
     <section class="public-shell contact-section" id="contactUs" aria-labelledby="contact-title">
-      <div class="surface contact-card" svRevealOnScroll>
-        <div class="contact-intro">
+      <div class="surface contact-card">
+        <div class="contact-intro" svRevealOnScroll="contact">
           <div>
             <span class="section-kicker">Get in touch</span>
             <h2 id="contact-title">Contact us</h2>
@@ -381,21 +381,21 @@
           </div>
         </div>
         <form class="contact-fields" [formGroup]="contactForm" (ngSubmit)="submitContact()">
-          <div class="form-group"><label for="contactName">Full name</label><input id="contactName" formControlName="fullName" autocomplete="name" type="text" class="form-control" maxlength="100" /><div *ngIf="contactSubmitted && contactForm.controls.fullName.invalid" role="alert" class="error">Please enter a valid full name.</div></div>
-          <div class="form-group"><label for="contactEmail">Email address</label><input id="contactEmail" formControlName="email" autocomplete="email" type="email" class="form-control" /><div *ngIf="contactSubmitted && contactForm.controls.email.invalid" role="alert" class="error">Please enter a valid email address.</div></div>
-          <div class="form-group full-field"><label for="contactCell">Cell number</label><input id="contactCell" formControlName="cellNumber" autocomplete="tel" inputmode="tel" type="tel" class="form-control" /><div *ngIf="contactSubmitted && contactForm.controls.cellNumber.invalid" role="alert" class="error">Enter a valid South African cell number.</div></div>
-          <div class="form-group full-field"><label for="contactMessage">Message <span class="field-hint">(up to 500 characters)</span></label><textarea id="contactMessage" rows="4" maxlength="500" formControlName="message" class="form-control"></textarea><div *ngIf="contactSubmitted && contactForm.controls.message.invalid" role="alert" class="error">Please enter your message.</div></div>
-          <div class="form-actions"><button type="submit" class="sv-button" [disabled]="contactSubmitting">{{ contactSubmitting ? 'Sending…' : 'Send message' }} <i class="pi pi-send" aria-hidden="true"></i></button></div>
+          <div class="form-group" svRevealOnScroll="contact"><label for="contactName">Full name</label><input id="contactName" formControlName="fullName" autocomplete="name" type="text" class="form-control" maxlength="100" /><div *ngIf="contactSubmitted && contactForm.controls.fullName.invalid" role="alert" class="error">Please enter a valid full name.</div></div>
+          <div class="form-group" svRevealOnScroll="contact"><label for="contactEmail">Email address</label><input id="contactEmail" formControlName="email" autocomplete="email" type="email" class="form-control" /><div *ngIf="contactSubmitted && contactForm.controls.email.invalid" role="alert" class="error">Please enter a valid email address.</div></div>
+          <div class="form-group full-field" svRevealOnScroll="contact"><label for="contactCell">Cell number</label><input id="contactCell" formControlName="cellNumber" autocomplete="tel" inputmode="tel" type="tel" class="form-control" /><div *ngIf="contactSubmitted && contactForm.controls.cellNumber.invalid" role="alert" class="error">Enter a valid South African cell number.</div></div>
+          <div class="form-group full-field" svRevealOnScroll="contact"><label for="contactMessage">Message <span class="field-hint">(up to 500 characters)</span></label><textarea id="contactMessage" rows="4" maxlength="500" formControlName="message" class="form-control"></textarea><div *ngIf="contactSubmitted && contactForm.controls.message.invalid" role="alert" class="error">Please enter your message.</div></div>
+          <div class="form-actions" svRevealOnScroll="contact"><button type="submit" class="sv-button" [disabled]="contactSubmitting">{{ contactSubmitting ? 'Sending…' : 'Send message' }} <i class="pi pi-send" aria-hidden="true"></i></button></div>
         </form>
       </div>
     </section>
 
     <section class="public-shell privacy-section" id="dataPrivacy" aria-labelledby="privacy-title">
-      <div class="surface privacy-card" svRevealOnScroll>
-        <div class="section-heading"><div><span class="section-kicker">Your information</span><h2 id="privacy-title">Data Privacy</h2><p>Date: 31 May 2024</p></div><span class="action-icon"><i class="pi pi-shield" aria-hidden="true"></i></span></div>
+      <div class="surface privacy-card">
+        <div class="section-heading" svRevealOnScroll="privacy"><div><span class="section-kicker">Your information</span><h2 id="privacy-title">Data Privacy</h2><p>Date: 31 May 2024</p></div><span class="action-icon"><i class="pi pi-shield" aria-hidden="true"></i></span></div>
         <div class="data-privacy-content">
           <div class="privacy-column">
-            <section class="privacy-policy-section">
+            <section class="privacy-policy-section" svRevealOnScroll="privacy">
               <h3>Introduction:</h3>
               <p>Mashita Technologies (Pty) Ltd treats the app/website users' confidential information with
               the utmost discretion. The Protection of Personal Information Act 4 of 2013 (POPIA), which
@@ -404,7 +404,7 @@
               personal information and requires us to safeguard it appropriately. Personal information as
               defined by POPIA is any information that can be used to identify you as an individual.</p>
             </section>
-            <section class="privacy-policy-section">
+            <section class="privacy-policy-section" svRevealOnScroll="privacy">
               <h3>Why we collect your information?</h3>
               <ul>
               <li>Mashita Technologies (Pty) Ltd collects your information so that the investigators may
@@ -420,13 +420,13 @@
             </section>
           </div>
           <div class="privacy-column">
-            <section class="privacy-policy-section">
+            <section class="privacy-policy-section" svRevealOnScroll="privacy">
               <h3>How do we protect your information?</h3>
               <p>Mashita Technologies (Pty) Ltd is committed to ensuring that your information is secure. To
               prevent unauthorised access or disclosure, we have put reasonable physical, electronic and
               managerial procedures in place to safeguard and secure the information we collect.</p>
             </section>
-            <section class="privacy-policy-section">
+            <section class="privacy-policy-section" svRevealOnScroll="privacy">
               <h3>To whom will we disclose your information?</h3>
               <p>Mashita Technologies (Pty) Ltd is committed to ensuring that your information is secure. To
               prevent unauthorised access or disclosure, we have put reasonable physical, electronic and
@@ -437,7 +437,7 @@
               <li>South African Police Services, etc.</li>
               </ul>
             </section>
-            <section class="privacy-policy-section">
+            <section class="privacy-policy-section" svRevealOnScroll="privacy">
               <h3>How long will we keep your information?</h3>
               <p>Mashita Technologies (Pty) Ltd will keep your information only for as long as we need it for
               a lawful business purpose.</p>

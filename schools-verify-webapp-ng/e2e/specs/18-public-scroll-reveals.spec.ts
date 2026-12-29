@@ -6,7 +6,15 @@ const sections = [
   '#searchSchool .section-heading', '#reportSchool', '#checkStatus', '.help-card',
   '#aboutUs .section-heading', '#aboutUs .about-card:nth-child(1)',
   '#aboutUs .about-card:nth-child(2)', '#aboutUs .about-card:nth-child(3)',
-  '#contactUs .contact-card', '#dataPrivacy .privacy-card'
+  '#contactUs .contact-intro',
+  '#contactUs .contact-fields .form-group:nth-child(1)', '#contactUs .contact-fields .form-group:nth-child(2)',
+  '#contactUs .contact-fields .form-group:nth-child(3)', '#contactUs .contact-fields .form-group:nth-child(4)',
+  '#contactUs .form-actions', '#dataPrivacy .section-heading',
+  '#dataPrivacy .privacy-column:nth-child(1) .privacy-policy-section:nth-child(1)',
+  '#dataPrivacy .privacy-column:nth-child(1) .privacy-policy-section:nth-child(2)',
+  '#dataPrivacy .privacy-column:nth-child(2) .privacy-policy-section:nth-child(1)',
+  '#dataPrivacy .privacy-column:nth-child(2) .privacy-policy-section:nth-child(2)',
+  '#dataPrivacy .privacy-column:nth-child(2) .privacy-policy-section:nth-child(3)'
 ];
 
 async function seedSchools(page: Page, gate?: Promise<void>) {
@@ -26,7 +34,7 @@ async function checkReveal(element: Locator) {
   await expect(element).toHaveClass(revealed);
   const motion = await element.evaluate(el => {
     const animation = el.getAnimations().find(a =>
-      a instanceof CSSAnimation && /(?:landing|school)-scroll-reveal/.test(a.animationName));
+      a instanceof CSSAnimation && /(?:landing|school|detail)-scroll-reveal/.test(a.animationName));
     if (!animation) throw new Error('Expected an active scroll reveal');
     animation.pause();
     const delay = Number(animation.effect?.getTiming().delay ?? 0);
@@ -55,7 +63,7 @@ test('scrolling replays results and information cards without shifting their lay
   const cards = page.locator('.school-result-card');
   await expect(cards).toHaveCount(6);
   const last = cards.last();
-  const privacy = page.locator('#dataPrivacy .privacy-card');
+  const privacy = page.locator('#dataPrivacy .privacy-policy-section').last();
   await expect(last).not.toHaveClass(revealed);
   await expect(privacy).not.toHaveClass(revealed);
   // An off-screen element is never hidden while waiting for the observer.
@@ -86,9 +94,9 @@ test('scrolling replays results and information cards without shifting their lay
     const card = page.locator(selector);
     await scrollTo(card);
     await expect(card).toHaveClass(revealed);
-    expect(await card.evaluate(el => getComputedStyle(el).animationName)).toContain('landing-scroll-reveal');
+    expect(await card.evaluate(el => getComputedStyle(el).animationName)).toMatch(/(?:landing|detail)-scroll-reveal/);
   }
-  await expect(privacy.getByRole('heading', { name: 'Data Privacy', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Data Privacy', exact: true })).toBeVisible();
   const about = page.locator('#aboutUs .about-card').first();
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect(about).not.toHaveClass(revealed);
