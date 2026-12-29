@@ -289,4 +289,86 @@ textarea.form-control { resize: vertical; min-height: 110px; }
   .school-info-item { border-right: 0; }
   .school-info-item:last-child { border-bottom: 0; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+// Brief, CSS-only motion on the public landing page. Content and controls stay
+// in place and visible even when motion is disabled; each decorative animation
+// settles quickly instead of looping while a visitor reads or fills a form.
+.hero::after { animation: welcome-glow 4s ease-in-out 1; }
+.hero-eyebrow, .hero h1, .hero-lead, .hero-description {
+  animation: welcome-enter 560ms cubic-bezier(.22, 1, .36, 1) 1 both;
+}
+.hero h1 { animation-delay: 50ms; }
+.hero-lead { animation-delay: 100ms; }
+.hero-description { animation-delay: 150ms; }
+.hero-illustration { animation: illustration-enter 650ms ease-out 1 both; }
+.hero-sun { animation: sun-drift 4s ease-in-out 1; }
+.hero-shield { animation: shield-float 3.8s ease-in-out 1; }
+.hero-checkmark {
+  stroke-dasharray: 1;
+  animation: verification-check 650ms 200ms ease-out 1 both;
+}
+.hero-sparkle {
+  transform-box: fill-box; transform-origin: center;
+  animation: sparkle-accent 2s .35s ease-in-out 1 both;
+}
+.hero-sparkle-secondary { animation-delay: .65s; }
+.action-card .action-icon { animation: shortcut-enter 420ms ease-out 1 both; }
+.action-card:nth-child(2) .action-icon { animation-delay: 100ms; }
+.action-card:nth-child(3) .action-icon { animation-delay: 200ms; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .action-card { transition: border-color .18s ease, background .18s ease, box-shadow .18s ease; }
+  .hero-text-link > i, .action-arrow { transition: transform .2s ease; }
+  @media (hover: hover) and (pointer: fine) {
+    .action-card:hover { box-shadow: 0 8px 22px rgb(23 51 73 / 13%); }
+    .hero-text-link:hover > i, .action-card:hover .action-arrow { transform: translateX(3px); }
+  }
+  .hero-text-link:focus-visible > i, .action-card:focus-visible .action-arrow { transform: translateX(3px); }
+}
+
+@keyframes welcome-enter {
+  from { opacity: .88; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes welcome-glow {
+  0%, 100% { opacity: .4; }
+  50% { opacity: .68; }
+}
+@keyframes illustration-enter {
+  from { opacity: .85; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes sun-drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes shield-float {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-8px); }
+}
+@keyframes verification-check {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes sparkle-accent {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  45% { transform: scale(1.18); opacity: .75; }
+}
+@keyframes shortcut-enter {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.09); }
+}
+// Below-the-fold content uses a brief, one-time fade; no
+// translated containers, invisible placeholders, layout shifts or scroll loops.
+.sv-scroll-revealed { animation: landing-scroll-reveal 420ms cubic-bezier(.2,.75,.25,1) 1 backwards; }
+.school-result-card.sv-scroll-revealed:nth-child(3n + 2),
+.about-card.sv-scroll-revealed:nth-child(2) { animation-delay: 45ms; }
+.school-result-card.sv-scroll-revealed:nth-child(3n + 3),
+.about-card.sv-scroll-revealed:nth-child(3) { animation-delay: 90ms; }
+@keyframes landing-scroll-reveal {
+  from { opacity: .74; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

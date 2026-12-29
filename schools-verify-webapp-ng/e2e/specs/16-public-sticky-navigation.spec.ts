@@ -78,3 +78,80 @@ test('public menu remains sticky and footer branding is intact on both public pa
   await expect(page.locator('.directory-meta')).toContainText(/Showing \d+–\d+ of [\d,]+ schools?/);
   await assertUncovered('contactUs');
 });
+
+test('public navigation has readable icon links and fits through the responsive breakpoint', async ({ page }, info) => {
+  const mobile = info.project.name === 'mobile';
+  const widths = mobile ? [412, 360, 768, 1120] : [1320, 1121, 1920];
+  await page.setViewportSize({ width: widths[0], height: 820 });
+  await open(page, '');
+  const header = page.locator('app-public-header header');
+  const nav = header.getByRole('navigation', { name: 'Main navigation' });
+  const toggle = header.getByRole('button', { name: 'Toggle navigation' });
+  const links = ['Verify school', 'Report school', 'Track report', 'Top Achievers', 'About', 'Data Privacy', 'Login'];
+
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 820 });
+    await expect(header).toBeVisible();
+    if (width <= 1120) {
+      await expect(toggle).toBeVisible();
+      await expect(nav).toBeHidden();
+      await toggle.click();
+    } else {
+      await expect(toggle).toBeHidden();
+    }
+    await expect(nav.getByRole('link')).toHaveText(links);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    const boxes = await nav.getByRole('link').evaluateAll(elements => elements.map(element => {
+      const box = element.getBoundingClientRect();
+      const icon = element.querySelector('i');
+      return {
+        x: box.x, y: box.y, right: box.right, bottom: box.bottom, height: box.height,
+        icon: icon && getComputedStyle(icon, '::before').content,
+        decorative: icon?.getAttribute('aria-hidden')
+      };
+    }));
+    if (width > 1120) {
+      const brand = (await header.locator('.brand').boundingBox())!;
+      expect(boxes[0].x - (brand.x + brand.width)).toBeGreaterThanOrEqual(15);
+    }
+    for (const box of boxes) {
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(width + 1);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.icon).not.toBe('none');
+      expect(box.icon).not.toBeNull();
+      expect(box.decorative).toBe('true');
+    }
+    for (let i = 1; i < boxes.length; i++) {
+      if (width > 1120) {
+        expect(boxes[i].x).toBeGreaterThanOrEqual(boxes[i - 1].right);
+        expect(Math.abs(boxes[i].y - boxes[i - 1].y)).toBeLessThanOrEqual(1);
+      } else {
+        expect(boxes[i].y).toBeGreaterThanOrEqual(boxes[i - 1].bottom);
+      }
+    }
+    if (width === widths[0]) {
+      await test.info().attach('Updated public navigation', {
+        body: await page.screenshot({ animations: 'disabled', scale: 'css' }), contentType: 'image/png'
+      });
+    }
+    if (width <= 1120) await toggle.click();
+  }
+
+  await page.setViewportSize({ width: widths[0], height: 820 });
+  if (mobile) await toggle.click();
+  await nav.getByRole('link', { name: 'Data Privacy', exact: true }).click();
+  await expect(page).toHaveURL(/#\/#dataPrivacy$/);
+  const heading = page.locator('#dataPrivacy').getByRole('heading', { name: 'Data Privacy', exact: true });
+  await expect(heading).toBeInViewport();
+  await expect.poll(async () => (await heading.boundingBox())!.y - (await header.boundingBox())!.height).toBeGreaterThanOrEqual(0);
+  if (mobile) {
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await toggle.click();
+  }
+  await expect(nav.getByRole('link', { name: 'Data Privacy' })).toHaveAttribute('aria-current', 'location');
+  await expect(nav.locator('a.active')).toHaveCount(1);
+  await test.info().attach('Data Privacy selected in public navigation', {
+    body: await page.screenshot({ animations: 'disabled', scale: 'css' }), contentType: 'image/png'
+  });
+});

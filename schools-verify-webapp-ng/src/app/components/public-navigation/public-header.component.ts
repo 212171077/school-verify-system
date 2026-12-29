@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router';
 
 import { PublicScrollLinkDirective } from './public-scroll-link.directive';
 
@@ -14,6 +14,10 @@ import { PublicScrollLinkDirective } from './public-scroll-link.directive';
   styles: [':host { position: sticky; top: 0; z-index: 40; }']
 })
 export class PublicHeaderComponent {
+  // Only highlight the selected landing-page fragment, not every home link.
+  readonly sectionMatch: IsActiveMatchOptions = {
+    paths: 'exact', fragment: 'exact', queryParams: 'ignored', matrixParams: 'ignored'
+  };
   mobileMenuOpen = false;
 
   closeMenu(): void {
