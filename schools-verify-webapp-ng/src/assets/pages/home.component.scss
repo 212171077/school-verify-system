@@ -290,8 +290,8 @@ textarea.form-control { resize: vertical; min-height: 110px; }
   .school-info-item:last-child { border-bottom: 0; }
 }
 // Brief, CSS-only motion on the public landing page. Content and controls stay
-// in place and visible even when motion is disabled; decorative motion settles
-// within five seconds instead of looping while a visitor reads or fills a form.
+// in place and visible even when motion is disabled; each decorative animation
+// settles quickly instead of looping while a visitor reads or fills a form.
 .hero::after { animation: welcome-glow 4s ease-in-out 1; }
 .hero-eyebrow, .hero h1, .hero-lead, .hero-description {
   animation: welcome-enter 560ms cubic-bezier(.22, 1, .36, 1) 1 both;
@@ -357,6 +357,18 @@ textarea.form-control { resize: vertical; min-height: 110px; }
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.09); }
 }
+// Below-the-fold content uses a brief, one-time fade; no
+// translated containers, invisible placeholders, layout shifts or scroll loops.
+.sv-scroll-revealed { animation: landing-scroll-reveal 420ms cubic-bezier(.2,.75,.25,1) 1 backwards; }
+.school-result-card.sv-scroll-revealed:nth-child(3n + 2),
+.about-card.sv-scroll-revealed:nth-child(2) { animation-delay: 45ms; }
+.school-result-card.sv-scroll-revealed:nth-child(3n + 3),
+.about-card.sv-scroll-revealed:nth-child(3) { animation-delay: 90ms; }
+@keyframes landing-scroll-reveal {
+  from { opacity: .74; }
+  to { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

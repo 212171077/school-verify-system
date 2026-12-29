@@ -73,7 +73,7 @@
 
     <section class="public-shell search-section" id="searchSchool" aria-labelledby="search-title" [attr.aria-busy]="loading">
       <div class="search-panel">
-        <div class="section-heading">
+        <div class="section-heading" svRevealOnScroll>
           <div><span class="section-kicker">School directory</span><h2 id="search-title">Search Schools in Gauteng</h2>
             <p>Find accredited school records by name, province, school phase or address.</p>
           </div>
@@ -109,7 +109,7 @@
           <p class="status-note"><i class="pi pi-info-circle" aria-hidden="true"></i> Operating status refers to whether a school is open or closed.</p>
         </div>
         <div *ngIf="!loading && !loadError && filteredInstitutions.length" class="school-card-grid" aria-label="School search results">
-          <article *ngFor="let institution of pageInstitutions" class="school-result-card">
+          <article *ngFor="let institution of pageInstitutions" class="school-result-card" svRevealOnScroll>
             <div class="school-card-header">
               <span class="school-card-icon"><i class="pi pi-building" aria-hidden="true"></i></span>
               <div class="school-card-identity">
@@ -149,7 +149,7 @@
     </section>
 
     <div class="public-shell service-grid">
-      <section id="reportSchool" class="surface report-card" aria-labelledby="report-title">
+      <section id="reportSchool" class="surface report-card" svRevealOnScroll aria-labelledby="report-title">
         <div class="section-heading">
           <div><span class="section-kicker">Report a concern</span><h2 id="report-title">Report a School</h2>
           <p>We deploy all efforts to protect the private nature of your personal information.</p></div>
@@ -315,7 +315,7 @@
       </section>
 
       <aside class="status-column">
-        <section class="surface status-card" id="checkStatus" aria-labelledby="status-title">
+        <section class="surface status-card" id="checkStatus" svRevealOnScroll aria-labelledby="status-title">
           <div class="service-card-heading">
             <span class="action-icon"><i class="pi pi-file" aria-hidden="true"></i></span>
             <div><span class="section-kicker">Report tracking</span><h2 id="status-title">Check Reported School Status</h2></div>
@@ -331,7 +331,7 @@
           </form>
           <p class="status-help"><i class="pi pi-envelope" aria-hidden="true"></i><span>Your reference number is in the email you received after submitting a report.</span></p>
         </section>
-        <section class="surface help-card">
+        <section class="surface help-card" svRevealOnScroll>
           <div class="service-card-heading">
             <span class="action-icon"><i class="pi pi-question-circle" aria-hidden="true"></i></span>
             <h3>Need assistance?</h3>
@@ -343,16 +343,16 @@
     </div>
 
     <section class="public-shell about-section" id="aboutUs" aria-labelledby="about-title">
-      <div class="section-heading"><div><span class="section-kicker">Gauteng Department of Education</span><h2 id="about-title">About Us</h2></div></div>
+      <div class="section-heading" svRevealOnScroll><div><span class="section-kicker">Gauteng Department of Education</span><h2 id="about-title">About Us</h2></div></div>
       <div class="about-grid">
-        <article class="surface about-card"><span class="action-icon"><i class="pi pi-book" aria-hidden="true"></i></span><h3>Our mandate</h3><p>The Gauteng Department of Education is mandated to provide compulsory basic education to all learners in the province progressively, including learners with special needs and early childhood education. The Department therefore seeks to provide access to quality teaching, learning and assessment for all learners in the Gauteng Province.</p></article>
-        <article class="surface about-card"><span class="action-icon"><i class="pi pi-briefcase" aria-hidden="true"></i></span><h3>Our mission</h3><p>We are committed to provide functional and modern schools that enable quality teaching and learning that protect and promote the right of every learner to quality, equitable and relevant education.</p></article>
-        <article class="surface about-card"><span class="action-icon"><i class="pi pi-star" aria-hidden="true"></i></span><h3>Our vision</h3><p>Every learner feels valued and inspired in our innovative education system.</p></article>
+        <article class="surface about-card" svRevealOnScroll><span class="action-icon"><i class="pi pi-book" aria-hidden="true"></i></span><h3>Our mandate</h3><p>The Gauteng Department of Education is mandated to provide compulsory basic education to all learners in the province progressively, including learners with special needs and early childhood education. The Department therefore seeks to provide access to quality teaching, learning and assessment for all learners in the Gauteng Province.</p></article>
+        <article class="surface about-card" svRevealOnScroll><span class="action-icon"><i class="pi pi-briefcase" aria-hidden="true"></i></span><h3>Our mission</h3><p>We are committed to provide functional and modern schools that enable quality teaching and learning that protect and promote the right of every learner to quality, equitable and relevant education.</p></article>
+        <article class="surface about-card" svRevealOnScroll><span class="action-icon"><i class="pi pi-star" aria-hidden="true"></i></span><h3>Our vision</h3><p>Every learner feels valued and inspired in our innovative education system.</p></article>
       </div>
     </section>
 
     <section class="public-shell contact-section" id="contactUs" aria-labelledby="contact-title">
-      <div class="surface contact-card">
+      <div class="surface contact-card" svRevealOnScroll>
         <div class="contact-intro">
           <div>
             <span class="section-kicker">Get in touch</span>
@@ -391,7 +391,7 @@
     </section>
 
     <section class="public-shell privacy-section" id="dataPrivacy" aria-labelledby="privacy-title">
-      <div class="surface privacy-card">
+      <div class="surface privacy-card" svRevealOnScroll>
         <div class="section-heading"><div><span class="section-kicker">Your information</span><h2 id="privacy-title">Data Privacy</h2><p>Date: 31 May 2024</p></div><span class="action-icon"><i class="pi pi-shield" aria-hidden="true"></i></span></div>
         <div class="data-privacy-content">
           <div class="privacy-column">
