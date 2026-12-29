@@ -1,5 +1,5 @@
 import { LATEST_TOAST_PROVIDER } from 'src/app/services/latest-toast.service';
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, FormGroup, Validators, FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -36,6 +36,7 @@ import { MessageService } from 'primeng/api';
   providers: [LATEST_TOAST_PROVIDER, LandingScrollRevealService]
 })
 export class HomeComponent {
+  @ViewChild(PublicHeaderComponent) private publicHeader?: PublicHeaderComponent;
   referenceNumber = '';
   institutions: InstitutionDetails[] = [];
   searchValue = '';
@@ -172,6 +173,7 @@ export class HomeComponent {
   scrollToDiv(id: string): void {
     const target = document.getElementById(id);
     if (target) {
+      this.publicHeader?.preferSection(id);
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
     }
