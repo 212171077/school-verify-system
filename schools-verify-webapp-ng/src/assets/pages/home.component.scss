@@ -129,8 +129,8 @@ p { margin: 0 0 12px; }
 .directory-page-buttons { display: flex; gap: 9px; }
 .directory-page-buttons .sv-button { min-height: 42px; font-size: 13px; }
 
-.service-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 22px; margin-top: 25px; align-items: stretch; }
-#reportSchool,#checkStatus,#aboutUs,#contactUs,#dataPrivacy { scroll-margin-top: 91px; }
+.service-grid { display: grid; grid-template-columns: 1fr; gap: 22px; margin-top: 25px; align-items: stretch; }
+#reportSchool,#checkStatus,#aboutUs,#contactUs,#topAchievers,#dataPrivacy { scroll-margin-top: 91px; }
 .report-card { min-width: 0; display: flex; flex-direction: column; }
 .report-card > .privacy-note { margin-top: auto; padding-top: 17px; }
 .report-stepper { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; margin: 21px 0 26px; list-style: none; gap: 8px; }
@@ -155,8 +155,8 @@ textarea.form-control { resize: vertical; min-height: 110px; }
 .error { color: #a32c27; font-size: 12px; line-height: 1.4; }
 .privacy-note,.status-help { color: var(--sv-muted); display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; font-size: 12px; margin: 17px 0 0; }
 .privacy-note i,.status-help i { color: var(--sv-primary); }
-.status-column { display: grid; grid-template-rows: minmax(min-content, 1fr) auto; gap: 18px; min-width: 0; }
-.status-column > .surface { display: flex; flex-direction: column; padding: 22px; min-width: 0; }
+.status-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 22px; min-width: 0; align-items: stretch; }
+.status-row > .surface { display: flex; flex-direction: column; padding: 22px; min-width: 0; }
 .service-card-heading { display: flex; align-items: center; gap: 11px; margin-bottom: 9px; }
 .service-card-heading > div { min-width: 0; }
 .service-card-heading .action-icon { width: 40px; height: 40px; }
@@ -164,14 +164,14 @@ textarea.form-control { resize: vertical; min-height: 110px; }
 .service-card-heading h2,.service-card-heading h3 { margin: 0; }
 .status-card h2 { font-size: 21px; }
 .status-card p,.help-card p { color: var(--sv-muted); font-size: 14px; line-height: 1.45; margin-bottom: 10px; }
-.check-status-form { display: grid; gap: 10px; margin: 3px 0 12px; }
+.check-status-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; margin: 3px 0 12px; }
 .check-status-form .sv-button { width: 100%; justify-content: space-between; }
 .status-card .status-help { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 8px; padding-top: 12px; border-top: 1px solid var(--sv-border); font-size: 12px; margin: auto 0 0; }
 .status-help i { margin-top: 3px; flex-shrink: 0; }
 .help-card { background: #edf5fa; box-shadow: none; }
 .help-card .action-icon { background: #dcecf5; }
 .help-card .sv-button { width: 100%; margin-top: auto; }
-.about-section,.contact-section,.privacy-section { margin-top: 37px; }
+.about-section,.contact-section,.achievers-section,.privacy-section { margin-top: 37px; }
 .about-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
 .about-card .action-icon { margin-bottom: 15px; }
 .about-card p { color: var(--sv-muted); margin: 0; font-size: 14px; }
@@ -216,12 +216,13 @@ textarea.form-control { resize: vertical; min-height: 110px; }
 :host ::ng-deep .sv-public-dialog { border-radius: 12px; max-height: 90dvh; }
 
 @media (max-width: 980px) {
-  #searchSchool,#reportSchool,#checkStatus,#aboutUs,#contactUs,#dataPrivacy { scroll-margin-top: 85px; }
+  #searchSchool,#reportSchool,#checkStatus,#aboutUs,#contactUs,#topAchievers,#dataPrivacy { scroll-margin-top: 85px; }
   .school-result-card { grid-template-columns: minmax(220px,1fr) minmax(0,1fr) minmax(105px,.4fr); gap: 13px; }
   .school-card-details { grid-template-columns: 1fr; gap: 7px; }
   .hero-layout { gap: 24px; padding-block: 29px 64px; min-height: 300px; }
   .hero-illustration { min-height: auto; }
-  .service-grid { grid-template-columns: minmax(0, 1.7fr) minmax(250px, 1fr); gap: 16px; }
+  .service-grid, .status-row { gap: 16px; }
+  .status-row { grid-template-columns: minmax(0, 1.7fr) minmax(250px, 1fr); }
   .action-card { gap: 8px; padding: 10px; }
   .action-card .action-icon { width: 34px; height: 38px; border-radius: 8px; }
   .action-card .action-arrow { display: none; }
@@ -249,9 +250,10 @@ textarea.form-control { resize: vertical; min-height: 110px; }
   .action-card > span:nth-child(2) > span { display: none; }
   .action-card .action-icon { width: 32px; height: 32px; font-size: 16px; }
   .service-grid { grid-template-columns: 1fr; margin-top: 18px; }
-  .status-column { grid-template-rows: auto auto; }
-  .status-column > .surface { padding: 18px; }
-  .about-section,.contact-section,.privacy-section { margin-top: 25px; }
+  .status-row { grid-template-columns: 1fr; }
+  .status-row > .surface { padding: 18px; }
+  .check-status-form { grid-template-columns: 1fr; }
+  .about-section,.contact-section,.achievers-section,.privacy-section { margin-top: 25px; }
   .about-grid,.contact-card { grid-template-columns: 1fr; }
   .data-privacy-content { grid-template-columns: 1fr; gap: 22px; margin-top: 18px; }
   .privacy-column + .privacy-column { border-left: 0; border-top: 1px solid var(--sv-border); padding: 18px 0 0; }

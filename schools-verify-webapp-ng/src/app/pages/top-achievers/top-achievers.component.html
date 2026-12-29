@@ -1,73 +1,67 @@
-<div class="achievers-page">
-  <app-public-header></app-public-header>
-  <main>
-    <section class="achievers-header">
-      <div class="achievers-shell achievers-hero">
-        <div>
-          <span class="eyebrow"><i class="pi pi-star" aria-hidden="true"></i> Learner achievement</span>
-          <h1 class="achievers-title">Gauteng Top Achievers</h1>
-          <p class="achievers-subtitle">Class of {{ topAchieversData.academicYear }} · 2025 Matric Results</p>
-          <p>Recognising the outstanding accomplishments of Gauteng's learners.</p>
-        </div>
-        <div class="hero-emblem" aria-hidden="true">
-          <svg viewBox="0 0 96 96" width="91" height="91" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M26 19H70V42C70 55 60 65 48 65C36 65 26 55 26 42V19Z" fill="#E9C969" stroke="#F5E6B3" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M26 25H13V33C13 44 19 50 29 50M70 25H83V33C83 44 77 50 67 50M48 64V79M32 80H64" stroke="#F5E6B3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M48 27L51 34L59 35L53 40L55 48L48 44L41 48L43 40L37 35L45 34L48 27Z" fill="#173349"/>
-          </svg>
-        </div>
-      </div>
-    </section>
-    <div class="achievers-shell achievers-content">
-      <section class="section-container" aria-labelledby="top-three">
-        <div class="section-head">
-          <div><span class="section-kicker">Overall performance</span><h2 id="top-three">Top Three Overall Performing Learners</h2></div>
-          <span class="year-badge">{{ topAchieversData.academicYear }}</span>
-        </div>
-        <div class="ranking-grid">
-          <article class="ranking-card" *ngFor="let learner of topAchieversData.topThree" [class.first-place]="learner.rank === 1">
-            <div class="ranking-top"><span class="rank-label" [class.rank-gold]="learner.rank === 1" [class.rank-silver]="learner.rank === 2" [class.rank-bronze]="learner.rank === 3"><i class="pi pi-star" aria-hidden="true"></i> {{ learner.rank === 1 ? '1st place' : learner.rank === 2 ? '2nd place' : '3rd place' }}</span><span class="rank-number" aria-hidden="true">0{{ learner.rank }}</span></div>
-            <div class="ranking-identity"><span class="initial-avatar" aria-hidden="true">{{ getInitials(learner.learnerName) }}</span>
-              <div><h3 class="achiever-name">{{ learner.learnerName }}</h3><p class="achiever-detail">{{ learner.school }}</p></div>
-            </div>
-            <div class="ranking-meta"><i class="pi pi-map-marker" aria-hidden="true"></i><span>{{ learner.district }}</span></div>
-            <p class="achievement-badge" *ngIf="learner.achievement"><i class="pi pi-star" aria-hidden="true"></i> {{ learner.achievement }}</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="section-container" *ngIf="topAchieversData.ministerialAwards?.length" aria-labelledby="special-awards">
-        <div class="section-head"><div><span class="section-kicker">Special recognition</span><h2 id="special-awards">Special Ministerial &amp; Achiever Awards</h2></div></div>
-        <div class="awards-grid">
-          <article class="award-card" *ngFor="let award of topAchieversData.ministerialAwards">
-            <div class="award-header"><span class="award-icon"><i class="pi pi-star" aria-hidden="true"></i></span><span class="award-label">{{ award.award }}</span></div>
-            <div class="ranking-identity"><span class="initial-avatar award-avatar" aria-hidden="true">{{ getInitials(award.learnerName) }}</span><div><h3>{{ award.learnerName }}</h3><p>{{ award.school }}</p></div></div>
-            <p class="ranking-meta"><i class="pi pi-map-marker" aria-hidden="true"></i> {{ award.location }}</p>
-            <p class="recognition-text">{{ award.recognition }}</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="section-container" *ngIf="topAchieversData.notedAchievers?.length" aria-labelledby="noted-achievers">
-        <div class="section-head"><div><span class="section-kicker">Academic excellence</span><h2 id="noted-achievers">Other Noted Achievers</h2></div></div>
-        <div class="noted-grid">
-          <article class="noted-achiever-card" *ngFor="let achiever of topAchieversData.notedAchievers">
-            <div class="ranking-identity"><span class="initial-avatar award-avatar" aria-hidden="true">{{ getInitials(achiever.learnerName) }}</span><div><h3>{{ achiever.learnerName }}</h3><p>{{ achiever.school }}</p></div></div>
-            <div class="distinctions-badge"><strong>{{ achiever.distinctions }}</strong><span>Distinctions</span></div>
-          </article>
-        </div>
-      </section>
-
-      <section class="section-container" aria-labelledby="more-info">
-        <div class="section-head"><div><span class="section-kicker">Additional information</span><h2 id="more-info">School performance insights</h2></div></div>
-        <div class="info-cards-grid">
-          <article class="info-card"><span class="info-card-icon"><i class="pi pi-chart-bar" aria-hidden="true"></i></span><div><h3>Gauteng Pass Rates by District</h3><p>View detailed pass rate statistics across all districts in Gauteng</p><span class="coming-soon-badge">Coming Soon</span></div></article>
-          <article class="info-card"><span class="info-card-icon"><i class="pi pi-building" aria-hidden="true"></i></span><div><h3>Top Performing Township Schools</h3><p>Discover the best-performing township schools for the Class of 2025</p><span class="coming-soon-badge">Coming Soon</span></div></article>
-        </div>
-      </section>
-
-      <div class="footer-actions"><i class="pi pi-info-circle" aria-hidden="true"></i><p>For more information about the 2025 Matric Results and school performance metrics, visit the Gauteng Department of Education website.</p></div>
+<div class="achievers-header" svRevealOnScroll="achievers">
+  <div class="achievers-hero">
+    <div>
+      <span class="eyebrow"><i class="pi pi-star" aria-hidden="true"></i> Learner achievement</span>
+      <h2 class="achievers-title" id="achievers-title">Gauteng Top Achievers</h2>
+      <p class="achievers-subtitle">Class of {{ topAchieversData.academicYear }} · 2025 Matric Results</p>
+      <p>Recognising the outstanding accomplishments of Gauteng's learners.</p>
     </div>
-  </main>
-  <app-public-footer></app-public-footer>
+    <div class="hero-emblem" aria-hidden="true">
+      <svg viewBox="0 0 96 96" width="91" height="91" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M26 19H70V42C70 55 60 65 48 65C36 65 26 55 26 42V19Z" fill="#E9C969" stroke="#F5E6B3" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M26 25H13V33C13 44 19 50 29 50M70 25H83V33C83 44 77 50 67 50M48 64V79M32 80H64" stroke="#F5E6B3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M48 27L51 34L59 35L53 40L55 48L48 44L41 48L43 40L37 35L45 34L48 27Z" fill="#173349"/>
+      </svg>
+    </div>
+  </div>
+</div>
+<div class="achievers-content">
+  <section class="section-container" aria-labelledby="top-three">
+    <div class="section-head" svRevealOnScroll="achievers">
+      <div><span class="section-kicker">Overall performance</span><h3 id="top-three">Top Three Overall Performing Learners</h3></div>
+      <span class="year-badge">{{ topAchieversData.academicYear }}</span>
+    </div>
+    <div class="ranking-grid">
+      <article class="ranking-card" svRevealOnScroll="achievers" *ngFor="let learner of topAchieversData.topThree" [class.first-place]="learner.rank === 1">
+        <div class="ranking-top"><span class="rank-label" [class.rank-gold]="learner.rank === 1" [class.rank-silver]="learner.rank === 2" [class.rank-bronze]="learner.rank === 3"><i class="pi pi-star" aria-hidden="true"></i> {{ learner.rank === 1 ? '1st place' : learner.rank === 2 ? '2nd place' : '3rd place' }}</span><span class="rank-number" aria-hidden="true">0{{ learner.rank }}</span></div>
+        <div class="ranking-identity"><span class="initial-avatar" aria-hidden="true">{{ getInitials(learner.learnerName) }}</span>
+          <div><h4 class="achiever-name">{{ learner.learnerName }}</h4><p class="achiever-detail">{{ learner.school }}</p></div>
+        </div>
+        <div class="ranking-meta"><i class="pi pi-map-marker" aria-hidden="true"></i><span>{{ learner.district }}</span></div>
+        <p class="achievement-badge" *ngIf="learner.achievement"><i class="pi pi-star" aria-hidden="true"></i> {{ learner.achievement }}</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section-container" *ngIf="topAchieversData.ministerialAwards?.length" aria-labelledby="special-awards">
+    <div class="section-head" svRevealOnScroll="achievers"><div><span class="section-kicker">Special recognition</span><h3 id="special-awards">Special Ministerial &amp; Achiever Awards</h3></div></div>
+    <div class="awards-grid">
+      <article class="award-card" svRevealOnScroll="achievers" *ngFor="let award of topAchieversData.ministerialAwards">
+        <div class="award-header"><span class="award-icon"><i class="pi pi-star" aria-hidden="true"></i></span><span class="award-label">{{ award.award }}</span></div>
+        <div class="ranking-identity"><span class="initial-avatar award-avatar" aria-hidden="true">{{ getInitials(award.learnerName) }}</span><div><h4>{{ award.learnerName }}</h4><p>{{ award.school }}</p></div></div>
+        <p class="ranking-meta"><i class="pi pi-map-marker" aria-hidden="true"></i> {{ award.location }}</p>
+        <p class="recognition-text">{{ award.recognition }}</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section-container" *ngIf="topAchieversData.notedAchievers?.length" aria-labelledby="noted-achievers">
+    <div class="section-head" svRevealOnScroll="achievers"><div><span class="section-kicker">Academic excellence</span><h3 id="noted-achievers">Other Noted Achievers</h3></div></div>
+    <div class="noted-grid">
+      <article class="noted-achiever-card" svRevealOnScroll="achievers" *ngFor="let achiever of topAchieversData.notedAchievers">
+        <div class="ranking-identity"><span class="initial-avatar award-avatar" aria-hidden="true">{{ getInitials(achiever.learnerName) }}</span><div><h4>{{ achiever.learnerName }}</h4><p>{{ achiever.school }}</p></div></div>
+        <div class="distinctions-badge"><strong>{{ achiever.distinctions }}</strong><span>Distinctions</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section-container" aria-labelledby="more-info">
+    <div class="section-head" svRevealOnScroll="achievers"><div><span class="section-kicker">Additional information</span><h3 id="more-info">School performance insights</h3></div></div>
+    <div class="info-cards-grid">
+      <article class="info-card" svRevealOnScroll="achievers"><span class="info-card-icon"><i class="pi pi-chart-bar" aria-hidden="true"></i></span><div><h4>Gauteng Pass Rates by District</h4><p>View detailed pass rate statistics across all districts in Gauteng</p><span class="coming-soon-badge">Coming Soon</span></div></article>
+      <article class="info-card" svRevealOnScroll="achievers"><span class="info-card-icon"><i class="pi pi-building" aria-hidden="true"></i></span><div><h4>Top Performing Township Schools</h4><p>Discover the best-performing township schools for the Class of 2025</p><span class="coming-soon-badge">Coming Soon</span></div></article>
+    </div>
+  </section>
+
+  <div class="footer-actions" svRevealOnScroll="achievers"><i class="pi pi-info-circle" aria-hidden="true"></i><p>For more information about the 2025 Matric Results and school performance metrics, visit the Gauteng Department of Education website.</p></div>
 </div>

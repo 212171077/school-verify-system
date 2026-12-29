@@ -1,35 +1,20 @@
-:host {
-  display: block;
-  --sv-background: #f5f7fa;
-  --sv-surface: #fff;
-  --sv-navy: #173349;
-  --sv-primary: #086da5;
-  --sv-primary-dark: #065783;
-  --sv-primary-light: #e8f3f9;
-  --sv-border: #e2e8f0;
-  --sv-muted: #526779;
-  --sv-text: #233d50;
-  --sv-shadow: 0 5px 24px rgb(23 51 73 / 6%);
-  font: 15px/1.55 Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  color: var(--sv-text);
-}
+/* Embedded in the public homepage, inheriting its theme and width. */
+:host { display: block; font: inherit; color: inherit; }
 :host, :host * { box-sizing: border-box; }
-.achievers-page { min-height: 100vh; background: var(--sv-background); }
-.achievers-shell { width: min(calc(100% - 48px),1240px); margin-inline: auto; }
-.achievers-header { background: var(--sv-navy); color: #fff; }
-.achievers-hero { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding-block: 39px 42px; min-height: 226px; }
+.achievers-header { background: linear-gradient(115deg, var(--sv-navy) 20%, #195573 100%); color: #fff; border-radius: 12px; }
+.achievers-hero { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 25px 27px; min-height: 150px; }
 .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: #c7e9f8; font-size: 12px; font-weight: 750; letter-spacing: .085em; text-transform: uppercase; }
-.achievers-title { color: #fff; font-size: clamp(29px,4vw,48px); font-weight: 750; letter-spacing: -.035em; line-height: 1.15; margin: 10px 0 7px; }
+.achievers-title { color: #fff; font-size: clamp(25px,3vw,34px); font-weight: 750; letter-spacing: -.035em; line-height: 1.15; margin: 10px 0 7px; }
 .achievers-subtitle { color: #eaf7ff; font-size: 19px; font-weight: 600; margin: 0 0 10px; }
 .achievers-hero p:last-child { color: #cbdfeb; margin: 0; }
-.hero-emblem { display: grid; place-items: center; font-size: 75px; width: 150px; height: 150px; flex-shrink: 0; border-radius: 16px; border: 1px solid #608499; background: #274a61; color: #efdb9c; }
-.achievers-content { padding: 28px 0 0; }
-.section-container { background: #fff; border: 1px solid var(--sv-border); border-radius: 12px; box-shadow: 0 5px 24px rgb(23 51 73 / 6%); margin-bottom: 22px; padding: 26px; }
+.hero-emblem { display: grid; place-items: center; font-size: 75px; width: 112px; height: 112px; flex-shrink: 0; border-radius: 16px; border: 1px solid #608499; background: #274a61; color: #efdb9c; }
+.achievers-content { padding: 18px 0 0; }
+.section-container { background: #fff; border: 1px solid var(--sv-border); border-radius: 12px; box-shadow: 0 5px 24px rgb(23 51 73 / 6%); margin-bottom: 18px; padding: 26px; }
 .section-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 19px; }
 .section-kicker { color: var(--sv-primary-dark); display: block; font-size: 11px; font-weight: 750; letter-spacing: .085em; text-transform: uppercase; margin-bottom: 5px; }
-h2,h3 { color: var(--sv-navy); letter-spacing: -.018em; line-height: 1.25; font-weight: 700; margin: 0 0 5px; }
-h2 { font-size: clamp(21px,2vw,27px); }
-h3 { font-size: 17px; overflow-wrap: anywhere; }
+h3,h4 { color: var(--sv-navy); letter-spacing: -.018em; line-height: 1.25; font-weight: 700; margin: 0 0 5px; }
+h3 { font-size: clamp(19px,2vw,24px); }
+h4 { font-size: 17px; overflow-wrap: anywhere; }
 p { margin: 0; }
 .year-badge { display: inline-block; color: var(--sv-primary-dark); background: var(--sv-primary-light); border-radius: 7px; font-size: 12px; font-weight: 650; padding: 7px 12px; white-space: nowrap; }
 .ranking-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 15px; }
@@ -70,8 +55,7 @@ p { margin: 0; }
 .footer-actions i { color: var(--sv-primary); }
 @media (max-width: 970px) { .ranking-grid { grid-template-columns: 1fr; } .ranking-card { min-height: auto; } }
 @media (max-width: 760px) {
-  .achievers-shell { width: calc(100% - 28px); }
-  .achievers-hero { padding-block: 26px; min-height: 0; }
+  .achievers-hero { padding: 22px 18px; min-height: 0; }
   .hero-emblem { display: none; }
   .achievers-subtitle { font-size: 16px; }
   .achievers-hero p:last-child { font-size: 13px; }
@@ -84,3 +68,28 @@ p { margin: 0; }
   .ranking-identity { gap: 9px; }
 }
 @media (max-width: 360px) { .noted-achiever-card { flex-wrap: wrap; } }
+
+
+// Match the homepage scroll-reveal pattern with lightweight, replayable
+// staggered fades. Animate card contents instead of the card geometry.
+.sv-scroll-revealed {
+  animation: achiever-scroll-reveal 340ms ease-out var(--sv-reveal-delay, 0ms) 1 both;
+}
+.achievers-header.sv-scroll-revealed .hero-emblem,
+.ranking-card.sv-scroll-revealed > *,
+.award-card.sv-scroll-revealed > *,
+.noted-achiever-card.sv-scroll-revealed > *,
+.info-card.sv-scroll-revealed > * {
+  animation: achiever-content-enter 340ms ease-out var(--sv-reveal-delay, 0ms) 1 both;
+}
+@keyframes achiever-scroll-reveal {
+  from { opacity: .17; }
+  to { opacity: 1; }
+}
+@keyframes achiever-content-enter {
+  from { transform: translateY(8px); }
+  to { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

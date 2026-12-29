@@ -68,13 +68,12 @@ import { AllIncidentsComponent } from './pages/all-incidents/all-incidents.compo
 import { MyIncidentsComponent } from './pages/my-incidents/my-incidents.component';
 import { IncidentsViewComponent } from './pages/incidents-view/incidents-view.component';
 import { ReportedSchoolsViewComponent } from './pages/reported-schools-view/reported-schools-view.component';
-import { TopAchieversComponent } from './pages/top-achievers/top-achievers.component';
 
 @NgModule({
     imports: [
         RouterModule.forRoot([
             { path: '', component: HomeComponent },
-            { path: 'top-achievers', component: TopAchieversComponent },
+            { path: 'top-achievers', redirectTo: '/#topAchievers', pathMatch: 'full' },
             {
                 path: 'dashboard', component: AppMainComponent,
 

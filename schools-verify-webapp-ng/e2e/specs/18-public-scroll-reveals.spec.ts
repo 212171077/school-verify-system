@@ -9,7 +9,7 @@ const sections = [
   '#contactUs .contact-intro',
   '#contactUs .contact-fields .form-group:nth-child(1)', '#contactUs .contact-fields .form-group:nth-child(2)',
   '#contactUs .contact-fields .form-group:nth-child(3)', '#contactUs .contact-fields .form-group:nth-child(4)',
-  '#contactUs .form-actions', '#dataPrivacy .section-heading',
+  '#contactUs .form-actions', '#topAchievers .achievers-header', '#topAchievers .ranking-card:nth-child(1)', '#topAchievers .ranking-card:nth-child(2)', '#topAchievers .ranking-card:nth-child(3)', '#topAchievers .award-card:nth-child(1)', '#topAchievers .noted-achiever-card:nth-child(1)', '#topAchievers .info-card:nth-child(2)', '#dataPrivacy .section-heading',
   '#dataPrivacy .privacy-column:nth-child(1) .privacy-policy-section:nth-child(1)',
   '#dataPrivacy .privacy-column:nth-child(1) .privacy-policy-section:nth-child(2)',
   '#dataPrivacy .privacy-column:nth-child(2) .privacy-policy-section:nth-child(1)',
@@ -34,7 +34,7 @@ async function checkReveal(element: Locator) {
   await expect(element).toHaveClass(revealed);
   const motion = await element.evaluate(el => {
     const animation = el.getAnimations().find(a =>
-      a instanceof CSSAnimation && /(?:landing|school|detail)-scroll-reveal/.test(a.animationName));
+      a instanceof CSSAnimation && /(?:landing|school|detail|achiever)-scroll-reveal/.test(a.animationName));
     if (!animation) throw new Error('Expected an active scroll reveal');
     animation.pause();
     const delay = Number(animation.effect?.getTiming().delay ?? 0);
@@ -94,7 +94,7 @@ test('scrolling replays results and information cards without shifting their lay
     const card = page.locator(selector);
     await scrollTo(card);
     await expect(card).toHaveClass(revealed);
-    expect(await card.evaluate(el => getComputedStyle(el).animationName)).toMatch(/(?:landing|detail)-scroll-reveal/);
+    expect(await card.evaluate(el => getComputedStyle(el).animationName)).toMatch(/(?:landing|detail|achiever)-scroll-reveal/);
   }
   await expect(page.getByRole('heading', { name: 'Data Privacy', exact: true })).toBeVisible();
   const about = page.locator('#aboutUs .about-card').first();

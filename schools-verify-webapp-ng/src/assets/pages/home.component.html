@@ -65,7 +65,7 @@
         <span class="action-icon"><i class="pi pi-file" aria-hidden="true"></i></span>
         <span><strong>Track a report</strong><span>Follow your report with your reference number.</span></span><i class="pi pi-arrow-right action-arrow" aria-hidden="true"></i>
       </button>
-      <button type="button" class="action-card" (click)="navigateToTopAchievers()">
+      <button type="button" class="action-card" (click)="scrollToDiv('topAchievers')">
         <span class="action-icon action-icon-gold"><i class="pi pi-star" aria-hidden="true"></i></span>
         <span><strong>Top achievers</strong><span>Celebrate Gauteng's outstanding learners.</span></span><i class="pi pi-arrow-right action-arrow" aria-hidden="true"></i>
       </button>
@@ -314,7 +314,7 @@
         <p class="privacy-note"><i class="pi pi-lock" aria-hidden="true"></i> Read our <button class="text-button" type="button" (click)="scrollToDiv('dataPrivacy')">data privacy policy</button> before submitting.</p>
       </section>
 
-      <aside class="status-column">
+      <div class="status-row">
         <section class="surface status-card" id="checkStatus" svRevealOnScroll aria-labelledby="status-title">
           <div class="service-card-heading">
             <span class="action-icon"><i class="pi pi-file" aria-hidden="true"></i></span>
@@ -339,7 +339,7 @@
           <p>For other enquiries about School Verify, send us a message.</p>
           <button type="button" class="sv-button sv-button-secondary" (click)="scrollToDiv('contactUs')">Contact us <i class="pi pi-arrow-right" aria-hidden="true"></i></button>
         </section>
-      </aside>
+      </div>
     </div>
 
     <section class="public-shell about-section" id="aboutUs" aria-labelledby="about-title">
@@ -388,6 +388,10 @@
           <div class="form-actions" svRevealOnScroll="contact"><button type="submit" class="sv-button" [disabled]="contactSubmitting">{{ contactSubmitting ? 'Sending…' : 'Send message' }} <i class="pi pi-send" aria-hidden="true"></i></button></div>
         </form>
       </div>
+    </section>
+
+    <section class="public-shell achievers-section" id="topAchievers" aria-labelledby="achievers-title">
+      <app-top-achievers></app-top-achievers>
     </section>
 
     <section class="public-shell privacy-section" id="dataPrivacy" aria-labelledby="privacy-title">

@@ -10,27 +10,27 @@
     </button>
     <nav id="public-navigation" class="public-nav" [class.is-open]="mobileMenuOpen" aria-label="Main navigation">
       <a class="nav-link" publicScrollLink routerLink="/" fragment="searchSchool" [class.active]="activeSection() === 'searchSchool'"
-        [attr.aria-current]="activeSection() === 'searchSchool' ? 'location' : null" (click)="selectSection('searchSchool')">
+        [attr.aria-current]="activeSection() === 'searchSchool' ? 'location' : null" (click)="closeMenu()">
         <i class="pi pi-search" aria-hidden="true"></i><span>Verify school</span>
       </a>
       <a class="nav-link" publicScrollLink routerLink="/" fragment="reportSchool" [class.active]="activeSection() === 'reportSchool'"
-        [attr.aria-current]="activeSection() === 'reportSchool' ? 'location' : null" (click)="selectSection('reportSchool')">
+        [attr.aria-current]="activeSection() === 'reportSchool' ? 'location' : null" (click)="closeMenu()">
         <i class="pi pi-flag" aria-hidden="true"></i><span>Report school</span>
       </a>
       <a class="nav-link" publicScrollLink routerLink="/" fragment="checkStatus" [class.active]="activeSection() === 'checkStatus'"
-        [attr.aria-current]="activeSection() === 'checkStatus' ? 'location' : null" (click)="selectSection('checkStatus')">
+        [attr.aria-current]="activeSection() === 'checkStatus' ? 'location' : null" (click)="closeMenu()">
         <i class="pi pi-clock" aria-hidden="true"></i><span>Track report</span>
       </a>
-      <a class="nav-link" publicScrollLink routerLink="/top-achievers" routerLinkActive="active"
-        ariaCurrentWhenActive="page" (click)="closeMenu()">
-        <i class="pi pi-star" aria-hidden="true"></i><span>Top achievers</span>
-      </a>
       <a class="nav-link" publicScrollLink routerLink="/" fragment="aboutUs" [class.active]="activeSection() === 'aboutUs'"
-        [attr.aria-current]="activeSection() === 'aboutUs' ? 'location' : null" (click)="selectSection('aboutUs')">
+        [attr.aria-current]="activeSection() === 'aboutUs' ? 'location' : null" (click)="closeMenu()">
         <i class="pi pi-info-circle" aria-hidden="true"></i><span>About</span>
       </a>
+      <a class="nav-link" publicScrollLink routerLink="/" fragment="topAchievers" [class.active]="activeSection() === 'topAchievers'"
+        [attr.aria-current]="activeSection() === 'topAchievers' ? 'location' : null" (click)="closeMenu()">
+        <i class="pi pi-star" aria-hidden="true"></i><span>Top achievers</span>
+      </a>
       <a class="nav-link" publicScrollLink routerLink="/" fragment="dataPrivacy" [class.active]="activeSection() === 'dataPrivacy'"
-        [attr.aria-current]="activeSection() === 'dataPrivacy' ? 'location' : null" (click)="selectSection('dataPrivacy')">
+        [attr.aria-current]="activeSection() === 'dataPrivacy' ? 'location' : null" (click)="closeMenu()">
         <i class="pi pi-shield" aria-hidden="true"></i><span>Data Privacy</span>
       </a>
       <a class="sv-button login-link" routerLink="/login" (click)="closeMenu()"><i class="pi pi-sign-in" aria-hidden="true"></i> Login</a>
