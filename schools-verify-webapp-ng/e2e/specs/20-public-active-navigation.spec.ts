@@ -23,7 +23,7 @@ async function expectActive(page: Page, label: string | null) {
   await expect(active).toHaveCount(label ? 1 : 0);
   if (label) {
     await expect(active).toHaveText(label);
-    await expect(active).toHaveAttribute('aria-current', label === 'Top Achievers' ? 'page' : 'location');
+    await expect(active).toHaveAttribute('aria-current', label === 'Top achievers' ? 'page' : 'location');
   }
   await expect(nav.locator('[aria-current]')).toHaveCount(label ? 1 : 0);
 }
@@ -88,10 +88,10 @@ test('explicit tracking navigation, form focus, deep links and route changes coe
   await page.getByRole('button', { name: /Track a report/ }).click();
   await expectActive(page, 'Track report');
   await openMenu();
-  await nav.getByRole('link', { name: 'Top Achievers', exact: true }).click();
-  await expectActive(page, 'Top Achievers');
+  await nav.getByRole('link', { name: 'Top achievers', exact: true }).click();
+  await expectActive(page, 'Top achievers');
   await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-  await expectActive(page, 'Top Achievers');
+  await expectActive(page, 'Top achievers');
   await openMenu();
   await nav.getByRole('link', { name: 'About', exact: true }).click();
   await expectActive(page, 'About');

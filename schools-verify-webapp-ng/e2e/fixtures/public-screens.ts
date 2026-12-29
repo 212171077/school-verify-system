@@ -69,7 +69,7 @@ export async function reviewPublicNavigation(page: Page) {
     }
     await expect(navigation).toBeVisible();
   };
-  const links = ['Verify school', 'Report school', 'Track report', 'Top Achievers', 'About', 'Data Privacy', 'Login'];
+  const links = ['Verify school', 'Report school', 'Track report', 'Top achievers', 'About', 'Data Privacy', 'Login'];
   async function verifyMenu() {
     await openMenu();
     await expect(navigation.getByRole('link')).toHaveText(links);
@@ -96,7 +96,7 @@ export async function reviewPublicNavigation(page: Page) {
   }
   async function showAchievers() {
     await openMenu();
-    await navigation.getByRole('link', { name: 'Top Achievers', exact: true }).click();
+    await navigation.getByRole('link', { name: 'Top achievers', exact: true }).click();
     await expect(page).toHaveURL(/#\/top-achievers$/);
     await expect(page.getByRole('heading', { name: 'Gauteng Top Achievers' })).toBeVisible();
     if (mobile) await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -106,7 +106,7 @@ export async function reviewPublicNavigation(page: Page) {
   await verifyMenu();
   await showAchievers();
   await verifyMenu();
-  await expect(navigation.getByRole('link', { name: 'Top Achievers' })).toHaveAttribute('aria-current', 'page');
+  await expect(navigation.getByRole('link', { name: 'Top achievers' })).toHaveAttribute('aria-current', 'page');
   if (mobile) {
     await capturePage(page, 'Top Achievers — mobile navigation');
     await toggle.click();

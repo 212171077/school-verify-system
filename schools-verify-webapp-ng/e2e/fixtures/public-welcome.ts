@@ -41,7 +41,7 @@ export async function reviewPublicWelcome(page: Page) {
   await expect(page.locator('#reportSchool').getByRole('heading').first()).toBeInViewport();
   await services.getByRole('button', { name: /Track a report/ }).click();
   await expect(page.locator('#checkStatus').getByRole('heading').first()).toBeInViewport();
-  await services.getByRole('button', { name: /Top Achievers/ }).click();
+  await services.getByRole('button', { name: /Top achievers/ }).click();
   await expect(page.getByRole('heading', { name: 'Gauteng Top Achievers' })).toBeVisible();
   await page.locator('header').getByRole('link', { name: 'School Verify home' }).click();
   await expect(heading).toBeInViewport();

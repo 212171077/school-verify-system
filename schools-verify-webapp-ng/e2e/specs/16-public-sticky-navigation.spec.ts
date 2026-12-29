@@ -87,7 +87,7 @@ test('public navigation has readable icon links and fits through the responsive 
   const header = page.locator('app-public-header header');
   const nav = header.getByRole('navigation', { name: 'Main navigation' });
   const toggle = header.getByRole('button', { name: 'Toggle navigation' });
-  const links = ['Verify school', 'Report school', 'Track report', 'Top Achievers', 'About', 'Data Privacy', 'Login'];
+  const links = ['Verify school', 'Report school', 'Track report', 'Top achievers', 'About', 'Data Privacy', 'Login'];
 
   for (const width of widths) {
     await page.setViewportSize({ width, height: 820 });
