@@ -9,6 +9,8 @@ test('landing page motion is brief, decorative and leaves the school search usab
   const search = page.getByRole('textbox', { name: 'Search accredited schools' });
   const shortcuts = page.locator('.quick-actions');
   await expect(heading).toBeInViewport();
+  await expect(hero).toHaveClass(/sv-scroll-revealed/);
+  await expect(shortcuts).toHaveClass(/sv-scroll-revealed/);
   await expect(search).toBeInViewport();
 
   const glow = await hero.evaluate(element => {
