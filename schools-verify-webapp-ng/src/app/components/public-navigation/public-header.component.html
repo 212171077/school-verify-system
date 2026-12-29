@@ -9,11 +9,30 @@
       <span>Menu</span>
     </button>
     <nav id="public-navigation" class="public-nav" [class.is-open]="mobileMenuOpen" aria-label="Main navigation">
-      <a publicScrollLink routerLink="/" fragment="searchSchool" (click)="closeMenu()">Verify school</a>
-      <a publicScrollLink routerLink="/" fragment="reportSchool" (click)="closeMenu()">Report school</a>
-      <a publicScrollLink routerLink="/" fragment="checkStatus" (click)="closeMenu()">Track report</a>
-      <a publicScrollLink routerLink="/top-achievers" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">Top Achievers</a>
-      <a publicScrollLink routerLink="/" fragment="aboutUs" (click)="closeMenu()">About</a>
+      <a class="nav-link" publicScrollLink routerLink="/" fragment="searchSchool" routerLinkActive="active"
+        [routerLinkActiveOptions]="sectionMatch" ariaCurrentWhenActive="location" (click)="closeMenu()">
+        <i class="pi pi-search" aria-hidden="true"></i><span>Verify school</span>
+      </a>
+      <a class="nav-link" publicScrollLink routerLink="/" fragment="reportSchool" routerLinkActive="active"
+        [routerLinkActiveOptions]="sectionMatch" ariaCurrentWhenActive="location" (click)="closeMenu()">
+        <i class="pi pi-flag" aria-hidden="true"></i><span>Report school</span>
+      </a>
+      <a class="nav-link" publicScrollLink routerLink="/" fragment="checkStatus" routerLinkActive="active"
+        [routerLinkActiveOptions]="sectionMatch" ariaCurrentWhenActive="location" (click)="closeMenu()">
+        <i class="pi pi-clock" aria-hidden="true"></i><span>Track report</span>
+      </a>
+      <a class="nav-link" publicScrollLink routerLink="/top-achievers" routerLinkActive="active"
+        ariaCurrentWhenActive="page" (click)="closeMenu()">
+        <i class="pi pi-star" aria-hidden="true"></i><span>Top Achievers</span>
+      </a>
+      <a class="nav-link" publicScrollLink routerLink="/" fragment="aboutUs" routerLinkActive="active"
+        [routerLinkActiveOptions]="sectionMatch" ariaCurrentWhenActive="location" (click)="closeMenu()">
+        <i class="pi pi-info-circle" aria-hidden="true"></i><span>About</span>
+      </a>
+      <a class="nav-link" publicScrollLink routerLink="/" fragment="dataPrivacy" routerLinkActive="active"
+        [routerLinkActiveOptions]="sectionMatch" ariaCurrentWhenActive="location" (click)="closeMenu()">
+        <i class="pi pi-shield" aria-hidden="true"></i><span>Data Privacy</span>
+      </a>
       <a class="sv-button login-link" routerLink="/login" (click)="closeMenu()"><i class="pi pi-sign-in" aria-hidden="true"></i> Login</a>
     </nav>
   </div>

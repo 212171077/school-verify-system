@@ -59,9 +59,9 @@ export async function reviewPublicScreens(page: Page) {
 
 /** Shared header/footer must work from both public routes, including mobile. */
 export async function reviewPublicNavigation(page: Page) {
-  const navigation = page.getByRole('navigation', { name: 'Main navigation' });
+  const navigation = page.locator('app-public-header nav[aria-label="Main navigation"]');
   const toggle = page.getByRole('button', { name: 'Toggle navigation' });
-  const mobile = page.viewportSize()!.width <= 980;
+  const mobile = page.viewportSize()!.width <= 1120;
   const openMenu = async () => {
     if (mobile && await toggle.getAttribute('aria-expanded') !== 'true') {
       await toggle.click();
@@ -69,7 +69,7 @@ export async function reviewPublicNavigation(page: Page) {
     }
     await expect(navigation).toBeVisible();
   };
-  const links = ['Verify school', 'Report school', 'Track report', 'Top Achievers', 'About', 'Login'];
+  const links = ['Verify school', 'Report school', 'Track report', 'Top Achievers', 'About', 'Data Privacy', 'Login'];
   async function verifyMenu() {
     await openMenu();
     await expect(navigation.getByRole('link')).toHaveText(links);
@@ -88,6 +88,10 @@ export async function reviewPublicNavigation(page: Page) {
       const [title, header] = await Promise.all([heading.boundingBox(), page.locator('app-public-header header').boundingBox()]);
       return title!.y - header!.y - header!.height;
     }).toBeGreaterThanOrEqual(0);
+    if (!footer) {
+      await expect(navigation.locator('a[href="#/#' + id + '"]')).toHaveAttribute('aria-current', 'location');
+      await expect(navigation.locator('a.active')).toHaveCount(1);
+    }
     if (mobile) await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   }
   async function showAchievers() {
@@ -110,7 +114,7 @@ export async function reviewPublicNavigation(page: Page) {
   await capturePage(page, 'Top Achievers — integrated page');
   await expect(page.getByRole('navigation', { name: 'Footer navigation' }).getByRole('link')).toHaveText(['Verify school', 'About us', 'Contact us', 'Data privacy']);
 
-  for (const [name, id] of [['Verify school', 'searchSchool'], ['Report school', 'reportSchool'], ['Track report', 'checkStatus'], ['About', 'aboutUs']]) {
+  for (const [name, id] of [['Verify school', 'searchSchool'], ['Report school', 'reportSchool'], ['Track report', 'checkStatus'], ['About', 'aboutUs'], ['Data Privacy', 'dataPrivacy']]) {
     await goToSection(name, id);
     await showAchievers();
   }
