@@ -1,7 +1,7 @@
 import { AfterViewInit, Directive, ElementRef, HostListener, Injectable, Input, NgZone, OnDestroy, inject } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 
-const revealStagger = { school: 220, about: 155, contact: 90, privacy: 115 } as const;
+const revealStagger = { school: 220, about: 155, contact: 90, privacy: 115, achievers: 140 } as const;
 type StaggeredGroup = keyof typeof revealStagger;
 type RevealGroup = '' | StaggeredGroup;
 

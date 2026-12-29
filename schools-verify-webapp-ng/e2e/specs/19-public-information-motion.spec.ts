@@ -12,13 +12,14 @@ async function reset(page: Page, visible: Locator) {
   await expect(visible).toHaveCount(0);
 }
 
-test('About Us, contact form and privacy reveal separate content groups in reading order', async ({ page }, info) => {
+test('About Us, contact form, top achievers and privacy reveal separate content groups in reading order', async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize(info.project.name === 'mobile' ? { width: 412, height: 820 } : { width: 1320, height: 1050 });
   await open(page, '');
   const groups = [
     { id:'aboutUs', selector:'.about-card', gap:155 },
     { id:'contactUs', selector:'.contact-intro, .contact-fields > .form-group, .contact-fields > .form-actions', gap:90 },
+    { id:'topAchievers', selector:'.achievers-header, .section-head, .ranking-card, .award-card, .noted-achiever-card, .info-card', gap:140 },
     { id:'dataPrivacy', selector:'.privacy-card .section-heading, .privacy-policy-section', gap:115 }
   ];
   for (const group of groups) {
@@ -29,7 +30,7 @@ test('About Us, contact form and privacy reveal separate content groups in readi
     await expect.poll(() => visible.count()).toBeGreaterThanOrEqual(2);
     const result = await visible.evaluateAll(elements => {
       const animations = elements.map(el => {
-        const a = el.getAnimations().find(a => a instanceof CSSAnimation && a.animationName.includes('detail-scroll-reveal'));
+        const a = el.getAnimations().find(a => a instanceof CSSAnimation && /(?:detail|achiever)-scroll-reveal/.test(a.animationName));
         if (!a) throw new Error('Expected a separate information-content animation');
         a.pause();
         return a;
@@ -48,12 +49,21 @@ test('About Us, contact form and privacy reveal separate content groups in readi
       return { delays, atStart, midway, final: elements.map(el => Number(getComputedStyle(el).opacity)),
         moved: elements.map((el,i)=>Math.abs(el.getBoundingClientRect().top-before[i])) };
     });
-    expect(result.delays).toEqual(result.delays.map((_, i) => i * group.gap));
+    expect(result.delays).toEqual(result.delays.map((_, i) => Math.min(i, 5) * group.gap));
     for(let i=0;i<result.delays.length;i++) {
       expect(result.atStart[i]).toBeLessThan(.25);
       expect(result.midway[i]).toBeGreaterThan(result.atStart[i]);
       expect(result.final[i]).toBe(1);
       expect(result.moved[i]).toBeLessThanOrEqual(1);
+    }
+    if(group.id==='topAchievers') {
+      const last=page.locator('#topAchievers .info-card').last();
+      await last.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await expect(last).toHaveClass(revealClass);
+      await reset(page, visible);
+      await gotoSection(page,'topAchievers');
+      await expect(page.locator('#topAchievers .achievers-header')).toHaveClass(revealClass);
+      await expect(page.locator('#topAchievers .achievers-header')).toHaveCSS('animation-name', /achiever-scroll-reveal/);
     }
     if(group.id==='dataPrivacy') {
       // Below-the-fold policy paragraphs get their own reveal when reached.

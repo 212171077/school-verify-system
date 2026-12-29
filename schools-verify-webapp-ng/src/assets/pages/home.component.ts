@@ -2,9 +2,9 @@ import { LATEST_TOAST_PROVIDER } from 'src/app/services/latest-toast.service';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, FormGroup, Validators, FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import { PublicHeaderComponent } from 'src/app/components/public-navigation/public-header.component';
 import { PublicFooterComponent } from 'src/app/components/public-navigation/public-footer.component';
+import { TopAchieversComponent } from 'src/app/pages/top-achievers/top-achievers.component';
 import { LandingScrollRevealService, RevealOnScrollDirective } from 'src/app/directives/reveal-on-scroll.directive';
 import { finalize } from 'rxjs';
 import { InstitutionDetails } from 'src/app/model/institution-details';
@@ -29,6 +29,7 @@ import { MessageService } from 'primeng/api';
     ToastModule,
     PublicHeaderComponent,
     PublicFooterComponent,
+    TopAchieversComponent,
     RevealOnScrollDirective
   ],
   templateUrl: './home.component.html',
@@ -65,8 +66,7 @@ export class HomeComponent {
   constructor(
     private schoolsVerifyService: SchoolsVerifyService,
     private fb: FormBuilder,
-    private messageService: MessageService,
-    private router: Router
+    private messageService: MessageService
   ) {
     this.personalDetailsForm = this.fb.group({
       userName: ['', Validators.required],
@@ -182,9 +182,6 @@ export class HomeComponent {
     this.scrollToDiv('searchSchool');
   }
 
-  navigateToTopAchievers(): void {
-    this.router.navigate(['/top-achievers']);
-  }
 
   showSchoolInfoDialog(data: InstitutionDetails): void {
     this.selectedInst = data;

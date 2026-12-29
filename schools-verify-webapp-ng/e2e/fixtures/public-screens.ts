@@ -10,7 +10,7 @@ export async function reviewPublicScreens(page: Page) {
   // search and contact cards, regardless of the current viewport.
   const privacyCard = page.locator('#dataPrivacy .privacy-card');
   await expect(privacyCard).toBeVisible();
-  for (const selector of ['#searchSchool .search-panel', '#contactUs .contact-card']) {
+  for (const selector of ['#searchSchool .search-panel', '#contactUs .contact-card', '#topAchievers .achievers-header']) {
     const otherCard = page.locator(selector);
     await expect(otherCard).toBeVisible();
     const [privacy, other] = await Promise.all([privacyCard.boundingBox(), otherCard.boundingBox()]);
@@ -42,13 +42,13 @@ export async function reviewPublicScreens(page: Page) {
     expect(right!.y).toBeGreaterThan(left!.y + left!.height);
   }
   await capturePage(page, 'Public homepage');
-  for (const [selector, heading] of [['#aboutUs', 'About Us'], ['#contactUs', 'Contact us'], ['#dataPrivacy', 'Data Privacy']]) {
+  for (const [selector, heading] of [['#aboutUs', 'About Us'], ['#contactUs', 'Contact us'], ['#topAchievers', 'Gauteng Top Achievers'], ['#dataPrivacy', 'Data Privacy']]) {
     const section = page.locator(selector);
     await expect(section.getByRole('heading', { name: heading, exact: true })).toBeVisible();
     await captureSection(section, heading);
   }
   for (const [route, heading] of [
-    ['top-achievers', 'Gauteng Top Achievers'], ['error', 'Something went wrong'],
+    ['error', 'Something went wrong'],
     ['access', 'Access Denied'], ['notfound', 'Page Not Found']
   ]) {
     await page.goto('/#/' + route);
@@ -57,7 +57,7 @@ export async function reviewPublicScreens(page: Page) {
   }
 }
 
-/** Shared header/footer must work from both public routes, including mobile. */
+/** All public navigation now stays on the landing page until login. */
 export async function reviewPublicNavigation(page: Page) {
   const navigation = page.locator('app-public-header nav[aria-label="Main navigation"]');
   const toggle = page.getByRole('button', { name: 'Toggle navigation' });
@@ -69,7 +69,7 @@ export async function reviewPublicNavigation(page: Page) {
     }
     await expect(navigation).toBeVisible();
   };
-  const links = ['Verify school', 'Report school', 'Track report', 'Top Achievers', 'About', 'Data Privacy', 'Login'];
+  const links = ['Verify school', 'Report school', 'Track report', 'About', 'Top achievers', 'Data Privacy', 'Login'];
   async function verifyMenu() {
     await openMenu();
     await expect(navigation.getByRole('link')).toHaveText(links);
@@ -94,47 +94,37 @@ export async function reviewPublicNavigation(page: Page) {
     }
     if (mobile) await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   }
-  async function showAchievers() {
-    await openMenu();
-    await navigation.getByRole('link', { name: 'Top Achievers', exact: true }).click();
-    await expect(page).toHaveURL(/#\/top-achievers$/);
-    await expect(page.getByRole('heading', { name: 'Gauteng Top Achievers' })).toBeVisible();
-    if (mobile) await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  }
-
   await page.goto('/#/');
   await verifyMenu();
-  await showAchievers();
-  await verifyMenu();
-  await expect(navigation.getByRole('link', { name: 'Top Achievers' })).toHaveAttribute('aria-current', 'page');
-  if (mobile) {
-    await capturePage(page, 'Top Achievers — mobile navigation');
-    await toggle.click();
-  }
-  await capturePage(page, 'Top Achievers — integrated page');
+  await expect(page.locator('app-public-header')).toHaveCount(1);
+  await expect(page.locator('app-public-footer')).toHaveCount(1);
   await expect(page.getByRole('navigation', { name: 'Footer navigation' }).getByRole('link')).toHaveText(['Verify school', 'About us', 'Contact us', 'Data privacy']);
 
-  for (const [name, id] of [['Verify school', 'searchSchool'], ['Report school', 'reportSchool'], ['Track report', 'checkStatus'], ['About', 'aboutUs'], ['Data Privacy', 'dataPrivacy']]) {
+  for (const [name, id] of [['Verify school', 'searchSchool'], ['Report school', 'reportSchool'], ['Track report', 'checkStatus'], ['About', 'aboutUs'], ['Top achievers', 'topAchievers'], ['Data Privacy', 'dataPrivacy']]) {
     await goToSection(name, id);
-    await showAchievers();
+    if (id === 'topAchievers') {
+      await openMenu();
+      await captureSection(page.locator('#topAchievers'), 'Top achievers — integrated section');
+      if (mobile) await toggle.click();
+    }
   }
   for (const [name, id] of [['Contact us', 'contactUs'], ['Data privacy', 'dataPrivacy']]) {
     await goToSection(name, id, true);
-    await showAchievers();
   }
-  // Clicking a current section again must scroll back to it after manual scrolling.
+  // Fragment links preserve form state and can be revisited.
   await goToSection('Verify school', 'searchSchool');
   await page.evaluate(() => window.scrollTo(0, 0));
   await goToSection('Verify school', 'searchSchool');
-  await showAchievers();
+  await goToSection('Top achievers', 'topAchievers');
   await page.goBack();
   await expect(page).toHaveURL(/#\/#searchSchool$/);
   await page.goForward();
-  await expect(page.getByRole('heading', { name: 'Gauteng Top Achievers' })).toBeVisible();
+  await expect(page).toHaveURL(/#\/#topAchievers$/);
+  await expect(page.locator('#topAchievers').getByRole('heading').first()).toBeInViewport();
   await page.locator('header').getByRole('link', { name: 'School Verify home' }).click();
   await expect(page).toHaveURL(/#\/$/);
   await expect(page.getByRole('heading', { name: 'Gauteng Department of Education' })).toBeInViewport();
-  await showAchievers();
+  await goToSection('Top achievers', 'topAchievers');
   await openMenu();
   await navigation.getByRole('link', { name: 'Login', exact: true }).click();
   await expect(page).toHaveURL(/#\/login$/);

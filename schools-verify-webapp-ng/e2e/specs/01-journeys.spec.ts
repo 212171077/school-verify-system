@@ -45,9 +45,10 @@ test('public report status lookup',async({page})=>{
  await page.getByRole('button',{name:'Check Status'}).click();await expect(page.locator('.p-dialog:visible')).toContainText(reported.institutionName);
  await capturePage(page, 'Report tracking result');
 });
-test('public top achievers page',async({page})=>{
+test('public top achievers legacy link',async({page})=>{
  await open(page,'top-achievers');await expect(page.getByRole('heading',{name:'Gauteng Top Achievers'})).toBeVisible();
- await capturePage(page, 'Top achievers');
+ await expect(page).toHaveURL(/#\/#topAchievers$/);
+ await captureSection(page.locator('#topAchievers'), 'Top achievers');
 });
 for(const target of [
  {route:'all-schools',heading:'All Schools',row:'E2e Seed School'},

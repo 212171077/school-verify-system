@@ -1,13 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { PublicHeaderComponent } from 'src/app/components/public-navigation/public-header.component';
-import { PublicFooterComponent } from 'src/app/components/public-navigation/public-footer.component';
+import { RevealOnScrollDirective } from 'src/app/directives/reveal-on-scroll.directive';
 import { TopAchieversData } from 'src/app/model/top-achiever';
 
 @Component({
   selector: 'app-top-achievers',
   standalone: true,
-  imports: [CommonModule, PublicHeaderComponent, PublicFooterComponent],
+  imports: [CommonModule, RevealOnScrollDirective],
   templateUrl: './top-achievers.component.html',
   styleUrls: ['./top-achievers.component.scss']
 })
