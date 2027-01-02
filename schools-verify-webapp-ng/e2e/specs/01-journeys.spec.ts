@@ -1,6 +1,6 @@
 import { expectLatestToast } from '../fixtures/latest-toast';
 import { capturePage, captureSection } from '../fixtures/page-screenshots';
-import {test,expect,open,login,password,email,reported} from '../fixtures/test';
+import {test,expect,open,login,password,email,reported,school} from '../fixtures/test';
 test('invalid credentials, successful login and logout',async({page,signIn})=>{
  await login(page,'admin','invalid');
  await expectLatestToast(page, /Sorry, we could not log you in/);
@@ -33,12 +33,31 @@ test('first login forces password change',async({page,calls})=>{
  expect(calls.some(c=>c.path.endsWith('/change_password'))).toBeTruthy();
 });
 test('public school search filters results and opens details',async({page})=>{
- await open(page,'');const search=page.getByPlaceholder('Search by Keyword');await search.fill('E2e Seed School');
+ await open(page,'');
+ await expect(page.locator('#searchSchool').getByText('Find registered school records by name or school phase.', {exact:true})).toBeVisible();
+ await expect(page.locator('#searchSchool').getByText('Registered school records', {exact:true})).toBeVisible();
+ const search=page.getByRole('textbox',{name:'Search registered schools'});await search.fill('E2e Seed School');
  const row=page.locator('.school-result-card').filter({hasText:'E2e Seed School'});await expect(row).toBeVisible();
  await captureSection(page.locator('#searchSchool'), 'Public school search results');
  await row.getByRole('button').click();await expect(page.locator('.p-dialog:visible')).toContainText('E2e Seed School');
+ await expect(page.locator('.p-dialog:visible').getByText('Registered school records',{exact:true})).toBeVisible();
  await capturePage(page, 'Public school details');
  await page.getByRole('button',{name:'Ok',exact:true}).click();await search.fill('not a school');await expect(row).toHaveCount(0);await expect(page.getByText('No schools found.',{exact:true})).toBeVisible();
+});
+test('school registration terminology stays distinct from operating status',async({page,signIn})=>{
+ await signIn();
+ await page.route(url=>url.pathname.endsWith('/find_all_institutions'),route=>route.fulfill({
+  status:200,json:[
+   {...school,id:101,name:'Synthetic Registered Open School',approvalStatus:'ACTIVE',instStatus:'Open'},
+   {...school,id:102,name:'Synthetic Registered Closed School',approvalStatus:'IN_ACTIVE',instStatus:'Closed'},
+  ]
+ }));
+ await open(page,'dashboard/pages/all-schools');
+ for(const [name,status] of [['Synthetic Registered Open School','Open'],['Synthetic Registered Closed School','Closed']]){
+  const row=page.locator('p-table tbody tr').filter({hasText:name});
+  await expect(row.locator('td[data-label="Registration status"]')).toHaveText('Registered');
+  await expect(row.locator('td[data-label="Operating status"]')).toHaveText(status);
+ }
 });
 test('public report status lookup',async({page})=>{
  await open(page,'');await page.locator('#referenceNumber').fill(reported.refNumber);
@@ -64,6 +83,10 @@ for(const target of [
   await signIn(['my-reported-schools','my-incidents'].includes(target.route)?'investigator':'admin');await open(page,'dashboard/pages/'+target.route);
   await expect(page.getByRole('heading',{name:target.heading,exact:true})).toBeVisible();
   if(target.row){await page.getByPlaceholder('Search Keyword').fill(target.row);await expect(page.locator('p-table tbody').getByText(target.row,{exact:false}).first()).toBeVisible();}
+  if(target.route==='all-schools') {
+   await expect(page.locator('p-table thead th').filter({hasText:'Registration status'})).toHaveCount(1);
+   await expect(page.locator('p-table tbody td[data-label="Registration status"]').first()).toContainText('Approved');
+  }
   if(target.route==='add-school') await expect(page.getByRole('button',{name:'Save and Continue'})).toBeDisabled();
   await capturePage(page, target.heading);
   if (target.row && target.route !== 'user-management') {

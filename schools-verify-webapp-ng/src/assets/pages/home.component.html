@@ -9,7 +9,7 @@
           <div class="hero-eyebrow"><span class="eyebrow-dot"></span> Welcome to School Verify</div>
           <h1 id="welcome-title">Gauteng Department of Education</h1>
           <p class="hero-lead">A school you can trust. A brighter future.</p>
-          <p class="hero-description">Whether you are choosing a school for your child or checking its accreditation, we are here to help you make informed decisions about education in Gauteng.</p>
+          <p class="hero-description">Whether you are choosing a school for your child or checking its registration status, we are here to help you make informed decisions about education in Gauteng.</p>
           <div class="hero-actions">
             <button type="button" class="sv-button welcome-primary" (click)="startSchoolSearch()"><i class="pi pi-search" aria-hidden="true"></i> Find a school</button>
             <button type="button" class="hero-text-link" (click)="scrollToDiv('aboutUs')">Learn about School Verify <i class="pi pi-arrow-right" aria-hidden="true"></i></button>
@@ -75,12 +75,12 @@
       <div class="search-panel">
         <div class="section-heading" svRevealOnScroll>
           <div><span class="section-kicker">School directory</span><h2 id="search-title">Search Schools in Gauteng</h2>
-            <p>Find accredited school records by name, province, school phase or address.</p>
+            <p>Find registered school records by name or school phase.</p>
           </div>
-          <span class="directory-mark"><i class="pi pi-check-circle" aria-hidden="true"></i> Accredited school records</span>
+          <span class="directory-mark"><i class="pi pi-check-circle" aria-hidden="true"></i> Registered school records</span>
         </div>
         <div class="directory-toolbar">
-          <label class="sr-only" for="schoolSearch">Search accredited schools</label>
+          <label class="sr-only" for="schoolSearch">Search registered schools</label>
           <div class="search-box">
             <i class="pi pi-search" aria-hidden="true"></i>
             <input pInputText type="text" id="schoolSearch" [(ngModel)]="searchValue"
@@ -457,7 +457,7 @@
   <p-dialog header="School Information" [(visible)]="displaySchoolInfo" [modal]="true"
     [style]="{width: '50rem', maxWidth: '94vw'}" [breakpoints]="{'640px':'94vw'}" styleClass="sv-public-dialog">
     <div *ngIf="selectedInst" class="school-dialog-content">
-      <span class="directory-mark"><i class="pi pi-check-circle" aria-hidden="true"></i> Accredited school records</span>
+      <span class="directory-mark"><i class="pi pi-check-circle" aria-hidden="true"></i> Registered school records</span>
       <h2>{{ selectedInst.name }}</h2>
       <div class="operating-note"><span>Operating status</span><span class="status-badge" [class.status-open]="selectedInst.instStatus?.toLowerCase() === 'open'" [class.status-closed]="selectedInst.instStatus?.toLowerCase() === 'closed'">{{ selectedInst.instStatus || 'Unknown' }}</span></div>
       <dl class="school-info-container">
