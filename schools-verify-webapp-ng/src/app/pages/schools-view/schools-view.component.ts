@@ -115,10 +115,10 @@ export class SchoolsViewComponent implements OnInit {
     return ['PENDING_APPROVAL', 'REGISTRATION_IN_PROGRESS', 'UPDATE_IN_PROGRESS'].includes(data?.approvalStatus);
   }
 
-  accreditationLabel(data: any): string {
+  registrationLabel(data: any): string {
     const labels: Record<string, string> = {
-      APPROVED: 'Approved', PROVISIONAL_APPROVED: 'Provisionally approved', ACTIVE: 'Accredited',
-      IN_ACTIVE: 'Accredited', LEGACY_VERIFIED: 'Legacy verified', PENDING_APPROVAL: 'Pending approval', UPDATE_IN_PROGRESS: 'Pending approval',
+      APPROVED: 'Approved', PROVISIONAL_APPROVED: 'Provisionally approved', ACTIVE: 'Registered',
+      IN_ACTIVE: 'Registered', LEGACY_VERIFIED: 'Legacy verified', PENDING_APPROVAL: 'Pending approval', UPDATE_IN_PROGRESS: 'Pending approval',
       REGISTRATION_IN_PROGRESS: 'Registration pending', REJECTED: 'Rejected'
     };
     return labels[data?.approvalStatus] ?? 'Not recorded';

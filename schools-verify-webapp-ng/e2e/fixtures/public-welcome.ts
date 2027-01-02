@@ -5,7 +5,7 @@ export async function reviewPublicWelcome(page: Page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#/');
   const heading = page.getByRole('heading', { name: 'Gauteng Department of Education' });
-  const search = page.getByRole('textbox', { name: 'Search accredited schools' });
+  const search = page.getByRole('textbox', { name: 'Search registered schools' });
   const primary = page.getByRole('button', { name: 'Find a school', exact: true });
   const secondary = page.getByRole('button', { name: 'Learn about School Verify' });
   const services = page.getByRole('region', { name: 'School Verify services' });
@@ -14,6 +14,8 @@ export async function reviewPublicWelcome(page: Page) {
   await expect(primary).toBeInViewport();
   await expect(services).toBeVisible();
   await expect(search).toBeInViewport();
+  await expect(page.locator('#searchSchool').getByText('Find registered school records by name or school phase.', { exact: true })).toBeVisible();
+  await expect(page.locator('#searchSchool').getByText('Registered school records', { exact: true })).toBeVisible();
   const searchBox = await search.boundingBox();
   expect(searchBox).not.toBeNull();
   // Keep searching immediately available on phones, not hidden below a giant hero.

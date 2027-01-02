@@ -18,7 +18,7 @@
     <header class="sv-list-header">
         <div>
             <h4>{{configs.tableTitle}}</h4>
-            <p>Review school records, operating status and accreditation.</p>
+            <p>Review school records, operating status and registration status.</p>
         </div>
         <button pButton type="button" icon="pi pi-plus" label="Add School" (click)="goToAddSchool()" class="sv-primary-button"></button>
     </header>
@@ -55,7 +55,7 @@
                     <th scope="col">Sector</th>
                     <th scope="col">Date Created</th>
                     <th scope="col">Operating status</th>
-                    <th scope="col">Accreditation</th>
+                    <th scope="col">Registration status</th>
                 <th scope="col" class="sv-actions-heading">Actions</th>
             </tr>
         </ng-template>
@@ -88,10 +88,10 @@
                             {{data.instStatus || 'Unknown'}}
                         </span></div>
                     </td>
-                <td role="cell" data-label="Accreditation">
+                <td role="cell" data-label="Registration status">
                     <div class="sv-cell-value"><span class="sv-status"
                         [ngClass]="{'sv-status-positive': ['APPROVED','PROVISIONAL_APPROVED','ACTIVE','IN_ACTIVE','LEGACY_VERIFIED'].includes(data.approvalStatus),
-                        'sv-status-negative': data.approvalStatus === 'REJECTED'}">{{accreditationLabel(data)}}</span></div>
+                        'sv-status-negative': data.approvalStatus === 'REJECTED'}">{{registrationLabel(data)}}</span></div>
                 </td>
                 <td role="cell" class="sv-actions-cell" data-label="Actions">
                     <div class="sv-row-actions">

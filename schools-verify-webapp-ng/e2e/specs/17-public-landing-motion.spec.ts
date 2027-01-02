@@ -6,7 +6,7 @@ test('landing page motion is brief, decorative and leaves the school search usab
   await open(page, '');
   const hero = page.locator('.hero');
   const heading = page.getByRole('heading', { name: 'Gauteng Department of Education' });
-  const search = page.getByRole('textbox', { name: 'Search accredited schools' });
+  const search = page.getByRole('textbox', { name: 'Search registered schools' });
   const shortcuts = page.locator('.quick-actions');
   await expect(heading).toBeInViewport();
   await expect(hero).toHaveClass(/sv-scroll-revealed/);
@@ -89,5 +89,5 @@ test('reduced-motion preference disables landing animations and keeps actions vi
   }
   await expect(page.getByRole('heading', { name: 'Gauteng Department of Education' })).toHaveCSS('opacity', '1');
   await page.getByRole('button', { name: 'Find a school', exact: true }).click();
-  await expect(page.getByRole('textbox', { name: 'Search accredited schools' })).toBeFocused();
+  await expect(page.getByRole('textbox', { name: 'Search registered schools' })).toBeFocused();
 });

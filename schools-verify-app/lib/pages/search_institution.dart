@@ -65,7 +65,7 @@ class _SearchInstitutionState extends State<SearchInstitution> {
       context: context,
       builder: (_) => _InfoDialog(
         title: 'Search Information',
-        body:  'Search by school name, province, or township. '
+        body:  'Search by school name. '
                'Simply type your query in the search bar to filter results.',
         onClose: () {
           SchoolsVerifyService.saveStatistic(
@@ -97,7 +97,7 @@ class _SearchInstitutionState extends State<SearchInstitution> {
           // ── Header ──────────────────────────────────────────────────
           const PageHeader(
             title:    'Registered Schools',
-            subtitle: 'Schools registered with the Dept. of Education',
+            subtitle: 'Schools registered in Gauteng',
             imagePath: 'assets/images/search.jpg',
           ),
 
@@ -110,7 +110,7 @@ class _SearchInstitutionState extends State<SearchInstitution> {
               child: TextField(
                 controller:  _searchController,
                 decoration: InputDecoration(
-                  hintText:   'Search by name, province, township…',
+                  hintText:   'Search by school name…',
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: IconButton(
                     icon:      const Icon(Icons.info_outline_rounded),
